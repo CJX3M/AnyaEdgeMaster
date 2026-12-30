@@ -745,6 +745,27 @@
     1
    ],
    "mode": ""
+  },
+  {
+   "name": "hombrera",
+   "sprite": "hombrera",
+   "bone": "spine",
+   "order": 280,
+   "x": 0.0,
+   "y": 0.0,
+   "angle": 0.0,
+   "sx": 0.47,
+   "sy": 0.47,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 8,
+   "h": 8,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "mode": ""
   }
  ],
  "views": [
@@ -1048,6 +1069,19 @@
    "h": 246
   },
   {
+   "part": "hombrera",
+   "view": "back34",
+   "x": 0.0,
+   "y": 0.0,
+   "angle": -91.909,
+   "sx": 0.3055,
+   "sy": 0.3055,
+   "px": 1.5,
+   "py": -1.07843,
+   "w": 78,
+   "h": 102
+  },
+  {
    "part": "cabeza",
    "view": "back34",
    "x": 0.0,
@@ -1314,6 +1348,41 @@
    "part": "sobrefalda_cerca",
    "view": "back34",
    "order": 152
+  },
+  {
+   "part": "rodillera_cerca",
+   "view": "back34",
+   "order": 105
+  },
+  {
+   "part": "rodillera_lejos",
+   "view": "back34",
+   "order": 65
+  },
+  {
+   "part": "brazo_lejos",
+   "view": "back34",
+   "order": 191
+  },
+  {
+   "part": "hombrera",
+   "view": "back34",
+   "order": 192
+  },
+  {
+   "part": "mano_abierta_lejos",
+   "view": "back34",
+   "order": 193
+  },
+  {
+   "part": "mano_puno_lejos",
+   "view": "back34",
+   "order": 193
+  },
+  {
+   "part": "antebrazo_lejos",
+   "view": "back34",
+   "order": 194
   }
  ],
  "viewBones": [

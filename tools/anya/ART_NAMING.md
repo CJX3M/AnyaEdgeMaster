@@ -18,6 +18,7 @@ Las piezas están en `Assets/Resources/Anya/Parts/`. La vista base es **de perfi
 - Si en esa vista los hombros, el cuello o las caderas van en otro sitio, se indica en `viewBones`: `{"bone":"armN","view":"front34","x":48,"y":-20}`. Se aplica cuando el `torso` muestra esa vista.
 - `views`, `viewOrders` y `viewBones` los escribe `build_painted.py` desde sus tablas `VIEWS`, `VIEW_ORDER` y `VIEW_JOINTS`; los cambios se hacen ahí.
 - Las piernas (`muslo`) van siempre encima de las botas, y la rodillera encima de las dos.
+- En 3/4 de espaldas (`back34`) las rodilleras van debajo de piernas y botas, y el brazo izquierdo encima del torso y el cinturón. La hombrera es una pieza aparte (`hombrera__back34`) para que tape el hombro.
 - El orden de dibujado por vista va en `viewOrders`: `{"part":"sword","view":"back34","order":10}`.
 
 ## Piezas

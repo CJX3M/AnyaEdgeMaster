@@ -48,6 +48,7 @@ IMG = {
     "cinturon": (0.7, (86, 36), None),
     "espada": (0.62, (56, 78), (56, 443)),
     "vaina_con_espada": (.62, (53, 117), (53, 465)), "vaina_vacia": (.62, (53, 117), (53, 465)),
+    "hombrera": (1, (4, 4), None),      # shoulder plate: an empty image, except in the views that draw it apart from the torso or the arm
 }
 HAIR_PIVOT = (85, 50)
 
@@ -78,6 +79,7 @@ VIEWS = {"front34": {
     "sobrefalda_lejos": ((.66, .73), (92, 13), None, (2, -2)),
 }, "back34": {     # cabello_frente is an empty image: the fringe cannot be seen from behind
     "torso": (.65, (117, 226), (110, 16), None),
+    "hombrera": (.65, (117, 212), (110, 2), None),        # cut from the torso image (14 px lower), to go over the arm
     "cabeza": (.89, (47, 112), None, None),
     "cabello_frente": (.0, (4, 4), None, (0, 0)),
     "cabello_atras": (.93, (80, 20), None, (0, 119)),
@@ -102,7 +104,10 @@ VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (32, 10
 # draw order in that view: put these parts just after (in front of) another one
 VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos": ("cinturon", 1), "antebrazo_lejos": ("cinturon", 3),
                           "mano_abierta_lejos": ("cinturon", 2), "mano_puno_lejos": ("cinturon", 2)},
-              "back34": {"cabeza": ("torso", -5), "tiara": ("torso", -6), "sobrefalda_lejos": ("falda", 1), "sobrefalda_cerca": ("falda", 2)}}
+              "back34": {"cabeza": ("torso", -5), "tiara": ("torso", -6), "sobrefalda_lejos": ("falda", 1), "sobrefalda_cerca": ("falda", 2),
+                         # seen from behind, the kneepads are on the far side of the legs and the left arm crosses over the back
+                         "rodillera_cerca": ("pie_cerca", -5), "rodillera_lejos": ("pie_lejos", -5), "brazo_lejos": ("cinturon", 1),
+                         "hombrera": ("cinturon", 2), "mano_abierta_lejos": ("cinturon", 3), "mano_puno_lejos": ("cinturon", 3), "antebrazo_lejos": ("cinturon", 4)}}
 
 
 def seg(n):
@@ -258,6 +263,7 @@ def build_rig(sole_y):
     part("sword", "handN", sprite="espada", mode="combat")
     part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_puno_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
+    part("hombrera", "spine")
     views, orders, joints = build_views(bones, parts, absr)
     return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", swordTipX=.5, swordTipY=round(1 - 478 / 484, 5), baseView="side", faceNames=FACES, viewNames=["front", "front34", "back34", "back"],
                 bones=bones, parts=parts, views=views, viewOrders=orders, viewBones=joints, cloths=CLOTHS)

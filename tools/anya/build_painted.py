@@ -74,8 +74,11 @@ def leg(hx, y, foot):
     return t, math.degrees(math.atan2(a[1] - k[1], a[0] - k[0])), foot[2]
 
 
+CITY_A, CITY_T = 90, .56    # half step (reference px) and share of the cycle each foot is on the ground
+
+
 def city_walk(f):
-    A, T = 66, .56
+    A, T = CITY_A, CITY_T
 
     def foot(o, c):
         g = (f - o) % 1
@@ -85,7 +88,7 @@ def city_walk(f):
         u = (g - T) / (1 - T); m = u * u * (3 - 2 * u)
         return c - A + 2 * A * m, 12 * (1 - u) ** 2 + 20 * math.sin(math.pi * u), 20 * (1 - m) - 11 * m
     s = S(f)
-    return dict(y=9 - 3 * math.cos(4 * math.pi * f), torso=-85, head=-1, an=98 + 14 * s, fn=78 + 10 * s, af=92 - 18 * s, ff=70 - 20 * s, hf=74 - 20 * s,
+    return dict(y=13 - 5 * math.cos(4 * math.pi * f), torso=-85, head=-1, an=98 + 17 * s, fn=78 + 13 * s, af=92 - 21 * s, ff=70 - 23 * s, hf=74 - 23 * s,
                 sw=60, F=foot(.75, 8), N=foot(.25, -4))
 
 
@@ -228,8 +231,8 @@ def build_anim(rig, old):
     for i in range(N):
         poses["city_walk_%02d" % i] = to_pose(city_walk(i / N)); poses["combat_walk_%02d" % i] = to_pose(combat_walk(i / N))
 
-    def cycle(name, prefix, length):
-        return dict(name=name, length=length, loop=True, linear=True,
+    def cycle(name, prefix, length, stride=0.0):
+        return dict(name=name, length=length, loop=True, linear=True, stride=round(stride, 4),
                     keys=[dict(t=round(length * i / N, 4), pose="%s_%02d" % (prefix, i % N)) for i in range(N + 1)])
 
     def breath(name, a, b, length):
@@ -238,7 +241,7 @@ def build_anim(rig, old):
     for c in keep:
         for k in c["keys"]:
             if k["pose"] in ("idle_a", "idle_b"): k["pose"] = "combat_" + k["pose"]
-    clips = [breath("Idle", "idle_a", "idle_b", 2.0), cycle("Walk", "city_walk", .96),
+    clips = [breath("Idle", "idle_a", "idle_b", 2.0), cycle("Walk", "city_walk", .96, 2 * CITY_A / CITY_T * K * B.UNIT * B.RIG_SCALE),
              breath("CombatIdle", "combat_idle_a", "combat_idle_b", 1.28), cycle("CombatWalk", "combat_walk", .96)] + keep
     for m in old["moves"]:
         for s in m.get("swaps") or []:

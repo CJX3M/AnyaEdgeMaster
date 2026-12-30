@@ -52,7 +52,8 @@ public class RigFile
 [Serializable] public class SwapKey { public string phase, view; public float t; public string[] only; }
 
 // linear = constant speed between keys (for cycles sampled with many keys); otherwise it eases in and out of every key.
-[Serializable] public class ClipData { public string name; public float length; public bool loop, linear; public KeyData[] keys; public SwapKey[] swaps; }
+// stride = world units the body travels in one cycle: the clip then plays at the pace that keeps the feet planted (0 = fixed pace).
+[Serializable] public class ClipData { public string name; public float length; public bool loop, linear; public float stride; public KeyData[] keys; public SwapKey[] swaps; }
 [Serializable] public class StanceData { public string stance, pose; }
 
 // How one sword move is animated: pose at the end of the startup, pose at the end of the active frames.

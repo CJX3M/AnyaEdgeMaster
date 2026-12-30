@@ -11,7 +11,7 @@ using UnityEngine;
 public class AnyaRig : MonoBehaviour
 {
     public int sortingBase = 10;
-    public float walkSpeedReference = 6f; // movement speed at which the walk clip plays at normal speed
+    public float walkSpeedReference = 6f; // movement speed at which a walk clip without a stride plays at normal speed
 
     [Header("City / combat")]
     public float combatRange = 9f;        // a living enemy this close puts Anya on guard
@@ -357,8 +357,10 @@ public class AnyaRig : MonoBehaviour
             float speed = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
             if (speed > 0.3f)
             {
-                walkTime += dt * Mathf.Clamp(speed / walkSpeedReference, 0.5f, 1.5f);
-                EvalClip(ModeClip("Walk"), walkTime, scratch);
+                string walk = ModeClip("Walk");
+                float stride = clips[walk].stride * Mathf.Abs(transform.lossyScale.x);
+                walkTime += dt * (stride > 0f ? speed * clips[walk].length / stride : Mathf.Clamp(speed / walkSpeedReference, 0.5f, 1.5f));
+                EvalClip(walk, walkTime, scratch);
             }
             else
             {

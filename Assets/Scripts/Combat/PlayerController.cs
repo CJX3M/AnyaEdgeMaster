@@ -5,8 +5,9 @@ using UnityEngine;
 public class PlayerController : MonoBehaviour
 {
     public float moveSpeed = 6f;
+    public float cityMoveSpeed = 1.5f; // Anya only: relaxed walk while no enemy is near (see AnyaRig.InCombat)
 
-    Rigidbody2D rb; CombatController combat; Health health; CharacterStats stats; ComboLoadout loadout; StatusEffects status;
+    Rigidbody2D rb; CombatController combat; Health health; CharacterStats stats; ComboLoadout loadout; StatusEffects status; AnyaRig anya;
     int hitstunLeft;
     InputState latched;
 
@@ -15,7 +16,7 @@ public class PlayerController : MonoBehaviour
         Time.fixedDeltaTime = 1f / 60f;
         rb = GetComponent<Rigidbody2D>(); combat = GetComponent<CombatController>();
         health = GetComponent<Health>(); stats = GetComponent<CharacterStats>(); loadout = GetComponent<ComboLoadout>();
-        status = GetComponent<StatusEffects>();
+        status = GetComponent<StatusEffects>(); anya = GetComponent<AnyaRig>();
         health.team = 0;
         health.SetMax(stats.MaxHp, true);
         stats.LeveledUp += lvl => { loadout.LevelUp(lvl); health.SetMax(stats.MaxHp, true); };
@@ -49,7 +50,7 @@ public class PlayerController : MonoBehaviour
         combat.Tick(input);
         if (!combat.Busy)
         {
-            float speed = moveSpeed * (status != null ? status.SpeedMultiplier : 1f);
+            float speed = (anya != null && !anya.InCombat ? cityMoveSpeed : moveSpeed) * (status != null ? status.SpeedMultiplier : 1f);
             if (Mathf.Abs(input.move.x) > 0.1f) combat.facing = input.move.x > 0 ? 1 : -1;
             rb.linearVelocity = new Vector2(input.move.x * speed, rb.linearVelocity.y);
         }

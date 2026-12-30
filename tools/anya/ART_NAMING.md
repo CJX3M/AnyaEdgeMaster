@@ -80,6 +80,19 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 
 `python tools/anya/preview_attack.py tools/anya/borradores/ataque_sencillo.json salida` dibuja un ataque en PNG y GIF sin abrir Unity. Lo que está en `borradores/` no se usa en el juego.
 
+## Ropa con física (`cloths` en `anya_rig.json`)
+
+La falda y las dos sobrefaldas se dibujan como una malla que se dobla. `ClothSim.cs` mueve 18 puntos por pieza: cada uno vuelve hacia su sitio en el dibujo, se queda atrás cuando Anya se mueve y deja paso a las piernas. Usa la misma imagen, en cualquier vista; no hay que dibujar nada distinto.
+
+Se ajusta en `CLOTHS` de `build_painted.py`:
+
+- `kHem`: más bajo = tela más suelta. `kTop`: lo mismo cerca de la cintura.
+- `drag`: cuánto se va hacia atrás al correr. `inertia`: cuánto nota los arranques y frenazos.
+- `damping`: más alto = deja de balancearse antes. `breeze`: brisa cuando está quieta.
+- `legs`: cuánto la empujan las piernas. `maxOffset`: tope de lo que puede separarse del dibujo.
+
+Si se quita una pieza de `cloths`, vuelve a balancearse rígida como antes.
+
 ## Retratos
 
 `Assets/Resources/Portraits/Anya/<emocion>.png`. Hay: `neutral`, `happy`, `sad`, `surprised`, `angry`, `determined`, `annoyed`, `joyful_tears`. Faltan `worried` y `embarrassed`; mientras tanto se muestra `neutral`.

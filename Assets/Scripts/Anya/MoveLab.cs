@@ -128,8 +128,12 @@ public class MoveLab : MonoBehaviour
                 if (holdFrames > 24f) { holdFrames = 0f; if (loop) frame = 0f; else playing = false; }
             }
         }
+        rig.LabSpeed = playing ? speed : 1f;
+        if (frame < lastFrame - 5f) rig.LabResetCloth();     // back to the start of the move
+        lastFrame = frame;
         Evaluate();
     }
+    float lastFrame;
 
     void Evaluate()
     {

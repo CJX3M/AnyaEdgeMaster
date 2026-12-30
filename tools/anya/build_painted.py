@@ -187,6 +187,11 @@ def to_pose(q):
 
 
 # ------------------------------------------------------------------ rig
+# parts that move like cloth (ClothData in ClothSim.cs explains the values)
+CLOTHS = [dict(part=n, cols=3, rows=6, kTop=420, kHem=45, damping=5, drag=5, inertia=.4, breeze=.5, legs=.6, maxOffset=.6) for n in ("sobrefalda_lejos", "sobrefalda_cerca")] + [
+    dict(part="falda", cols=3, rows=6, kTop=600, kHem=170, damping=8, drag=3, inertia=.4, breeze=.5, legs=.3, maxOffset=.22)]
+
+
 def build_rig(sole_y):
     """sole_y: height of the ground in rig pixels (kept from the old rig, so the character stands where it always did)"""
     rest = to_pose(city_idle(0))
@@ -255,7 +260,7 @@ def build_rig(sole_y):
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
     views, orders, joints = build_views(bones, parts, absr)
     return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", swordTipX=.5, swordTipY=round(1 - 478 / 484, 5), baseView="side", faceNames=FACES, viewNames=["front", "front34", "back34", "back"],
-                bones=bones, parts=parts, views=views, viewOrders=orders, viewBones=joints)
+                bones=bones, parts=parts, views=views, viewOrders=orders, viewBones=joints, cloths=CLOTHS)
 
 
 def build_views(bones, parts, absr):

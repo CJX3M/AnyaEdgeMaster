@@ -43,6 +43,7 @@ public class RigFile
     public ViewOrderData[] viewOrders; // optional
     public ViewPlacementData[] views;  // optional
     public ViewBoneData[] viewBones;   // optional
+    public ClothData[] cloths;         // parts drawn as a mesh that moves like cloth (see ClothSim); a part that is not here swings as a rigid piece
 }
 
 // Bone angles are ABSOLUTE degrees: 0 = forward, 90 = up, 180 = back, 270 = down. rx/ry shift the whole body (hips).

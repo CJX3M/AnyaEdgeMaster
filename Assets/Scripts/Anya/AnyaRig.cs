@@ -70,12 +70,13 @@ public class AnyaRig : MonoBehaviour
         public bool swordArm;                    // sword, sword hand and its arm
         public Placement home;
         public readonly Dictionary<string, Placement> places = new Dictionary<string, Placement>();
+        public ClothRt cloth;
         // secondary motion
         public bool secondary; public float k, c, maxAngle, len;
         public Vector3 fp; public Vector3 x, v, lastRest; public bool simInit;
     }
     // Where a part and its image sit on the bone.
-    struct Placement { public Vector3 pos, scale, img, freeEnd; public float angle; }
+    struct Placement { public Vector3 pos, scale, img, freeEnd; public float angle, px, py, sw, sh; }
     string baseView = "front";
     readonly List<PartRt> partList = new List<PartRt>();
     SwapKey[] curSwaps; float curSwapV;
@@ -222,7 +223,8 @@ public class AnyaRig : MonoBehaviour
                     }
             if (rig.viewOrders != null)
                 foreach (var vo in rig.viewOrders) if (vo.part == p.name) rt.orders[vo.view] = sortingBase + vo.order;
-            SetupSecondary(rt, p);
+            var cloth = rig.cloths == null ? null : Array.Find(rig.cloths, q => q.part == p.name);
+            if (cloth != null) BuildCloth(rt, cloth); else SetupSecondary(rt, p);
             partList.Add(rt);
 
             if (p.name == rig.swordPart)
@@ -243,6 +245,7 @@ public class AnyaRig : MonoBehaviour
         float sw = w * unit, sh = h * unit;
         return new Placement
         {
+            px = px, py = py, sw = sw, sh = sh,
             pos = new Vector3(x * unit, y * unit, 0f), scale = new Vector3(sx, sy, 1f), angle = angle,
             img = new Vector3((0.5f - px) * sw, (0.5f - py) * sh, 0f),
             freeEnd = new Vector3((0.5f - px) * sw, -py * sh, 0f)   // bottom centre of the image, measured from the pivot
@@ -309,6 +312,7 @@ public class AnyaRig : MonoBehaviour
     void OnDestroy()
     {
         if (smearGo != null) Destroy(smearGo);
+        foreach (var part in partList) if (part.cloth != null) Destroy(part.cloth.mesh);
     }
 
     // ------------------------------------------------------------------ pose -> transforms
@@ -756,6 +760,11 @@ public class AnyaRig : MonoBehaviour
             if (armBehind && part.swordArm) order = Behind(part.baseOrder);
             if (part.sr.sortingOrder != order) part.sr.sortingOrder = order;
             bool show = string.IsNullOrEmpty(part.mode) || part.mode == (InCombat || LabMode ? "combat" : "city");
+            if (part.cloth != null)
+            {
+                part.cloth.renderer.enabled = show; part.cloth.renderer.sortingOrder = order;
+                show = false;                                // the mesh is drawn instead of the sprite
+            }
             if (part.sr.enabled != show) part.sr.enabled = show;
             if (part.places.Count > 0)
             {
@@ -830,6 +839,106 @@ public class AnyaRig : MonoBehaviour
         }
     }
 
+    // ------------------------------------------------------------------ cloth (overskirt, skirt)
+
+    // A part drawn as a mesh: ClothSim moves a few points, the mesh follows them with a smooth curve.
+    class ClothRt
+    {
+        public ClothSim sim; public Mesh mesh; public MeshRenderer renderer; public Transform tr;
+        public Vector3[] verts; public Vector2[] uv; public Color32[] colors;
+        public Sprite sprite; public Color color; public bool flipped; public MaterialPropertyBlock block;
+    }
+    const int ClothSmooth = 3;            // drawn rows per control row
+    static Material clothMaterial;
+
+    void BuildCloth(PartRt part, ClothData data)
+    {
+        var c = part.cloth = new ClothRt { sim = new ClothSim(data), block = new MaterialPropertyBlock() };
+        int cols = c.sim.cols, rows = (c.sim.rows - 1) * ClothSmooth + 2;       // plus the edge above the waist, which stays rigid
+        c.verts = new Vector3[rows * cols]; c.uv = new Vector2[rows * cols]; c.colors = new Color32[rows * cols];
+        var tris = new int[(rows - 1) * (cols - 1) * 6];
+        for (int r = 0, t = 0; r < rows - 1; r++)
+            for (int k = 0; k < cols - 1; k++)
+            {
+                int i = r * cols + k;
+                tris[t++] = i; tris[t++] = i + 1; tris[t++] = i + cols; tris[t++] = i + cols; tris[t++] = i + 1; tris[t++] = i + cols + 1;
+            }
+        var go = new GameObject(part.name + "_cloth"); go.layer = gameObject.layer;
+        c.tr = go.transform; c.tr.SetParent(bones[0].parent, false);
+        c.mesh = new Mesh { name = part.name }; c.mesh.MarkDynamic();
+        c.mesh.vertices = c.verts; c.mesh.triangles = tris;
+        go.AddComponent<MeshFilter>().sharedMesh = c.mesh;
+        c.renderer = go.AddComponent<MeshRenderer>();
+        if (clothMaterial == null) clothMaterial = new Material(Shader.Find("Sprites/Default"));
+        c.renderer.sharedMaterial = clothMaterial;
+        c.renderer.sortingLayerID = part.sr.sortingLayerID; c.renderer.sortingOrder = part.baseOrder;
+        part.sr.enabled = false;
+    }
+
+    void UpdateCloth(float dt)
+    {
+        foreach (var part in partList)
+        {
+            var c = part.cloth; if (c == null) continue;
+            var sim = c.sim; int cols = sim.cols, rows = sim.rows;
+            if (!part.places.TryGetValue(part.view, out var pl)) pl = part.home;
+            bool flipped = transform.lossyScale.x < 0f, turned = c.flipped != flipped && c.sprite != null;
+            if (c.sprite != part.sr.sprite || c.color != part.sr.color) { if (c.sprite != null) sim.Rebase(false); ClothImage(c, part, pl); }
+            if (turned) sim.Rebase(true);
+            c.flipped = flipped;
+
+            // where the drawing has the points now
+            var m = part.tr.localToWorldMatrix;
+            for (int r = 0; r < rows; r++)
+                for (int k = 0; k < cols; k++)
+                    sim.rest[r * cols + k] = m.MultiplyPoint3x4(new Vector3((k / (float)(cols - 1) - pl.px) * pl.sw, -pl.py * pl.sh * r / (rows - 1), 0f));
+            sim.PushByLegs(BonePos("thighN"), BonePos("shinN"), BonePos("footN"), BonePos("thighF"), BonePos("shinF"), BonePos("footF"),
+                           0.055f * Mathf.Abs(transform.lossyScale.x));
+            sim.Step(dt);
+
+            // draw: a curve through the points of each column
+            var toLocal = c.tr.worldToLocalMatrix; float z = part.tr.position.z;
+            float above = (1f - pl.py) * pl.sh * (part.tr.TransformVector(Vector3.up)).magnitude;
+            int drawn = (rows - 1) * ClothSmooth + 1;
+            for (int k = 0; k < cols; k++)
+            {
+                for (int q = 0; q < drawn; q++)
+                {
+                    int r = Mathf.Min(q / ClothSmooth, rows - 2); float f = q / (float)ClothSmooth - r;
+                    Vector2 b = sim.x[r * cols + k], d = sim.x[(r + 1) * cols + k];
+                    Vector2 a = r > 0 ? sim.x[(r - 1) * cols + k] : 2f * b - d, e = r + 2 < rows ? sim.x[(r + 2) * cols + k] : 2f * d - b;
+                    Vector2 p = 0.5f * (2f * b + (d - a) * f + (2f * a - 5f * b + 4f * d - e) * (f * f) + (3f * b - a - 3f * d + e) * (f * f * f));
+                    c.verts[(q + 1) * cols + k] = toLocal.MultiplyPoint3x4(new Vector3(p.x, p.y, z));
+                }
+                Vector2 waist = sim.x[k], up = (waist - sim.x[cols + k]).normalized * above;
+                c.verts[k] = toLocal.MultiplyPoint3x4(new Vector3(waist.x + up.x, waist.y + up.y, z));
+            }
+            c.mesh.vertices = c.verts;
+            c.mesh.RecalculateBounds();
+        }
+    }
+
+    Vector2 BonePos(string bone) => boneIndex.TryGetValue(bone, out int i) ? (Vector2)bones[i].position : (Vector2)bones[0].position;
+
+    // Another drawing (view) on the same mesh.
+    void ClothImage(ClothRt c, PartRt part, Placement pl)
+    {
+        c.sprite = part.sr.sprite; c.color = part.sr.color;
+        var tex = c.sprite.texture; var box = c.sprite.textureRect;
+        int cols = c.sim.cols, rows = c.verts.Length / cols;
+        for (int r = 0; r < rows; r++)
+        {
+            float v = r == 0 ? 1f : pl.py * (1f - (r - 1) / (float)(rows - 2));
+            for (int k = 0; k < cols; k++)
+            {
+                c.uv[r * cols + k] = new Vector2((box.x + box.width * k / (cols - 1)) / tex.width, (box.y + box.height * v) / tex.height);
+                c.colors[r * cols + k] = c.color;
+            }
+        }
+        c.mesh.uv = c.uv; c.mesh.colors32 = c.colors;
+        c.block.SetTexture("_MainTex", tex); c.renderer.SetPropertyBlock(c.block);
+    }
+
     // ------------------------------------------------------------------ sword smear
 
     void SetBladeRoot(float frac)
@@ -880,16 +989,20 @@ public class AnyaRig : MonoBehaviour
         ApplyViews();
         if (LabMode)
         {
+            UpdateCloth(Time.deltaTime * LabSpeed);
             foreach (var part in partList) if (part.secondary) { part.tr.localRotation = Quaternion.Euler(0f, 0f, part.baseAngle); part.simInit = false; }
             return;
         }
         UpdateSecondary(Time.deltaTime);
+        UpdateCloth(Time.deltaTime);
         UpdateSmearMesh();
     }
 
     // ------------------------------------------------------------------ Move Lab API (used by MoveLab; the game does not call these)
 
     public bool LabMode;                                        // when true the rig only shows what the lab tells it to
+    public float LabSpeed = 1f;                                 // so the cloth moves at the pace of the move being played
+    public void LabResetCloth() { foreach (var part in partList) if (part.cloth != null) part.cloth.sim.Reset(); }
     public string LabView;                                      // the view the lab shows; empty = the ones of the move
     public string LabFace;                                      // the expression the lab shows; empty = the normal one, null = the ones of the move
     public string[] LabFaceNames => rig.faceNames ?? new string[0];

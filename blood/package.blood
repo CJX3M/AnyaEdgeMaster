@@ -1,0 +1,6 @@
+Package {
+    name: "anya"
+    version: "0.1.0"
+    entry: "anya.main"
+    ffi: Ffi { symbols: ["anya_size", "anya_init", "anya_right_arrow", "anya_step", "anya_draw"] }
+}

@@ -1,0 +1,53 @@
+// Tipos de los datos generados en data.blood.
+namespace anya
+
+/// Un GameObject del prefab: su Transform local y, si dibuja, su sprite.
+@derive(Copy)
+pub struct Node {
+    parent: i64
+    sprite: i64
+    active: bool
+    px: f64
+    py: f64
+    pz: f64
+    qz: f64
+    qw: f64
+    sx: f64
+    sy: f64
+}
+
+/// Tamaño en píxeles y pivote (0..1, origen abajo a la izquierda).
+@derive(Copy)
+pub struct Sprite {
+    w: f64
+    h: f64
+    px: f64
+    py: f64
+}
+
+/// Clave de curva de Unity: tiempo, valor y pendientes de entrada y salida.
+@derive(Copy)
+pub struct Key {
+    t: f64
+    v: f64
+    a: f64
+    b: f64
+}
+
+/// Curva de un canal de un nodo.
+@derive(Copy)
+pub struct Curve {
+    node: u64
+    channel: u64
+    first: u64
+    count: u64
+}
+
+/// Una AnimationClip: duración en segundos, bucle y su rango de curvas.
+@derive(Copy)
+pub struct Clip {
+    length: f64
+    loops: bool
+    first: u64
+    count: u64
+}

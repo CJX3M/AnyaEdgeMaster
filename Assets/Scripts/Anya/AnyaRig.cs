@@ -39,6 +39,8 @@ public class AnyaRig : MonoBehaviour
     Transform[] bones;
     int[] parent;
     Vector3[] setupPos;
+    readonly Dictionary<string, Vector3[]> viewPos = new Dictionary<string, Vector3[]>();   // joint positions of the views that move them
+    Vector3[] jointPos;      // the ones in use now
     float[] absRest;
     readonly Dictionary<string, int> boneIndex = new Dictionary<string, int>();
     readonly Dictionary<string, PoseArr> poses = new Dictionary<string, PoseArr>();
@@ -158,6 +160,14 @@ public class AnyaRig : MonoBehaviour
             absRest[i] = (parent[i] < 0 ? 0f : absRest[parent[i]]) + b.angle;
             bones[i] = go.transform;
         }
+        jointPos = setupPos;
+        if (rig.viewBones != null)
+            foreach (var vb in rig.viewBones)
+            {
+                if (!boneIndex.TryGetValue(vb.bone, out int i) || i == 0) continue;     // bone 0 is moved by the poses
+                if (!viewPos.TryGetValue(vb.view, out var pos)) viewPos[vb.view] = pos = (Vector3[])setupPos.Clone();
+                pos[i] = new Vector3(vb.x * unit, vb.y * unit, 0f);
+            }
     }
 
     void BuildParts()
@@ -523,7 +533,8 @@ public class AnyaRig : MonoBehaviour
     // Shows, for every part, the image of the view the swap keys have reached (keys only matter up to 'v').
     void ApplyViews()
     {
-        foreach (var part in partList) part.view = baseView;
+        string start = LabMode && !string.IsNullOrEmpty(LabView) ? LabView : baseView;
+        foreach (var part in partList) part.view = start;
         if (curSwaps != null)
             foreach (var key in Sorted(curSwaps))
             {
@@ -532,6 +543,7 @@ public class AnyaRig : MonoBehaviour
                     if (key.only == null || key.only.Length == 0 || Array.IndexOf(key.only, part.name) >= 0 || Array.IndexOf(key.only, part.sprite) >= 0)
                         part.view = key.view;
             }
+        ApplyJoints();
         foreach (var part in partList)
         {
             if (!part.views.TryGetValue(part.view, out var spr)) spr = part.views[baseView];   // no image for that view: keep the base one
@@ -548,6 +560,16 @@ public class AnyaRig : MonoBehaviour
                 if (!part.secondary) part.tr.localRotation = Quaternion.Euler(0f, 0f, pl.angle);
             }
         }
+    }
+
+    // Shoulders, neck and hips follow the view of the torso.
+    void ApplyJoints()
+    {
+        var torso = partList.Find(q => q.name == "torso");
+        if (torso == null || !torso.views.ContainsKey(torso.view) || !viewPos.TryGetValue(torso.view, out var pos)) pos = setupPos;
+        if (pos == jointPos) return;
+        jointPos = pos;
+        for (int i = 1; i < bones.Length; i++) bones[i].localPosition = pos[i];
     }
 
     // ------------------------------------------------------------------ secondary motion (hair, skirt)
@@ -652,6 +674,16 @@ public class AnyaRig : MonoBehaviour
     // ------------------------------------------------------------------ Move Lab API (used by MoveLab; the game does not call these)
 
     public bool LabMode;                                        // when true the rig only shows what the lab tells it to
+    public string LabView;                                      // the view the lab shows; empty = the base one
+    public List<string> LabViewNames                            // the base view, then the others that have at least one image
+    {
+        get
+        {
+            var l = new List<string> { baseView };
+            foreach (var p in partList) foreach (var v in p.views.Keys) if (!l.Contains(v)) l.Add(v);
+            return l;
+        }
+    }
     public string[] LabBones { get { var n = new string[bones.Length]; for (int i = 0; i < n.Length; i++) n[i] = rig.bones[i].name; return n; } }
     public IEnumerable<string> LabPoseNames => poses.Keys;
     public IEnumerable<string> LabMoveNames => moves.Keys;

@@ -230,7 +230,20 @@ public class MoveLab : MonoBehaviour
             Fill(new Rect(20, 466, 14, 14), AffinityColor(pen));
             GUI.Label(new Rect(40, 462, 235, 22), pen == 0 ? "smooth link (no penalty)" : "+" + pen + " startup frames", label);
         }
+
+        // which drawing of Anya to look at (only the views that have images)
+        if (viewNames == null) viewNames = rig.LabViewNames;
+        GUI.Label(new Rect(20, 500, 250, 22), "View:", label);
+        for (int i = 0; i < viewNames.Count; i++)
+        {
+            bool on = string.IsNullOrEmpty(rig.LabView) ? i == 0 : rig.LabView == viewNames[i];
+            var prevBg = GUI.backgroundColor;
+            GUI.backgroundColor = on ? new Color(1f, 0.85f, 0.3f) : new Color(0.6f, 0.65f, 0.85f);
+            if (GUI.Button(new Rect(20 + (i % 3) * 84f, 524 + (i / 3) * 32f, 80f, 28f), viewNames[i], button)) rig.LabView = viewNames[i];
+            GUI.backgroundColor = prevBg;
+        }
     }
+    List<string> viewNames;
 
     // right: pose editor with one slider per bone
     void DrawEditor(float W)

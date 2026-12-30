@@ -51,6 +51,38 @@ IMG = {
 }
 HAIR_PIVOT = (85, 50)
 
+# Other views: <image>__<view>.png. part: (scale or (x scale, y scale), pivot px, tip px, offset from the joint in reference px
+# with y up; None = where the side image sits). Parts that are missing here keep their side image.
+VIEWS = {"front34": {
+    "torso": (.78, (72, 192), (64, 12), None),
+    "cabeza": (.89, (48, 138), None, None),
+    "cabello_frente": (.89, (83, 152), None, None),
+    "cabello_atras": (.9, (80, 20), None, (-1, 122)),
+    "tiara": (.78, (45, 50), None, (3, 115)),
+    "antebrazo_cerca": (.86, (20, 30), (47, 95), None),
+    "mano_abierta_cerca": (.8, (17, 8), (35, 59), None),
+    "antebrazo_lejos": (.86, (20, 32), (45, 96), None),
+    "mano_abierta_lejos": (.8, (11, 10), (30, 56), None),
+    "brazo_lejos": (.8, (26, 31), (71, 157), None),
+    "muslo_cerca": (.93, (38, 26), (34, 166), None),
+    "muslo_lejos": (.93, (36, 25), (36, 165), None),
+    "bota_cerca": (.84, (47, 20), (43, 155), None),
+    "bota_lejos": (.84, (41, 20), (41, 155), None),
+    "pie_cerca": (.82, (24, 8), None, None),
+    "pie_lejos": (.82, (21, 8), None, None),
+    "rodillera_cerca": (.85, (26, 30), None, (2, 2)),
+    "rodillera_lejos": (.85, (26, 31), None, (2, 2)),
+    "falda": (.72, (97, 16), None, (0, 0)),
+    "cinturon": (.8, (89, 36), None, (1, 1)),
+    "sobrefalda_cerca": ((.66, .73), (79, 7), None, (-33, -2)),
+    "sobrefalda_lejos": ((.66, .73), (92, 13), None, (2, -2)),
+}}
+# joints that move when the TORSO shows that view: offset from the parent joint, reference px with y up
+VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (32, 109), "thighN": (-18, -38), "thighF": (17, -38)}}
+# draw order in that view: put these parts just after (in front of) another one
+VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos": ("cinturon", 1), "antebrazo_lejos": ("cinturon", 3),
+                          "mano_abierta_lejos": ("cinturon", 2), "mano_puno_lejos": ("cinturon", 2)}}
+
 
 def seg(n):
     s, p, t = IMG[n]
@@ -200,8 +232,40 @@ def build_rig(sole_y):
     part("sword", "handN", sprite="espada", mode="combat")
     part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_puno_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
+    views, orders, joints = build_views(bones, parts, absr)
     return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", baseView="side", viewNames=["front", "front34", "back34", "back"],
-                bones=bones, parts=parts, views=[], viewOrders=[])
+                bones=bones, parts=parts, views=views, viewOrders=orders, viewBones=joints)
+
+
+def build_views(bones, parts, absr):
+    base = {p["name"]: p for p in parts}; views, orders, joints = [], [], []
+    for view, table in VIEWS.items():
+        for name, (s, p, t, off) in table.items():
+            b = base[name]; sx, sy = s if isinstance(s, tuple) else (s, s)
+            _, bp, bt = IMG[b["sprite"]]
+            native = lambda q, r: math.degrees(math.atan2(-(r[1] - q[1]), r[0] - q[0])) if r else 0.0
+            w, h = Image.open(os.path.join(PARTS, "%s__%s.png" % (b["sprite"], view))).size
+            x, y = (b["x"], b["y"]) if off is None else B.rot(off[0] * K, off[1] * K, -UPRIGHT[b["bone"]])
+            views.append(dict(part=name, view=view, x=round(x, 3), y=round(y, 3), angle=round(b["angle"] + native(bp, bt) - native(p, t), 3),
+                              sx=round(sx * K, 5), sy=round(sy * K, 5), px=round(p[0] / w, 5), py=round(1 - p[1] / h, 5), w=w, h=h))
+        for name, (after, k) in VIEW_ORDER[view].items(): orders.append(dict(part=name, view=view, order=base[after]["order"] + k))
+        for name, off in VIEW_JOINTS[view].items():
+            parent = next(b["parent"] for b in bones if b["name"] == name)
+            x, y = B.rot(off[0] * K, off[1] * K, -88 if parent == "spine" else -absr[parent])
+            joints.append(dict(bone=name, view=view, x=round(x, 3), y=round(y, 3)))
+    return views, orders, joints
+
+
+UPRIGHT = {"spine": 88, "neck": 90, "hips": 269.42, "shinN": 270, "shinF": 270}     # bone angle at which the offsets above are upright
+
+
+def in_view(r, view):
+    """the rig with every part switched to one view (for previews)"""
+    v = {q["part"]: q for q in r["views"] if q["view"] == view}; o = {q["part"]: q["order"] for q in r["viewOrders"] if q["view"] == view}
+    j = {q["bone"]: q for q in r["viewBones"] if q["view"] == view}
+    parts = [dict(p, **{k: c for k, c in v[p["name"]].items() if k not in ("part", "view")}, sprite=p["sprite"] + "__" + view) if p["name"] in v else dict(p) for p in r["parts"]]
+    for p in parts: p["order"] = o.get(p["name"], p["order"])
+    return [dict(b, x=j[b["name"]]["x"], y=j[b["name"]]["y"]) if b["name"] in j else b for b in r["bones"]], parts
 
 
 # ------------------------------------------------------------------ poses
@@ -263,6 +327,10 @@ def main():
     if "--preview" in sys.argv:
         out = sys.argv[sys.argv.index("--preview") + 1]; B.PREVIEW = out
         city = B.Rig(r["bones"], [p for p in r["parts"] if p["mode"] != "combat"]); fight = B.Rig(r["bones"], [p for p in r["parts"] if p["mode"] != "city"])
+        for view in VIEWS:
+            vb, vp = in_view(r, view)
+            B.sheet(B.Rig(vb, [p for p in vp if p["mode"] != "combat"]), poses, ["idle_a"] + ["city_walk_%02d" % i for i in range(0, 16, 4)], view + "_city.png", cols=5)
+            B.sheet(B.Rig(vb, [p for p in vp if p["mode"] != "city"]), poses, ["combat_idle_a", "slashDown_windup", "slashDown_strike", "stance_Low", "pierce_strike"], view + "_combat.png", cols=5)
         B.sheet(city, poses, ["idle_a", "idle_b"] + ["city_walk_%02d" % i for i in range(0, 16, 4)], "city.png")
         B.sheet(fight, poses, ["combat_idle_a", "combat_idle_b"] + ["combat_walk_%02d" % i for i in range(0, 16, 4)], "combat.png")
         B.sheet(fight, poses, [n for n in poses if n.split("_")[-1] in ("Mid", "High", "Low", "Forward", "windup", "strike", "peak", "a", "b", "end") and not n.startswith(("idle", "combat"))] + ["stunned"], "moves.png", cols=8, cell=(300, 370))

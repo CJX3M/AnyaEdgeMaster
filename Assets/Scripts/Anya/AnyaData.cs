@@ -25,6 +25,10 @@ public class RigPartData
 // e.g. the sword arm goes behind the body in the "back" view). Optional.
 [Serializable] public class ViewOrderData { public string part, view; public int order; }
 
+// Where a bone joint sits (from its parent) while the torso shows a given view: the shoulders are wider apart in 3/4 than from
+// the side. Without an entry the joint stays where the rig puts it. Optional.
+[Serializable] public class ViewBoneData { public string bone, view; public float x, y; }
+
 [Serializable]
 public class RigFile
 {
@@ -36,6 +40,7 @@ public class RigFile
     public RigPartData[] parts;
     public ViewOrderData[] viewOrders; // optional
     public ViewPlacementData[] views;  // optional
+    public ViewBoneData[] viewBones;   // optional
 }
 
 // Bone angles are ABSOLUTE degrees: 0 = forward, 90 = up, 180 = back, 270 = down. rx/ry shift the whole body (hips).

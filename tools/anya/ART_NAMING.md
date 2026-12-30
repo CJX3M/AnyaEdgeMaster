@@ -79,6 +79,7 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 - `plant`: pie que no se mueve del suelo hasta llegar a ese keyframe (`footN` derecho, `footF` izquierdo). El personaje avanza lo que marque ese pie y **se queda donde termina**. Sustituye a `stepForward`.
 - `blade`: largo con que se ve la espada (1 = entera, 0.3 = casi de punta). `tip`: `cerca` si la punta viene hacia la cámara, `lejos` si se aleja. Las imágenes `espada__z_cerca` y `espada__z_lejos` las hace `turn_sword.py`.
 - `armBehind`: el brazo de la espada pasa por detrás del cuerpo. `headFront`: la cabeza se dibuja delante de ese brazo.
+- `sideParts`: piezas que se quedan de perfil en ese keyframe aunque el cuerpo esté en 3/4 (por ejemplo, la pierna que apunta hacia adelante).
 - `raw`: los huesos giran según los números tal cual, para que la espada dé la vuelta por el lado correcto.
 - Un keyframe en `Recovery` 1.0 sustituye a la postura de salida.
 - `ease`: `in`, `out`, `linear` o vacío (suave).

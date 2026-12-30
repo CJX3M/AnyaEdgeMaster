@@ -583,6 +583,17 @@ public class AnyaRig : MonoBehaviour
         headParts = h.ToArray(); bodyParts = b.ToArray();
     }
 
+    // The drawings one key asks for: body, head and the parts that stay in side view. No part is in two of the lists.
+    void AddViews(List<SwapKey> swaps, MoveKeyData k, float t)
+    {
+        string view = string.IsNullOrEmpty(k.view) ? baseView : k.view;
+        bool some = k.sideParts != null && k.sideParts.Length > 0;
+        var body = some ? Array.FindAll(BodyParts, p => Array.IndexOf(k.sideParts, p) < 0) : BodyParts;
+        swaps.Add(new SwapKey { t = t, view = view, only = body });
+        swaps.Add(new SwapKey { t = t, view = string.IsNullOrEmpty(k.headView) ? view : k.headView, only = HeadParts });
+        if (some) swaps.Add(new SwapKey { t = t, view = baseView, only = Array.FindAll(BodyParts, p => Array.IndexOf(k.sideParts, p) >= 0) });
+    }
+
     KeyedMove Keyed(MoveAnimData ma)
     {
         if (keyedMoves.TryGetValue(ma, out var km)) return km;
@@ -608,9 +619,7 @@ public class AnyaRig : MonoBehaviour
         for (int i = 1; i < n; i++)
         {
             float half = (km.pos[i - 1] + km.pos[i]) * 0.5f;
-            string view = string.IsNullOrEmpty(km.keys[i].view) ? baseView : km.keys[i].view, head = km.keys[i].headView;
-            swaps.Add(new SwapKey { t = half, view = view, only = BodyParts });
-            swaps.Add(new SwapKey { t = half, view = string.IsNullOrEmpty(head) ? view : head, only = HeadParts });
+            AddViews(swaps, km.keys[i], half);
             faces[i - 1] = new FaceKey { t = i == 1 ? 0f : half, face = km.keys[i].face };
         }
         km.swaps = swaps.ToArray();
@@ -1075,14 +1084,13 @@ public class AnyaRig : MonoBehaviour
         EvalKeyed(km, pos, poses[start], poses[exit], current);
         Apply(current); SetSwaps(moves[move], pos); LabStep(Travel(km, poses[exit], pos));
     }
-    readonly SwapKey[] labKey = { new SwapKey(), new SwapKey() };
+    SwapKey[] labSwaps; MoveKeyData labKeyShown;
     public void LabShowKey(string move, int key)
     {
         var m = moves[move]; var k = m.keys[key];
         LabShow(k.pose, k.pose, 0f);
-        string view = string.IsNullOrEmpty(k.view) ? baseView : k.view;
-        curSwapV = 0f; labKey[0].view = view; labKey[1].view = string.IsNullOrEmpty(k.headView) ? view : k.headView;
-        labKey[0].only = BodyParts; labKey[1].only = HeadParts; curSwaps = labKey;
+        if (labKeyShown != k) { var l = new List<SwapKey>(); AddViews(l, k, 0f); labSwaps = l.ToArray(); labKeyShown = k; }
+        curSwapV = 0f; curSwaps = labSwaps;
         curFaces = new[] { new FaceKey { face = k.face } };
         ShowBlade(Blade(k), k.tip, k.armBehind); headFront = k.headFront;
     }

@@ -7,10 +7,10 @@
   {"name": "sencillo_paso", "bones": {"spine": 76, "neck": 84, "armN": -125, "foreN": -90, "handN": -50, "armF": 272, "foreF": 70, "handF": 75, "thighN": 295, "shinN": 243, "footN": 313, "thighF": 295, "shinF": 215, "footF": 330}},
   {"name": "sencillo_5", "bones": {"spine": 88, "neck": 90, "armN": -110, "foreN": -37, "handN": 50, "armF": 309, "foreF": 18, "handF": 25, "thighN": 278, "shinN": 233, "footN": 313, "thighF": 309, "shinF": 272, "footF": 348}}],
  "keys": [
-  {"phase": "Startup", "t": 0.3, "pose": "sencillo_1", "view": "front34", "headView": "side", "face": "", "plant": "footN"},
-  {"phase": "Startup", "t": 0.75, "pose": "sencillo_2", "view": "front34", "headView": "side", "face": "esfuerzo", "plant": "footN"},
+  {"phase": "Startup", "t": 0.3, "pose": "sencillo_1", "view": "front34", "headView": "side", "sideParts": ["muslo_lejos", "rodillera_lejos", "bota_lejos", "pie_lejos"], "face": "", "plant": "footN"},
+  {"phase": "Startup", "t": 0.75, "pose": "sencillo_2", "view": "front34", "headView": "side", "sideParts": ["muslo_lejos", "rodillera_lejos", "bota_lejos", "pie_lejos"], "face": "esfuerzo", "plant": "footN"},
   {"phase": "Active", "t": 0.143, "pose": "sencillo_3", "view": "side", "face": "grito", "ease": "in", "plant": "footF"},
   {"phase": "Active", "t": 1.0, "pose": "sencillo_4", "view": "back34", "face": "grito", "ease": "out", "plant": "footF", "blade": 0.85, "tip": "lejos", "armBehind": true, "raw": true},
   {"phase": "Recovery", "t": 0.28, "pose": "sencillo_4", "view": "back34", "face": "esfuerzo", "plant": "footN", "blade": 0.85, "tip": "lejos", "armBehind": true},
   {"phase": "Recovery", "t": 0.62, "pose": "sencillo_paso", "view": "side", "face": "", "plant": "footN", "raw": true},
-  {"phase": "Recovery", "t": 1.0, "pose": "sencillo_5", "view": "front34", "headView": "side", "face": "", "plant": "footN", "raw": true}]}
+  {"phase": "Recovery", "t": 1.0, "pose": "sencillo_5", "view": "front34", "headView": "side", "sideParts": ["muslo_lejos", "rodillera_lejos", "bota_lejos", "pie_lejos"], "face": "", "plant": "footN", "raw": true}]}

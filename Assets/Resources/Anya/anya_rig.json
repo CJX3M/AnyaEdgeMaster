@@ -1312,7 +1312,7 @@
   {
    "part": "brazo_lejos",
    "view": "front34",
-   "order": 191
+   "order": 179
   },
   {
    "part": "antebrazo_lejos",
@@ -1401,8 +1401,8 @@
   {
    "bone": "armF",
    "view": "front34",
-   "x": 51.724,
-   "y": -13.243
+   "x": 51.434,
+   "y": -18.426
   },
   {
    "bone": "thighN",

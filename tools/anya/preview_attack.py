@@ -62,10 +62,10 @@ class Attack:
         blend = a if f < .5 else b                                    # ...the sword drawing and arm order halfway in the movement
         view = near.get("view") or "side"; head = near.get("headView") or view
         face = (b if b is self.k[1] else near).get("face", "")
-        own = {v: {p["name"]: p for p in (BP.in_view(self.r, v)[1] if v != "side" else [dict(p) for p in self.r["parts"]])} for v in {view, head}}
+        own = {v: {p["name"]: p for p in (BP.in_view(self.r, v)[1] if v != "side" else [dict(p) for p in self.r["parts"]])} for v in {view, head, "side"}}
         blade = (a.get("blade") or 1) * (1 - f) + (b.get("blade") or 1) * f; out = []
         for q in self.r["parts"]:
-            v = head if q["bone"] == "neck" else view; p = dict(own[v][q["name"]])
+            v = head if q["bone"] == "neck" else "side" if q["name"] in near.get("sideParts", ()) else view; p = dict(own[v][q["name"]])
             if p["mode"] == "city": continue
             if p["name"] == "cabeza" and face and v != "back34": p["sprite"] += "__" + face
             if blend.get("armBehind") and p["bone"] in ("armN", "foreN", "handN"): p["order"] = 31 + min(8, max(0, (p["order"] - 230) // 10))

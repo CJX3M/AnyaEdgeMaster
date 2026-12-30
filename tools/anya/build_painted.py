@@ -99,10 +99,11 @@ VIEWS = {"front34": {
     "sobrefalda_lejos": ((.8, .72), (122, 12), None, (-1, 3)),
 }}
 # joints that move when the TORSO shows that view: offset from the parent joint, reference px with y up
-VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (32, 109), "thighN": (-18, -38), "thighF": (17, -38)},
+VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (43, 108), "thighN": (-18, -38), "thighF": (17, -38)},
                "back34": {"neck": (-8, 136), "armN": (31, 107), "armF": (-46, 106), "thighN": (15, -38), "thighF": (-19, -38)}}
 # draw order in that view: put these parts just after (in front of) another one
-VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos": ("cinturon", 1), "antebrazo_lejos": ("cinturon", 3),
+VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos": ("torso", -1),    # arm and shoulder plate (one image) under the torso
+                          "antebrazo_lejos": ("cinturon", 3),
                           "mano_abierta_lejos": ("cinturon", 2), "mano_puno_lejos": ("cinturon", 2)},
               "back34": {"cabeza": ("torso", -5), "tiara": ("torso", -6), "sobrefalda_lejos": ("falda", 1), "sobrefalda_cerca": ("falda", 2),
                          # seen from behind, the kneepads are on the far side of the legs and the left arm crosses over the back

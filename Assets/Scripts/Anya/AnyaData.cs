@@ -83,9 +83,10 @@ public class RigFile
 //  tip      - "cerca" = the tip comes towards the camera (drawn bigger), "lejos" = it goes away (smaller)
 //  armBehind- the sword arm is drawn behind the body
 //  headFront- the head is drawn in front of the sword arm
+//  sideParts- parts of the body that keep the side drawing in this key, whatever its view (e.g. the leg that points forward)
 [Serializable] public class MoveKeyData
 {
-    public string phase, pose, view, headView, face, ease, plant, tip; public float t, blade; public bool raw, armBehind, headFront;
+    public string phase, pose, view, headView, face, ease, plant, tip; public float t, blade; public bool raw, armBehind, headFront; public string[] sideParts;
 }
 
 // How one sword move is animated: pose at the end of the startup, pose at the end of the active frames.

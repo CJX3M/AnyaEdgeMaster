@@ -2230,408 +2230,6 @@
    ]
   },
   {
-   "name": "sencillo_1",
-   "rx": 0,
-   "ry": -26.61,
-   "bones": [
-    {
-     "b": "spine",
-     "a": 88
-    },
-    {
-     "b": "neck",
-     "a": 90
-    },
-    {
-     "b": "armN",
-     "a": 238
-    },
-    {
-     "b": "foreN",
-     "a": 299
-    },
-    {
-     "b": "handN",
-     "a": 47
-    },
-    {
-     "b": "armF",
-     "a": 288
-    },
-    {
-     "b": "foreF",
-     "a": 355
-    },
-    {
-     "b": "handF",
-     "a": 0
-    },
-    {
-     "b": "hips",
-     "a": 269.42
-    },
-    {
-     "b": "thighN",
-     "a": 249
-    },
-    {
-     "b": "shinN",
-     "a": 210
-    },
-    {
-     "b": "footN",
-     "a": 303
-    },
-    {
-     "b": "thighF",
-     "a": 328
-    },
-    {
-     "b": "shinF",
-     "a": 268
-    },
-    {
-     "b": "footF",
-     "a": 348
-    }
-   ]
-  },
-  {
-   "name": "sencillo_2",
-   "rx": 0,
-   "ry": -12.03,
-   "bones": [
-    {
-     "b": "spine",
-     "a": 90
-    },
-    {
-     "b": "neck",
-     "a": 91
-    },
-    {
-     "b": "armN",
-     "a": 99
-    },
-    {
-     "b": "foreN",
-     "a": 166
-    },
-    {
-     "b": "handN",
-     "a": 247
-    },
-    {
-     "b": "armF",
-     "a": 359
-    },
-    {
-     "b": "foreF",
-     "a": 6
-    },
-    {
-     "b": "handF",
-     "a": 12
-    },
-    {
-     "b": "hips",
-     "a": 269.42
-    },
-    {
-     "b": "thighN",
-     "a": 257
-    },
-    {
-     "b": "shinN",
-     "a": 225
-    },
-    {
-     "b": "footN",
-     "a": 300
-    },
-    {
-     "b": "thighF",
-     "a": 307
-    },
-    {
-     "b": "shinF",
-     "a": 267
-    },
-    {
-     "b": "footF",
-     "a": 348
-    }
-   ]
-  },
-  {
-   "name": "sencillo_3",
-   "rx": 0,
-   "ry": -7.35,
-   "bones": [
-    {
-     "b": "spine",
-     "a": 65
-    },
-    {
-     "b": "neck",
-     "a": 72
-    },
-    {
-     "b": "armN",
-     "a": 55
-    },
-    {
-     "b": "foreN",
-     "a": 150
-    },
-    {
-     "b": "handN",
-     "a": 215
-    },
-    {
-     "b": "armF",
-     "a": 206
-    },
-    {
-     "b": "foreF",
-     "a": 345
-    },
-    {
-     "b": "handF",
-     "a": 350
-    },
-    {
-     "b": "hips",
-     "a": 269.42
-    },
-    {
-     "b": "thighN",
-     "a": 271
-    },
-    {
-     "b": "shinN",
-     "a": 208
-    },
-    {
-     "b": "footN",
-     "a": 285
-    },
-    {
-     "b": "thighF",
-     "a": 281
-    },
-    {
-     "b": "shinF",
-     "a": 242
-    },
-    {
-     "b": "footF",
-     "a": 348
-    }
-   ]
-  },
-  {
-   "name": "sencillo_4",
-   "rx": 0,
-   "ry": -20.38,
-   "bones": [
-    {
-     "b": "spine",
-     "a": 58
-    },
-    {
-     "b": "neck",
-     "a": 68
-    },
-    {
-     "b": "armN",
-     "a": -140
-    },
-    {
-     "b": "foreN",
-     "a": -157
-    },
-    {
-     "b": "handN",
-     "a": -156
-    },
-    {
-     "b": "armF",
-     "a": 240
-    },
-    {
-     "b": "foreF",
-     "a": 150
-    },
-    {
-     "b": "handF",
-     "a": 146
-    },
-    {
-     "b": "hips",
-     "a": 269.42
-    },
-    {
-     "b": "thighN",
-     "a": 327
-    },
-    {
-     "b": "shinN",
-     "a": 264
-    },
-    {
-     "b": "footN",
-     "a": 313
-    },
-    {
-     "b": "thighF",
-     "a": 237
-    },
-    {
-     "b": "shinF",
-     "a": 216
-    },
-    {
-     "b": "footF",
-     "a": 308
-    }
-   ]
-  },
-  {
-   "name": "sencillo_paso",
-   "rx": 0,
-   "ry": -11.53,
-   "bones": [
-    {
-     "b": "spine",
-     "a": 76
-    },
-    {
-     "b": "neck",
-     "a": 84
-    },
-    {
-     "b": "armN",
-     "a": -125
-    },
-    {
-     "b": "foreN",
-     "a": -90
-    },
-    {
-     "b": "handN",
-     "a": -50
-    },
-    {
-     "b": "armF",
-     "a": 272
-    },
-    {
-     "b": "foreF",
-     "a": 70
-    },
-    {
-     "b": "handF",
-     "a": 75
-    },
-    {
-     "b": "hips",
-     "a": 269.42
-    },
-    {
-     "b": "thighN",
-     "a": 295
-    },
-    {
-     "b": "shinN",
-     "a": 243
-    },
-    {
-     "b": "footN",
-     "a": 313
-    },
-    {
-     "b": "thighF",
-     "a": 295
-    },
-    {
-     "b": "shinF",
-     "a": 215
-    },
-    {
-     "b": "footF",
-     "a": 330
-    }
-   ]
-  },
-  {
-   "name": "sencillo_5",
-   "rx": 0,
-   "ry": -11.31,
-   "bones": [
-    {
-     "b": "spine",
-     "a": 88
-    },
-    {
-     "b": "neck",
-     "a": 90
-    },
-    {
-     "b": "armN",
-     "a": -110
-    },
-    {
-     "b": "foreN",
-     "a": -37
-    },
-    {
-     "b": "handN",
-     "a": 50
-    },
-    {
-     "b": "armF",
-     "a": 309
-    },
-    {
-     "b": "foreF",
-     "a": 18
-    },
-    {
-     "b": "handF",
-     "a": 25
-    },
-    {
-     "b": "hips",
-     "a": 269.42
-    },
-    {
-     "b": "thighN",
-     "a": 278
-    },
-    {
-     "b": "shinN",
-     "a": 233
-    },
-    {
-     "b": "footN",
-     "a": 313
-    },
-    {
-     "b": "thighF",
-     "a": 309
-    },
-    {
-     "b": "shinF",
-     "a": 272
-    },
-    {
-     "b": "footF",
-     "a": 348
-    }
-   ]
-  },
-  {
    "name": "idle_a",
    "rx": 0.0,
    "ry": -0.94,
@@ -5042,6 +4640,408 @@
      "a": 348.0
     }
    ]
+  },
+  {
+   "name": "sencillo_1",
+   "rx": 0,
+   "ry": -26.61,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 88
+    },
+    {
+     "b": "neck",
+     "a": 90
+    },
+    {
+     "b": "armN",
+     "a": 238
+    },
+    {
+     "b": "foreN",
+     "a": 299
+    },
+    {
+     "b": "handN",
+     "a": 47
+    },
+    {
+     "b": "armF",
+     "a": 288
+    },
+    {
+     "b": "foreF",
+     "a": 355
+    },
+    {
+     "b": "handF",
+     "a": 0
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 249
+    },
+    {
+     "b": "shinN",
+     "a": 210
+    },
+    {
+     "b": "footN",
+     "a": 303
+    },
+    {
+     "b": "thighF",
+     "a": 328
+    },
+    {
+     "b": "shinF",
+     "a": 268
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "sencillo_2",
+   "rx": 0,
+   "ry": -12.02,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 90
+    },
+    {
+     "b": "neck",
+     "a": 91
+    },
+    {
+     "b": "armN",
+     "a": 99
+    },
+    {
+     "b": "foreN",
+     "a": 166
+    },
+    {
+     "b": "handN",
+     "a": 247
+    },
+    {
+     "b": "armF",
+     "a": 359
+    },
+    {
+     "b": "foreF",
+     "a": 6
+    },
+    {
+     "b": "handF",
+     "a": 12
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 257
+    },
+    {
+     "b": "shinN",
+     "a": 225
+    },
+    {
+     "b": "footN",
+     "a": 300
+    },
+    {
+     "b": "thighF",
+     "a": 307
+    },
+    {
+     "b": "shinF",
+     "a": 267
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "sencillo_3",
+   "rx": 0,
+   "ry": -7.35,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 65
+    },
+    {
+     "b": "neck",
+     "a": 72
+    },
+    {
+     "b": "armN",
+     "a": 55
+    },
+    {
+     "b": "foreN",
+     "a": 150
+    },
+    {
+     "b": "handN",
+     "a": 215
+    },
+    {
+     "b": "armF",
+     "a": 206
+    },
+    {
+     "b": "foreF",
+     "a": 345
+    },
+    {
+     "b": "handF",
+     "a": 350
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 271
+    },
+    {
+     "b": "shinN",
+     "a": 208
+    },
+    {
+     "b": "footN",
+     "a": 285
+    },
+    {
+     "b": "thighF",
+     "a": 281
+    },
+    {
+     "b": "shinF",
+     "a": 242
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "sencillo_4",
+   "rx": 0,
+   "ry": -20.37,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 58
+    },
+    {
+     "b": "neck",
+     "a": 68
+    },
+    {
+     "b": "armN",
+     "a": -140
+    },
+    {
+     "b": "foreN",
+     "a": -157
+    },
+    {
+     "b": "handN",
+     "a": -156
+    },
+    {
+     "b": "armF",
+     "a": 240
+    },
+    {
+     "b": "foreF",
+     "a": 150
+    },
+    {
+     "b": "handF",
+     "a": 146
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 327
+    },
+    {
+     "b": "shinN",
+     "a": 264
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 237
+    },
+    {
+     "b": "shinF",
+     "a": 216
+    },
+    {
+     "b": "footF",
+     "a": 308
+    }
+   ]
+  },
+  {
+   "name": "sencillo_paso",
+   "rx": 0,
+   "ry": -11.53,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 76
+    },
+    {
+     "b": "neck",
+     "a": 84
+    },
+    {
+     "b": "armN",
+     "a": -125
+    },
+    {
+     "b": "foreN",
+     "a": -90
+    },
+    {
+     "b": "handN",
+     "a": -50
+    },
+    {
+     "b": "armF",
+     "a": 272
+    },
+    {
+     "b": "foreF",
+     "a": 70
+    },
+    {
+     "b": "handF",
+     "a": 75
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 295
+    },
+    {
+     "b": "shinN",
+     "a": 243
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 295
+    },
+    {
+     "b": "shinF",
+     "a": 215
+    },
+    {
+     "b": "footF",
+     "a": 330
+    }
+   ]
+  },
+  {
+   "name": "sencillo_5",
+   "rx": 0,
+   "ry": -11.31,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 88
+    },
+    {
+     "b": "neck",
+     "a": 90
+    },
+    {
+     "b": "armN",
+     "a": -110
+    },
+    {
+     "b": "foreN",
+     "a": -37
+    },
+    {
+     "b": "handN",
+     "a": 50
+    },
+    {
+     "b": "armF",
+     "a": 309
+    },
+    {
+     "b": "foreF",
+     "a": 18
+    },
+    {
+     "b": "handF",
+     "a": 25
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 278
+    },
+    {
+     "b": "shinN",
+     "a": 233
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 309
+    },
+    {
+     "b": "shinF",
+     "a": 272
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
   }
  ],
  "clips": [
@@ -5348,6 +5348,12 @@
      "pose": "sencillo_1",
      "view": "front34",
      "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
      "face": "",
      "plant": "footN"
     },
@@ -5357,6 +5363,12 @@
      "pose": "sencillo_2",
      "view": "front34",
      "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
      "face": "esfuerzo",
      "plant": "footN"
     },
@@ -5408,6 +5420,12 @@
      "pose": "sencillo_5",
      "view": "front34",
      "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
      "face": "",
      "plant": "footN",
      "raw": true

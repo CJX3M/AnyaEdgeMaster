@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692c5ab44c052814fae3bdedd9dae6cd, type: 3}
+  m_Name: FlamePillar
+  m_EditorClassIdentifier: 
+  displayName: Flame Pillar
+  animTrigger: Attack2
+  entry: 1
+  exit: 1
+  startupFrames: 14
+  activeFrames: 4
+  recoveryFrames: 20
+  knockback: {x: 4, y: 3}
+  hitboxOffset: {x: 2.4, y: 1.8}
+  hitboxSize: {x: 1.4, y: 3.6}
+  stepForward: 0
+  bonusDice: 0
+  mpCost: 14
+  magicDice: 3
+  projectilePrefab: {fileID: 0}
+  weaponBased: 0
+  vfx: 1
+  vfxColor: {r: 1, g: 0.45, b: 0.1, a: 1}
+  hasElement: 1
+  element: 0
+  inflictsStatus: 1
+  status: 1
+  statusChance: 1
+  statusSeconds: 12
+  statusPower: 3
+  requiredLevel: 1
+  goodFollowUps: []

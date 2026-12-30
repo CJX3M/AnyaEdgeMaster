@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692c5ab44c052814fae3bdedd9dae6cd, type: 3}
+  m_Name: ThunderSlash
+  m_EditorClassIdentifier: 
+  displayName: Thunder Slash
+  animTrigger: Attack2
+  entry: 1
+  exit: 1
+  startupFrames: 8
+  activeFrames: 3
+  recoveryFrames: 16
+  knockback: {x: 2, y: 3}
+  hitboxOffset: {x: 1.3, y: 1}
+  hitboxSize: {x: 2.2, y: 1.6}
+  stepForward: 0
+  bonusDice: 0
+  mpCost: 10
+  magicDice: 1
+  projectilePrefab: {fileID: 999585974951154736, guid: 4d43b393327cd0a4b8bcf80af2114d8f, type: 3}
+  weaponBased: 1
+  vfx: 0
+  vfxColor: {r: 1, g: 0.95, b: 0.3, a: 1}
+  hasElement: 1
+  element: 2
+  inflictsStatus: 1
+  status: 2
+  statusChance: 0.35
+  statusSeconds: 1.5
+  statusPower: 0
+  requiredLevel: 1
+  goodFollowUps: []

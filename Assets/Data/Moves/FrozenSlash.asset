@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692c5ab44c052814fae3bdedd9dae6cd, type: 3}
+  m_Name: FrozenSlash
+  m_EditorClassIdentifier: 
+  displayName: Frozen Slash
+  animTrigger: Attack2
+  entry: 1
+  exit: 1
+  startupFrames: 8
+  activeFrames: 3
+  recoveryFrames: 16
+  knockback: {x: 2, y: 3}
+  hitboxOffset: {x: 1.3, y: 1}
+  hitboxSize: {x: 2.2, y: 1.6}
+  stepForward: 0
+  bonusDice: 0
+  mpCost: 10
+  magicDice: 1
+  projectilePrefab: {fileID: 4997085727327301473, guid: eea2c098997010b47b50a61dba7ec5b4, type: 3}
+  weaponBased: 1
+  vfx: 0
+  vfxColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  hasElement: 1
+  element: 1
+  inflictsStatus: 1
+  status: 3
+  statusChance: 0.6
+  statusSeconds: 6
+  statusPower: 0
+  requiredLevel: 1
+  goodFollowUps: []

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692c5ab44c052814fae3bdedd9dae6cd, type: 3}
+  m_Name: FireWave
+  m_EditorClassIdentifier: 
+  displayName: Fire Wave
+  animTrigger: Attack2
+  entry: 1
+  exit: 1
+  startupFrames: 12
+  activeFrames: 2
+  recoveryFrames: 18
+  knockback: {x: 2, y: 3}
+  hitboxOffset: {x: 0.8, y: 0.5}
+  hitboxSize: {x: 1, y: 1}
+  stepForward: 0
+  bonusDice: 0
+  mpCost: 12
+  magicDice: 2
+  projectilePrefab: {fileID: 7316043293526065475, guid: 4a6dd98810ddf0848af401f15eb7e5c2, type: 3}
+  weaponBased: 0
+  vfx: 0
+  vfxColor: {r: 1, g: 0.45, b: 0.1, a: 1}
+  hasElement: 1
+  element: 0
+  inflictsStatus: 1
+  status: 1
+  statusChance: 1
+  statusSeconds: 10
+  statusPower: 2
+  requiredLevel: 1
+  goodFollowUps: []

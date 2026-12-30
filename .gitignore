@@ -52,7 +52,6 @@ artifacts/
 *_p.c
 *_i.h
 *.ilk
-*.meta
 *.obj
 *.pch
 *.pdb
@@ -286,3 +285,13 @@ __pycache__/
 *.btm.cs
 *.odx.cs
 *.xsd.cs
+
+# Unity: generated folders stay out, package list and .meta files go in
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/build*/
+/respaldo*/
+!/Packages/*.json
+!/ProjectSettings/Packages/**

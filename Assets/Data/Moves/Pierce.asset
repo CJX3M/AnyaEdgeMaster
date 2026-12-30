@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692c5ab44c052814fae3bdedd9dae6cd, type: 3}
+  m_Name: Pierce
+  m_EditorClassIdentifier: 
+  displayName: Pierce
+  animTrigger: Attack
+  entry: 2
+  exit: 3
+  startupFrames: 6
+  activeFrames: 3
+  recoveryFrames: 11
+  knockback: {x: 1.2, y: 1}
+  hitboxOffset: {x: 1.3000001, y: 1}
+  hitboxSize: {x: 2.2, y: 1.6}
+  stepForward: 0.9
+  bonusDice: 0
+  mpCost: 0
+  magicDice: 2
+  projectilePrefab: {fileID: 0}
+  weaponBased: 0
+  vfx: 0
+  vfxColor: {r: 1, g: 1, b: 1, a: 1}
+  hasElement: 0
+  element: 0
+  inflictsStatus: 0
+  status: 1
+  statusChance: 1
+  statusSeconds: 10
+  statusPower: 2
+  requiredLevel: 1
+  goodFollowUps:
+  - {fileID: 11400000, guid: bbf3e0971fcda6f44ad34a661a33e69a, type: 2}
+  - {fileID: 11400000, guid: ea9c481a3319e6b4d9f7ce598fdf65f9, type: 2}

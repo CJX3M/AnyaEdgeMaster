@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 692c5ab44c052814fae3bdedd9dae6cd, type: 3}
+  m_Name: SlashUp
+  m_EditorClassIdentifier: 
+  displayName: Slash Up
+  animTrigger: Attack
+  entry: 2
+  exit: 0
+  startupFrames: 5
+  activeFrames: 3
+  recoveryFrames: 9
+  knockback: {x: 0.8, y: 1}
+  hitboxOffset: {x: 1.0500001, y: 1}
+  hitboxSize: {x: 1.7, y: 1.6}
+  stepForward: 0.5
+  bonusDice: 0
+  mpCost: 0
+  magicDice: 2
+  projectilePrefab: {fileID: 0}
+  weaponBased: 0
+  vfx: 0
+  vfxColor: {r: 1, g: 1, b: 1, a: 1}
+  hasElement: 0
+  element: 0
+  inflictsStatus: 0
+  status: 1
+  statusChance: 1
+  statusSeconds: 10
+  statusPower: 2
+  requiredLevel: 1
+  goodFollowUps:
+  - {fileID: 11400000, guid: dd0512e3b2498b04ebe11056aac7a6ec, type: 2}
+  - {fileID: 11400000, guid: ca7a81a3bbef57d4bb3dd47cd098f187, type: 2}

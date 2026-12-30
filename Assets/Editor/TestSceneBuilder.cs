@@ -10,15 +10,7 @@ public static class TestSceneBuilder
     const string MovesDir = "Assets/Data/Moves";
 
     [MenuItem("Squire/Build Test Scene")]
-    public static void Build() => BuildWith("Hills");
-
-    [MenuItem("Squire/Build Test Scene (Seaview)")]
-    public static void BuildSeaview() => BuildWith("Seaview");
-
-    [MenuItem("Squire/Build Test Scene (Princess player)")]
-    public static void BuildPrincess() => BuildWith("Hills", true);
-
-    static void BuildWith(string bg, bool princess = false)
+    public static void Build()
     {
         Directory.CreateDirectory(MovesDir);
         Directory.CreateDirectory("Assets/Scenes");
@@ -105,14 +97,13 @@ public static class TestSceneBuilder
         camGo.transform.position = new Vector3(0, 3f, -10);
         camGo.AddComponent<CameraFollow>();
 
-        BuildBackgroundImages(bg, sprite);
+        BuildBackgroundImages("Hills", sprite);
 
         var player = new GameObject("Squire");
         player.transform.position = new Vector3(0, 0.05f, 0);
         var rb = player.AddComponent<Rigidbody2D>(); rb.freezeRotation = true; rb.gravityScale = 3f;
         var col = player.AddComponent<BoxCollider2D>(); col.size = new Vector2(0.9f, 1.8f); col.offset = new Vector2(0, 0.9f);
-        if (princess) FlipbookBuilder.Attach(player, "Princess", Color.white);
-        else player.AddComponent<AnyaRig>();
+        player.AddComponent<AnyaRig>();
         var health = player.AddComponent<Health>();
         var stats = player.AddComponent<CharacterStats>();
         var loadout = player.AddComponent<ComboLoadout>();
@@ -267,9 +258,7 @@ public static class TestSceneBuilder
     // Parallax from the downloaded layer images. Falls back to the code-drawn street if they are not imported yet.
     static void BuildBackgroundImages(string set, Sprite fallback)
     {
-        BgLayer[] layers = set == "Seaview"
-            ? new[] { L("seaview_sky", 1f, -100), L("seaview_clouds", 0.9f, -99), L("seaview_hills", 0.7f, -90), L("seaview_sea", 0.45f, -80), L("seaview_foreground_empty", 0f, -20) }
-            : new[] { L("sky", 1f, -100), L("clouds", 0.9f, -99), L("background_hills", 0.7f, -90), L("middle_part", 0.45f, -80), L("foreground", 0f, -20) };
+        BgLayer[] layers = new[] { L("sky", 1f, -100), L("clouds", 0.9f, -99), L("background_hills", 0.7f, -90), L("middle_part", 0.45f, -80), L("foreground", 0f, -20) };
         var sprites = layers.Select(l => AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Backgrounds/" + set + "/" + l.file + ".png")).ToArray();
         if (sprites.Any(sp => sp == null))
         {

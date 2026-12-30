@@ -1,6 +1,6 @@
 # Squire of the Realm Guard — Game Design
 
-**Engine:** Unity 6 (6000.1.13f1), 2D, Built-in render pipeline. **Art target:** painterly (Vanillaware look), bone-rigged; the player will draw the final art. **Current art:** free CC0 placeholders (Princess/Knight frame sprites, parallax backgrounds) and drawn placeholder portraits.
+**Engine:** Unity 6 (6000.1.13f1), 2D, Built-in render pipeline. **Art target:** painterly (Vanillaware look), bone-rigged; the player will draw the final art. **Current art:** free CC0 placeholders (Knight frame sprites, parallax backgrounds) and drawn placeholder portraits.
 
 ## Fantasy
 A young squire of the realm guard uncovers a plot to resurrect an ancient evil using the souls of maidens. Side-scrolling beat 'em up with RPG growth.
@@ -88,7 +88,7 @@ XP → Level (HP/MP, 4 stat points, combo slots: 2 at the start, +1 every 3 leve
 - **HUD:** HP/MP/XP bars, stats, AC, gold, combo chain with affinity links, current element specials, quick slots with cooldown, status effects, enemy health bars, floating damage numbers.
 
 ## First Slice (scope)
-1. Squire with combo, queued attacks and hit effects (placeholder CC0 art: Princess/Knight sprites).
+1. Squire with combo, queued attacks and hit effects (placeholder CC0 art: Knight sprites).
 2. Combo system with 8 moves, affinity data, level-gated slots, configurable in a menu.
 3. Magic: 3 elements with 4 specials each.
 4. Enemies (grunts, brute) with status attacks, money and treasure drops, respawn tool and enemy-level scaling for testing.

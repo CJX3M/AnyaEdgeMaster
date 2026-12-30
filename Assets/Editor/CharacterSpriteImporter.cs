@@ -43,7 +43,7 @@ public class CharacterSpriteImporter : AssetPostprocessor
         imp.alphaIsTransparency = true;
         imp.maxTextureSize = 4096;
         imp.wrapMode = TextureWrapMode.Clamp;
-        imp.spritePixelsPerUnit = assetPath.Contains("/Seaview/") ? 216f : 144f; // 2160px / 10, 1440px / 10
+        imp.spritePixelsPerUnit = 144f; // 1440px / 10
         var settings = new TextureImporterSettings();
         imp.ReadTextureSettings(settings);
         settings.spriteAlignment = (int)SpriteAlignment.Center;

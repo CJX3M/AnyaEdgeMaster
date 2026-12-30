@@ -3,15 +3,21 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Anya's bone rig built at runtime from JSON (bones + sprite parts) and animated with poses.
-//  - walking / idle play looping clips
+//  - walking / idle play looping clips, one set for the city (relaxed, sword in its sheath) and one for combat (on guard, sword drawn)
 //  - every sword move blends: previous pose -> windup (startup frames) -> strike (active frames) -> exit stance (recovery)
 //    so a move with bad affinity to the previous one visibly has farther to travel, and its longer startup shows it
 //  - hits, stun and death have their own clips
-// The sprite parts are white outlines tinted per part (tints live in the rig JSON), ready to be replaced with painted art.
+// The base images show Anya from the side; other views are swapped in per part (see SwapKey).
 public class AnyaRig : MonoBehaviour
 {
     public int sortingBase = 10;
     public float walkSpeedReference = 6f; // movement speed at which the walk clip plays at normal speed
+
+    [Header("City / combat")]
+    public float combatRange = 9f;        // a living enemy this close puts Anya on guard
+    public float combatLinger = 3f;       // seconds on guard after the last threat, attack or hit
+    public bool InCombat { get; private set; }
+    float combatUntil = -1f, nextThreatScan;
 
     class PoseArr
     {
@@ -57,15 +63,20 @@ public class AnyaRig : MonoBehaviour
         public int baseOrder;
         public readonly Dictionary<string, Sprite> views = new Dictionary<string, Sprite>();
         public readonly Dictionary<string, int> orders = new Dictionary<string, int>();
-        public string view = "front";
+        public string view = "", mode;
+        public Placement home;
+        public readonly Dictionary<string, Placement> places = new Dictionary<string, Placement>();
         // secondary motion
         public bool secondary; public float k, c, maxAngle, len;
         public Vector3 fp; public Vector3 x, v, lastRest; public bool simInit;
     }
+    // Where a part and its image sit on the bone.
+    struct Placement { public Vector3 pos, scale, img, freeEnd; public float angle; }
+    string baseView = "front";
     readonly List<PartRt> partList = new List<PartRt>();
     SwapKey[] curSwaps; float curSwapV;
     readonly Dictionary<SwapKey[], SwapKey[]> sortedSwaps = new Dictionary<SwapKey[], SwapKey[]>();
-    static readonly string[] ViewNames = { "side", "back" };
+    static readonly string[] DefaultViewNames = { "side", "back" };
 
     // sword smear (a fading crescent between the blade tip and a point on the blade)
     struct SmearSample { public Vector3 tip, root; public float time; }
@@ -97,13 +108,14 @@ public class AnyaRig : MonoBehaviour
         var animAsset = Resources.Load<TextAsset>("Anya/anya_anim");
         if (rigAsset == null || animAsset == null)
         {
-            Debug.LogError("AnyaRig: Resources/Anya/anya_rig.json or anya_anim.json is missing (run tools/anya/build_anya.py).");
+            Debug.LogError("AnyaRig: Resources/Anya/anya_rig.json or anya_anim.json is missing (run tools/anya/build_painted.py).");
             enabled = false;
             return;
         }
         rig = JsonUtility.FromJson<RigFile>(rigAsset.text);
         anim = JsonUtility.FromJson<AnimFile>(animAsset.text);
         unit = rig.unit;
+        if (!string.IsNullOrEmpty(rig.baseView)) baseView = rig.baseView;
 
         BuildBones();
         BuildParts();
@@ -120,7 +132,7 @@ public class AnyaRig : MonoBehaviour
 
         if (health != null)
         {
-            health.Damaged += _ => hurtLeft = HurtLength;
+            health.Damaged += _ => { hurtLeft = HurtLength; combatUntil = Time.time + combatLinger; };
             health.Died += () => deathTime = 0f;
         }
         built = true;
@@ -172,23 +184,38 @@ public class AnyaRig : MonoBehaviour
             sr.sortingOrder = sortingBase + p.order;
 
             var rt = new PartRt { name = p.name, sprite = p.sprite, tr = go, img = img, sr = sr, baseAngle = p.angle, baseOrder = sr.sortingOrder };
-            rt.views["front"] = sprite;
+            rt.mode = p.mode;
+            rt.home = Place(p.x, p.y, p.angle, p.sx, p.sy, p.px, p.py, p.w, p.h);
+            rt.views[baseView] = sprite;
             if (p.sprite != "sword")
-                foreach (var vn in ViewNames)
+                foreach (var vn in rig.viewNames != null && rig.viewNames.Length > 0 ? rig.viewNames : DefaultViewNames)
                 {
                     var alt = Resources.Load<Sprite>("Anya/Parts/" + p.sprite + "__" + vn);
                     if (alt == null) continue;
-                    if (Mathf.Abs(alt.rect.width - sprite.rect.width) > 1f || Mathf.Abs(alt.rect.height - sprite.rect.height) > 1f)
-                        Debug.LogWarning("AnyaRig: " + p.sprite + "__" + vn + " is " + alt.rect.size + " but the front image is " + sprite.rect.size + ". Use the same canvas size and pivot so the part does not jump.");
+                    var vp = rig.views == null ? null : Array.Find(rig.views, q => q.part == p.name && q.view == vn);
+                    if (vp != null) rt.places[vn] = Place(vp.x, vp.y, vp.angle, vp.sx, vp.sy, vp.px, vp.py, vp.w, vp.h);
+                    else if (Mathf.Abs(alt.rect.width - sprite.rect.width) > 1f || Mathf.Abs(alt.rect.height - sprite.rect.height) > 1f)
+                        Debug.LogWarning("AnyaRig: " + p.sprite + "__" + vn + " is " + alt.rect.size + " but the base image is " + sprite.rect.size + ". Use the same canvas size and pivot, or add the view to \"views\" in anya_rig.json, so the part does not jump.");
                     rt.views[vn] = alt;
                 }
             if (rig.viewOrders != null)
                 foreach (var vo in rig.viewOrders) if (vo.part == p.name) rt.orders[vo.view] = sortingBase + vo.order;
-            SetupSecondary(rt, p, sw, sh);
+            SetupSecondary(rt, p);
             partList.Add(rt);
 
             if (p.name == rig.swordPart) BuildTrail(img, sw, sh, p);
         }
+    }
+
+    Placement Place(float x, float y, float angle, float sx, float sy, float px, float py, float w, float h)
+    {
+        float sw = w * unit, sh = h * unit;
+        return new Placement
+        {
+            pos = new Vector3(x * unit, y * unit, 0f), scale = new Vector3(sx, sy, 1f), angle = angle,
+            img = new Vector3((0.5f - px) * sw, (0.5f - py) * sh, 0f),
+            freeEnd = new Vector3((0.5f - px) * sw, -py * sh, 0f)   // bottom centre of the image, measured from the pivot
+        };
     }
 
     void BuildTrail(Transform img, float sw, float sh, RigPartData p)
@@ -274,7 +301,8 @@ public class AnyaRig : MonoBehaviour
         while (k < keys.Length - 2 && t >= keys[k + 1].t) k++;
         var k0 = keys[k]; var k1 = keys[Mathf.Min(k + 1, keys.Length - 1)];
         float span = k1.t - k0.t;
-        float f = span <= 0f ? 1f : Smooth((t - k0.t) / span);
+        float f = span <= 0f ? 1f : (t - k0.t) / span;
+        if (!c.linear) f = Smooth(f);
         PoseArr.Lerp(poses[k0.pose], poses[k1.pose], f, o);
         curSwaps = c.swaps; curSwapV = t;
     }
@@ -286,6 +314,7 @@ public class AnyaRig : MonoBehaviour
         if (!built || LabMode) return;
         float dt = Time.deltaTime;
         curSwaps = null; curSwapV = 0f;
+        UpdateMode();
         if (health != null && health.Dead)
         {
             deathTime += dt;
@@ -329,18 +358,40 @@ public class AnyaRig : MonoBehaviour
             if (speed > 0.3f)
             {
                 walkTime += dt * Mathf.Clamp(speed / walkSpeedReference, 0.5f, 1.5f);
-                EvalClip("Walk", walkTime, scratch);
+                EvalClip(ModeClip("Walk"), walkTime, scratch);
             }
             else
             {
                 idleTime += dt;
-                EvalClip("Idle", idleTime, scratch);
+                EvalClip(ModeClip("Idle"), idleTime, scratch);
             }
             Smoothly(scratch, dt, 14f);
         }
 
         Apply(current);
     }
+
+    // On guard while there is something to fight: a living enemy nearby, an attack in progress or a recent hit.
+    void UpdateMode()
+    {
+        if (health != null && health.Dead) return;   // stays as she fell, sword in hand
+        if (combat != null && combat.Busy) combatUntil = Time.time + combatLinger;
+        if (Time.time >= nextThreatScan)
+        {
+            nextThreatScan = Time.time + 0.25f;
+            foreach (var e in FindObjectsByType<EnemyAI>(FindObjectsSortMode.None))
+            {
+                if (Mathf.Abs(e.transform.position.x - transform.position.x) > combatRange) continue;
+                var h = e.GetComponent<Health>();
+                if (h != null && h.Dead) continue;
+                combatUntil = Time.time + combatLinger;
+                break;
+            }
+        }
+        InCombat = Time.time < combatUntil;
+    }
+
+    string ModeClip(string clip) => InCombat && clips.ContainsKey("Combat" + clip) ? "Combat" + clip : clip;
 
     void Smoothly(PoseArr target, float dt, float rate)
     {
@@ -470,7 +521,7 @@ public class AnyaRig : MonoBehaviour
     // Shows, for every part, the image of the view the swap keys have reached (keys only matter up to 'v').
     void ApplyViews()
     {
-        foreach (var part in partList) part.view = "front";
+        foreach (var part in partList) part.view = baseView;
         if (curSwaps != null)
             foreach (var key in Sorted(curSwaps))
             {
@@ -481,26 +532,30 @@ public class AnyaRig : MonoBehaviour
             }
         foreach (var part in partList)
         {
-            if (!part.views.TryGetValue(part.view, out var spr)) spr = part.views["front"];   // no image for that view: keep the front one
+            if (!part.views.TryGetValue(part.view, out var spr)) spr = part.views[baseView];   // no image for that view: keep the base one
             if (part.sr.sprite != spr) part.sr.sprite = spr;
             int order = part.orders.TryGetValue(part.view, out var o) ? o : part.baseOrder;
             if (part.sr.sortingOrder != order) part.sr.sortingOrder = order;
+            bool show = string.IsNullOrEmpty(part.mode) || part.mode == (InCombat || LabMode ? "combat" : "city");
+            if (part.sr.enabled != show) part.sr.enabled = show;
+            if (part.places.Count > 0)
+            {
+                if (!part.places.TryGetValue(part.view, out var pl)) pl = part.home;
+                part.tr.localPosition = pl.pos; part.tr.localScale = pl.scale; part.img.localPosition = pl.img;
+                part.baseAngle = pl.angle; part.fp = pl.freeEnd;
+                if (!part.secondary) part.tr.localRotation = Quaternion.Euler(0f, 0f, pl.angle);
+            }
         }
     }
 
     // ------------------------------------------------------------------ secondary motion (hair, skirt)
 
     // Hair and skirt parts hang from their pivot like a pendulum: the free end lags behind the body and springs back.
-    void SetupSecondary(PartRt rt, RigPartData p, float sw, float sh)
+    void SetupSecondary(PartRt rt, RigPartData p)
     {
-        float k, c, max;
-        if (p.sprite == "_0002_Cabello") { k = 110f; c = 6f; max = 50f; }
-        else if (p.sprite == "_0011_Falta-abierta-trasero") { k = 160f; c = 8f; max = 40f; }
-        else if (p.sprite == "_0016_Falda-Abierta-2-derecha-" || p.sprite == "_0017_Falda-abierta-2-iqzuierda") { k = 220f; c = 10f; max = 35f; }
-        else return;
-        rt.secondary = true; rt.k = k; rt.c = c; rt.maxAngle = max;
-        // free end = bottom centre of the image, measured from the pivot
-        rt.fp = new Vector3((0.5f - p.px) * sw, (0.5f - p.py) * sh - 0.5f * sh, 0f);
+        if (p.springK <= 0f) return;
+        rt.secondary = true; rt.k = p.springK; rt.c = p.springC; rt.maxAngle = p.springMax;
+        rt.fp = rt.home.freeEnd;
     }
 
     void UpdateSecondary(float dt)

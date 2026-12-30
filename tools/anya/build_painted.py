@@ -1,0 +1,271 @@
+"""
+Builds the rig + animation data for Anya's PAINTED art (side view, facing right) and writes
+  Assets/Resources/Anya/anya_rig.json   bones + parts + views
+  Assets/Resources/Anya/anya_anim.json  the existing sword / magic poses, re-grounded for the new body, plus the city and combat clips
+Run:  python tools/anya/build_painted.py [--preview out_dir]        (needs Pillow)
+
+The sword and magic poses are read from the current anya_anim.json, so poses edited in the Move Lab are kept.
+The city / combat clips and the rig itself are always rebuilt from the tables below.
+Angles in the JSON are ABSOLUTE degrees: 0 = forward, 90 = up, 180 = back, 270 = down.
+The city / combat functions below use screen degrees instead (90 = down); they are converted at the end.
+"""
+import json, math, os, sys
+from PIL import Image
+import build_anya as B
+
+K = 0.47                    # reference-sheet pixels -> rig pixels (keeps Anya as tall as the old placeholder)
+HIP = 345.0                 # reference y of the waist
+FLAT = {"N": 313.0, "F": 348.0}   # foot bone angle at which each sole lies flat (same convention as the old poses)
+PARTS = B.PARTS_DIR
+FAR = [0.89, 0.79, 0.80]    # tint of the limbs on the far side
+
+# image: (scale, pivot px, tip px) measured in the PNG from its top-left corner. Pivot = joint; tip = next joint.
+IMG = {
+    "torso": (0.78, (54, 195), (40, 8)),
+    "cabeza": (0.89, (80, 163), None),
+    "cabello_frente": (0.89, (80, 163), None),
+    "cabello_atras": (0.89, (80, 163), None),
+    "tiara": (0.89, (80, 163), None),
+    "brazo_cerca": (0.8, (20, 20), (71, 146)),
+    "brazo_lejos": (0.8, (21, 20), (66, 147)),
+    "antebrazo_cerca": (0.86, (20, 31), (45, 96)),
+    "antebrazo_lejos": (0.86, (20, 33), (46, 95)),
+    "mano_puno_cerca": (0.78, (22, 10), (22, 61)),
+    "mano_puno_lejos": (0.78, (18, 12), (22, 62)),
+    "mano_abierta_cerca": (0.8, (17, 8), (37, 57)),
+    "mano_abierta_lejos": (0.8, (11, 9), (31, 58)),
+    "muslo_cerca": (0.93, (39, 23), (38, 163)),
+    "muslo_lejos": (0.93, (35, 23), (34, 163)),
+    "bota_cerca": (0.82, (42, 16), (47, 154)),
+    "bota_lejos": (0.82, (40, 16), (45, 154)),
+    "pie_cerca": (0.82, (32, 9), None),
+    "pie_lejos": (0.82, (31, 9), None),
+    "rodillera_cerca": (0.85, (21, 28), None),
+    "rodillera_lejos": (0.85, (19, 28), None),
+    "falda": (0.6, (88, 16), None),
+    "sobrefalda_cerca": (0.73, (123, 7), None),
+    "sobrefalda_lejos": (0.73, (35, 15), None),
+    "cinturon": (0.7, (86, 36), None),
+    "espada": (0.62, (56, 78), (56, 443)),
+    "vaina_con_espada": (.62, (53, 117), (53, 465)), "vaina_vacia": (.62, (53, 117), (53, 465)),
+}
+HAIR_PIVOT = (85, 50)
+
+
+def seg(n):
+    s, p, t = IMG[n]
+    return math.hypot(t[0] - p[0], t[1] - p[1]) * s
+
+
+# ------------------------------------------------------------------ city / combat motion (screen degrees, reference px)
+L1, L2 = seg("muslo_cerca"), seg("bota_cerca")
+ANKLE_Y = 38 + L1 + L2      # ankle below the waist when standing straight
+
+
+def S(f, k=1, o=0.0): return math.sin(2 * math.pi * (f * k + o))
+
+
+def leg(hx, y, foot):
+    """two-bone IK: hip x offset, body drop, (foot x, foot lift, foot pitch) -> thigh, shin, pitch"""
+    h = (hx, y + 38); a = (foot[0], ANKLE_Y - foot[1])
+    d = min(math.dist(h, a), L1 + L2 - 0.5)
+    t = math.degrees(math.atan2(a[1] - h[1], a[0] - h[0])) - math.degrees(math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))
+    k = (h[0] + L1 * math.cos(math.radians(t)), h[1] + L1 * math.sin(math.radians(t)))
+    return t, math.degrees(math.atan2(a[1] - k[1], a[0] - k[0])), foot[2]
+
+
+def city_walk(f):
+    A, T = 66, .56
+
+    def foot(o, c):
+        g = (f - o) % 1
+        if g < T:
+            u = g / T; e = max(0, (u - .72) / .28)
+            return c + A - 2 * A * u, 12 * e * e, -11 * max(0, 1 - u / .18) + 20 * e * e
+        u = (g - T) / (1 - T); m = u * u * (3 - 2 * u)
+        return c - A + 2 * A * m, 12 * (1 - u) ** 2 + 20 * math.sin(math.pi * u), 20 * (1 - m) - 11 * m
+    s = S(f)
+    return dict(y=9 - 3 * math.cos(4 * math.pi * f), torso=-85, head=-1, an=98 + 14 * s, fn=78 + 10 * s, af=92 - 18 * s, ff=70 - 20 * s, hf=74 - 20 * s,
+                sw=60, F=foot(.75, 8), N=foot(.25, -4))
+
+
+def city_idle(f):
+    b = S(f)
+    return dict(y=1 + b, torso=-88 + .6 * b, head=-.5 * b, an=99 + b, fn=80 + 1.5 * b, af=92, ff=74, hf=78, sw=60, F=(10, 0, 0), N=(-8, 0, 0))
+
+
+GUARD = dict(torso=-79, head=-5, an=78, fn=6, sw=-48, af=72, ff=-62, hf=-50)
+
+
+def combat_idle(f):
+    b, l = S(f), S(f, 1, -.12)
+    d = dict(GUARD, y=25 + 2.5 * b, F=(66, 0, 0), N=(-58, 0, 0))
+    for k, v in dict(torso=1.2 * b, head=-.8 * b, an=2 * l, fn=3 * l, sw=3 * l, af=2 * l, ff=3 * l, hf=3 * l).items(): d[k] += v
+    return d
+
+
+def combat_walk(f):
+    A, air = 40, .42
+
+    def foot(x, o):
+        g = (f - o) % 1
+        if g < air:
+            u = g / air; e = u * u * (3 - 2 * u)
+            return x - A / 2 + A * e, 13 * math.sin(math.pi * u), -9 * math.sin(math.pi * u) * math.cos(math.pi * u)
+        return x + A / 2 - A * (g - air) / (1 - air), 0, 0
+    l, w = S(f, 2, -.08), S(f)
+    d = dict(GUARD, y=25 - 3 * S(f, 2, .05), x=3 * w, F=foot(66, 0), N=foot(-58, .5))
+    for k, v in dict(torso=1.5 * w, head=-w, an=3 * l, fn=3 * l, sw=3 * l, af=3 * l, ff=3 * l, hf=3 * l).items(): d[k] += v
+    return d
+
+
+def to_pose(q):
+    """motion parameters -> absolute bone angles of the JSON"""
+    tN, sN, pN = leg(-4 + q.get("x", 0), q["y"], q["N"]); tF, sF, pF = leg(8 + q.get("x", 0), q["y"], q["F"])
+    lean = q["torso"] + 88
+    a = dict(spine=-q["torso"], neck=90 - (lean * .4 + q["head"]), armN=-q["an"], foreN=-q["fn"], handN=-q["sw"], armF=-q["af"], foreF=-q["ff"], handF=-q["hf"],
+             hips=269.42, thighN=-tN, shinN=-sN, footN=FLAT["N"] - pN, thighF=-tF, shinF=-sF, footF=FLAT["F"] - pF)
+    p = {b: v % 360 for b, v in a.items()}
+    p["rx"] = q.get("x", 0) * K; p["ry"] = -q["y"] * K
+    return p
+
+
+# ------------------------------------------------------------------ rig
+def build_rig(sole_y):
+    """sole_y: height of the ground in rig pixels (kept from the old rig, so the character stands where it always did)"""
+    rest = to_pose(city_idle(0))
+    foot_h = (Image.open(os.path.join(PARTS, "pie_cerca.png")).size[1] - 3 - IMG["pie_cerca"][1][1]) * IMG["pie_cerca"][0]
+    hip_y = sole_y + (ANKLE_Y + foot_h) * K
+    bones, absr = [], {}
+
+    def bone(name, parent, off, length, at=None):
+        """off: world offset from the parent joint (reference px, y up) with the parent at rest; at: distance along the parent bone"""
+        if at is not None: lx, ly = at[0] * K, at[1] * K
+        elif parent: lx, ly = B.rot(off[0] * K, off[1] * K, -88 if parent == "spine" else -absr[parent])
+        else: lx, ly = off
+        absr[name] = rest[name]
+        bones.append(dict(name=name, parent=parent, x=round(lx, 3), y=round(ly, 3), angle=round((rest[name] - (absr[parent] if parent else 0)) % 360, 3), length=round(length * K, 2)))
+
+    wrist = seg("antebrazo_cerca"); fist = math.radians(-14)
+    bone("spine", "", (0, hip_y), 137)
+    bone("neck", "spine", (-3, 137), 100)
+    bone("armN", "spine", (-19, 117), seg("brazo_cerca"))
+    bone("foreN", "armN", None, wrist, at=(seg("brazo_cerca"), 0))
+    bone("handN", "foreN", None, 30, at=(wrist + 26 * math.cos(fist), 26 * math.sin(fist)))   # the grip of the sword
+    bone("armF", "spine", (6, 117), seg("brazo_lejos"))
+    bone("foreF", "armF", None, seg("antebrazo_lejos"), at=(seg("brazo_lejos"), 0))
+    bone("handF", "foreF", None, 30, at=(seg("antebrazo_lejos"), 0))
+    bone("hips", "spine", (0, 0), 38)
+    for s, x in (("N", -4), ("F", 8)):
+        o = "cerca" if s == "N" else "lejos"
+        bone("thigh" + s, "hips", (x, -38), L1)
+        bone("shin" + s, "thigh" + s, None, L2, at=(seg("muslo_" + o), 0))
+        bone("foot" + s, "shin" + s, None, 40, at=(seg("bota_" + o), 0))
+
+    parts = []
+
+    def part(name, bone, angle=None, off=(0, 0), sprite=None, mode="", spring=None, pivot=None):
+        """angle None: the piece's own pivot->tip line follows the bone; a number: fixed angle relative to the bone"""
+        sprite = sprite or name; s, p, t = IMG[sprite]
+        p = pivot or p
+        native = math.degrees(math.atan2(-(t[1] - p[1]), t[0] - p[0])) if t else 0.0
+        w, h = Image.open(os.path.join(PARTS, sprite + ".png")).size
+        d = dict(name=name, sprite=sprite, bone=bone, order=len(parts) * 10, x=round(off[0] * K, 3), y=round(off[1] * K, 3),
+                 angle=round((0 if angle is None else angle) - native, 3), sx=round(s * K, 5), sy=round(s * K, 5),
+                 px=round(p[0] / w, 5), py=round(1 - p[1] / h, 5), w=w, h=h,
+                 tint=FAR if name.endswith("lejos") and "sobrefalda" not in name else [1, 1, 1], mode=mode)
+        if spring: d.update(springK=spring[0], springC=spring[1], springMax=spring[2])
+        parts.append(d)
+
+    def on(bone, off, deg): return B.rot(off[0], off[1], -deg)      # upright offset -> local offset on a bone that rests at deg
+    H = 269.42
+    # back to front
+    part("mano_abierta_lejos", "handF", mode="city"); part("mano_puno_lejos", "handF", mode="combat")
+    part("brazo_lejos", "armF"); part("antebrazo_lejos", "foreF")
+    sheath = dict(off=on("hips", (30, -6), H), spring=(260, 14, 14))
+    part("vaina_con_espada", "hips", -132 - H, mode="city", **sheath); part("vaina_vacia", "hips", -132 - H, mode="combat", **sheath)
+    part("sobrefalda_lejos", "hips", -H, off=on("hips", (4, 0), H), spring=(170, 9, 22))
+    for s, o in (("F", "lejos"), ("N", "cerca")):
+        part("pie_" + o, "foot" + s, -FLAT[s]); part("muslo_" + o, "thigh" + s); part("bota_" + o, "shin" + s)
+        part("rodillera_" + o, "shin" + s, -270, off=on("shin", (6, 4), 270))
+    part("falda", "hips", -H, off=on("hips", (1, -2), H), spring=(260, 13, 10))
+    part("sobrefalda_cerca", "hips", -H, off=on("hips", (-1, 0), H), spring=(170, 9, 22))
+    part("cabeza", "neck", -90); part("torso", "spine"); part("cinturon", "spine", -88, off=on("spine", (-1, 3), 88))
+    s, p, _ = IMG["cabello_atras"]
+    part("cabello_atras", "neck", -90, off=on("neck", ((HAIR_PIVOT[0] - p[0]) * s, (p[1] - HAIR_PIVOT[1]) * s), 90), spring=(150, 9, 9), pivot=HAIR_PIVOT)
+    part("cabello_frente", "neck", -90); part("tiara", "neck", -90)
+    part("sword", "handN", sprite="espada", mode="combat")
+    part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_puno_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
+    part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
+    return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", baseView="side", viewNames=["front", "front34", "back34", "back"],
+                bones=bones, parts=parts, views=[], viewOrders=[])
+
+
+# ------------------------------------------------------------------ poses
+LIFT = {"uppercut_strike": 12, "castUp_strike": 6, "death_b": 22}      # poses that are off the ground on purpose
+HIPS = {"death_a": 278, "death_b": 305, "death_end": 354}                # the skirt follows the body when she falls
+REBUILT = ("idle_", "walk_", "city_", "combat_")
+
+
+def sole(rig, pose, everything=False):
+    w = rig.fk(pose)
+    return min(c[1] for p in rig.parts if everything or p["bone"] in ("footN", "footF") for c in rig.corners(p, w))
+
+
+def build_anim(rig, old):
+    ground = sole(rig, dict(to_pose(city_idle(0)), ry=0, rx=0)) - 1 * K
+    poses = {}
+    for p in old["poses"]:
+        if p["name"].startswith(REBUILT): continue
+        q = {b["b"]: b["a"] for b in p["bones"]}; q["rx"] = p["rx"]; q["ry"] = 0
+        q["hips"] = HIPS.get(p["name"], q["hips"])
+        q["ry"] = ground - sole(rig, q, p["name"] == "death_end") + LIFT.get(p["name"], 0)
+        poses[p["name"]] = q
+    # breathing: only the two extremes, the game eases between them
+    poses["idle_a"], poses["idle_b"] = to_pose(city_idle(.25)), to_pose(city_idle(.75))
+    poses["combat_idle_a"], poses["combat_idle_b"] = to_pose(combat_idle(.25)), to_pose(combat_idle(.75))
+    N = 16
+    for i in range(N):
+        poses["city_walk_%02d" % i] = to_pose(city_walk(i / N)); poses["combat_walk_%02d" % i] = to_pose(combat_walk(i / N))
+
+    def cycle(name, prefix, length):
+        return dict(name=name, length=length, loop=True, linear=True,
+                    keys=[dict(t=round(length * i / N, 4), pose="%s_%02d" % (prefix, i % N)) for i in range(N + 1)])
+
+    def breath(name, a, b, length):
+        return dict(name=name, length=length, loop=True, linear=False, keys=[dict(t=0, pose=a), dict(t=length / 2, pose=b), dict(t=length, pose=a)])
+    keep = [c for c in old["clips"] if c["name"] in ("Hurt", "Stunned", "Death")]
+    for c in keep:
+        for k in c["keys"]:
+            if k["pose"] in ("idle_a", "idle_b"): k["pose"] = "combat_" + k["pose"]
+    clips = [breath("Idle", "idle_a", "idle_b", 2.0), cycle("Walk", "city_walk", .96),
+             breath("CombatIdle", "combat_idle_a", "combat_idle_b", 1.28), cycle("CombatWalk", "combat_walk", .96)] + keep
+    for m in old["moves"]:
+        for s in m.get("swaps") or []:
+            s["view"] = {"back": "back34", "front": "side"}.get(s["view"], s["view"])
+    return poses, dict(stances=old["stances"],
+                       poses=[dict(name=n, rx=round(p["rx"], 2), ry=round(p["ry"], 2), bones=[dict(b=b, a=round(p[b], 2)) for b in B.BONE_ORDER]) for n, p in poses.items()],
+                       clips=clips, moves=old["moves"])
+
+
+def main():
+    path = lambda n: os.path.join(B.OUT_DIR, n)
+    old_rig = json.load(open(path("anya_rig.json"), encoding="utf-8")); old = json.load(open(path("anya_anim.json"), encoding="utf-8"))
+    r = build_rig(old_rig.get("groundY", GROUND_Y)); r["groundY"] = GROUND_Y
+    rig = B.Rig(r["bones"], r["parts"])
+    poses, anim = build_anim(rig, old)
+    json.dump(r, open(path("anya_rig.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(anim, open(path("anya_anim.json"), "w", encoding="utf-8"), indent=1)
+    print("wrote rig (%d bones, %d parts) and anim (%d poses, %d clips, %d moves)" % (len(r["bones"]), len(r["parts"]), len(poses), len(anim["clips"]), len(anim["moves"])))
+    if "--preview" in sys.argv:
+        out = sys.argv[sys.argv.index("--preview") + 1]; B.PREVIEW = out
+        city = B.Rig(r["bones"], [p for p in r["parts"] if p["mode"] != "combat"]); fight = B.Rig(r["bones"], [p for p in r["parts"] if p["mode"] != "city"])
+        B.sheet(city, poses, ["idle_a", "idle_b"] + ["city_walk_%02d" % i for i in range(0, 16, 4)], "city.png")
+        B.sheet(fight, poses, ["combat_idle_a", "combat_idle_b"] + ["combat_walk_%02d" % i for i in range(0, 16, 4)], "combat.png")
+        B.sheet(fight, poses, [n for n in poses if n.split("_")[-1] in ("Mid", "High", "Low", "Forward", "windup", "strike", "peak", "a", "b", "end") and not n.startswith(("idle", "combat"))] + ["stunned"], "moves.png", cols=8, cell=(300, 370))
+
+
+GROUND_Y = -0.86      # height of the soles in rig pixels, measured on the old placeholder rig
+
+if __name__ == "__main__":
+    main()

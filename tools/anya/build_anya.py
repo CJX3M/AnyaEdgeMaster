@@ -1,4 +1,6 @@
 """
+OLD PLACEHOLDER RIG: do not run it, it overwrites the painted rig (use build_painted.py, which imports the maths from here).
+
 Builds the Anya rig + animation data for Unity from Spriter's Anya.scml (only used to learn how the character is assembled),
 adds the extra parts (armor, skirt, belt, knee pads, sword), authors poses / clips / move animations, and renders preview sheets.
 

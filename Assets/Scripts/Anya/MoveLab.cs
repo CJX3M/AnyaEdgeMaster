@@ -95,7 +95,7 @@ public class MoveLab : MonoBehaviour
     int StartupFrames => Cur.startup + Penalty;
     int TotalFrames => StartupFrames + Cur.active + Cur.recovery;
 
-    string FromPose => prev >= 0 ? rig.LabStancePose(entries[prev].exit.ToString()) : "idle_a";
+    string FromPose => prev >= 0 ? rig.LabStancePose(entries[prev].exit.ToString()) : rig.LabHasPose("combat_idle_a") ? "combat_idle_a" : "idle_a";
     string ExitPose => rig.LabStancePose(Cur.exit.ToString());
 
     string PoseFor(Edit e)

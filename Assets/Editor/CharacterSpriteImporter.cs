@@ -11,6 +11,7 @@ public class CharacterSpriteImporter : AssetPostprocessor
     {
         if (assetPath.StartsWith("Assets/Art/Backgrounds/")) { ImportBackground(); return; }
         if (assetPath.StartsWith("Assets/Resources/Anya/")) { ImportAnya(); return; }
+        if (assetPath.StartsWith("Assets/Resources/Portraits/")) { ImportPortrait(); return; }
         if (!assetPath.StartsWith(Root)) return;
         var imp = (TextureImporter)assetImporter;
         imp.textureType = TextureImporterType.Sprite;
@@ -49,13 +50,13 @@ public class CharacterSpriteImporter : AssetPostprocessor
         imp.SetTextureSettings(settings);
     }
 
-    // Anya's hand-drawn parts: 100 pixels per unit, centre pivot. AnyaRig places every part by its own pivot from the rig JSON.
+    // Anya's parts: 100 pixels per unit, centre pivot. AnyaRig places every part by its own pivot from the rig JSON.
     void ImportAnya()
     {
         var imp = (TextureImporter)assetImporter;
         imp.textureType = TextureImporterType.Sprite;
         imp.spriteImportMode = SpriteImportMode.Single;
-        imp.mipmapEnabled = false;
+        imp.mipmapEnabled = true;   // the painted parts are larger than on screen: mipmaps keep them smooth
         imp.filterMode = FilterMode.Bilinear;
         imp.alphaIsTransparency = true;
         imp.spritePixelsPerUnit = 100f;
@@ -63,5 +64,17 @@ public class CharacterSpriteImporter : AssetPostprocessor
         imp.ReadTextureSettings(settings);
         settings.spriteAlignment = (int)SpriteAlignment.Center;
         imp.SetTextureSettings(settings);
+    }
+
+    // Dialogue portraits: Resources/Portraits/<Name>/<mood>.png, drawn by DialogueRunner.
+    void ImportPortrait()
+    {
+        var imp = (TextureImporter)assetImporter;
+        imp.textureType = TextureImporterType.Sprite;
+        imp.spriteImportMode = SpriteImportMode.Single;
+        imp.mipmapEnabled = false;
+        imp.filterMode = FilterMode.Bilinear;
+        imp.alphaIsTransparency = true;
+        imp.wrapMode = TextureWrapMode.Clamp;
     }
 }

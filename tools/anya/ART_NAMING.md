@@ -1,54 +1,49 @@
-# Anya – nombres de archivo para cambio de perspectiva
+# Anya: nombres de las piezas y vistas
 
-Cada pieza tiene tres vistas. La actual es **front** (3/4 frontal) y no cambia de nombre. Las otras llevan el sufijo `__side` o `__back`, en la misma carpeta (`Assets/Resources/Anya/Parts/`).
+Las piezas están en `Assets/Resources/Anya/Parts/`. La vista base es **de perfil, mirando a la derecha**, y su archivo no lleva sufijo (`torso.png`). `cerca` es el lado de la espada (derecho) y `lejos` es el otro.
 
-Reglas:
-- Mismo tamaño de lienzo (px) y mismo punto de unión que la imagen front. Si el tamaño difiere, Unity avisa en la consola.
-- Una pieza sin imagen para una vista conserva la front.
-- Importación automática: 100 px por unidad, pivote al centro (la posición real la da `anya_rig.json`).
+## Vistas
 
-| Pieza (front, ya existe) | Perfil | Espalda 3/4 |
+| Vista | Sufijo | Ejemplo |
 |---|---|---|
-| `_0039_Brazo-Izquierdo.png` | `_0039_Brazo-Izquierdo__side.png` | `_0039_Brazo-Izquierdo__back.png` |
-| `_0038_Mano-Izquierda.png` | `_0038_Mano-Izquierda__side.png` | `_0038_Mano-Izquierda__back.png` |
-| `_0011_Falta-abierta-trasero.png` | `_0011_Falta-abierta-trasero__side.png` | `_0011_Falta-abierta-trasero__back.png` |
-| `_0040_AnteBrazo-Izquierdo.png` | `_0040_AnteBrazo-Izquierdo__side.png` | `_0040_AnteBrazo-Izquierdo__back.png` |
-| `_0027_Abdomen.png` | `_0027_Abdomen__side.png` | `_0027_Abdomen__back.png` |
-| `_0029_Cuerpo.png` | `_0029_Cuerpo__side.png` | `_0029_Cuerpo__back.png` |
-| `_0004_Cabeza.png` | `_0004_Cabeza__side.png` | `_0004_Cabeza__back.png` |
-| `_0003_Tiara.png` | `_0003_Tiara__side.png` | `_0003_Tiara__back.png` |
-| `_0002_Cabello.png` | `_0002_Cabello__side.png` | `_0002_Cabello__back.png` |
-| `_0033_Muslo-Izuiqerdo.png` | `_0033_Muslo-Izuiqerdo__side.png` | `_0033_Muslo-Izuiqerdo__back.png` |
-| `_0012_Armadura.png` | `_0012_Armadura__side.png` | `_0012_Armadura__back.png` |
-| `_0032_Bota-Izquierda.png` | `_0032_Bota-Izquierda__side.png` | `_0032_Bota-Izquierda__back.png` |
-| `_0028_caderas.png` | `_0028_caderas__side.png` | `_0028_caderas__back.png` |
-| `_0023_MusloDerecho.png` | `_0023_MusloDerecho__side.png` | `_0023_MusloDerecho__back.png` |
-| `_0022_Bota-Derecha.png` | `_0022_Bota-Derecha__side.png` | `_0022_Bota-Derecha__back.png` |
-| `_0007_AnteBrazo-Derecho.png` | `_0007_AnteBrazo-Derecho__side.png` | `_0007_AnteBrazo-Derecho__back.png` |
-| `_0006_Brazo-Derecho.png` | `_0006_Brazo-Derecho__side.png` | `_0006_Brazo-Derecho__back.png` |
-| `_0005_Mano-derecha.png` | `_0005_Mano-derecha__side.png` | `_0005_Mano-derecha__back.png` |
-| `_0031_Pie-Izquierdo.png` | `_0031_Pie-Izquierdo__side.png` | `_0031_Pie-Izquierdo__back.png` |
-| `_0020_Pie-Derecho.png` | `_0020_Pie-Derecho__side.png` | `_0020_Pie-Derecho__back.png` |
-| `_0030_RodillraIzquierda.png` | `_0030_RodillraIzquierda__side.png` | `_0030_RodillraIzquierda__back.png` |
-| `_0017_Falda-abierta-2-iqzuierda.png` | `_0017_Falda-abierta-2-iqzuierda__side.png` | `_0017_Falda-abierta-2-iqzuierda__back.png` |
-| `_0015_cinturon.png` | `_0015_cinturon__side.png` | `_0015_cinturon__back.png` |
-| `_0016_Falda-Abierta-2-derecha-.png` | `_0016_Falda-Abierta-2-derecha-__side.png` | `_0016_Falda-Abierta-2-derecha-__back.png` |
-| `_0021_RodilleraDerecha.png` | `_0021_RodilleraDerecha__side.png` | `_0021_RodilleraDerecha__back.png` |
+| Perfil (base) | ninguno | `torso.png` |
+| Frente | `__front` | `torso__front.png` |
+| 3/4 de frente | `__front34` | `torso__front34.png` |
+| 3/4 de espaldas | `__back34` | `torso__back34.png` |
+| Espalda | `__back` | `torso__back.png` |
 
-Prioridad sugerida para los giros grandes: `_0012_Armadura`, `_0029_Cuerpo`, `_0027_Abdomen`, `_0004_Cabeza`, `_0002_Cabello`, `_0003_Tiara`, `_0011_Falta-abierta-trasero`, faldas y cinturón.
+- Si a una pieza le falta una vista, se queda con la de perfil. Se pueden agregar poco a poco.
+- Si la imagen tiene el mismo lienzo y el mismo punto de unión que la de perfil, basta con copiarla a la carpeta.
+- Si tiene otro tamaño, se agrega su colocación en `views` de `anya_rig.json`: `{"part":"torso","view":"front34","x":0,"y":0,"angle":0,"sx":0.37,"sy":0.37,"px":0.5,"py":0.1,"w":120,"h":200}`.
+- El orden de dibujado por vista va en `viewOrders`: `{"part":"sword","view":"back34","order":10}`.
 
-## Pista de cambio (anya_anim.json, en `moves[].swaps` o `clips[].swaps`)
+## Piezas
+
+`cabeza` (sin pelo), `cabello_frente`, `cabello_atras`, `tiara`, `torso`, `cinturon`, `falda`, `sobrefalda_cerca`, `sobrefalda_lejos`, `espada`, `vaina_con_espada`, `vaina_vacia`, y con `_cerca` y `_lejos`: `brazo` (hombro a codo), `antebrazo`, `mano_abierta`, `mano_puno`, `muslo`, `rodillera`, `bota` (rodilla a tobillo), `pie`.
+
+Los archivos `_00xx_...` son los bocetos anteriores y el juego ya no los usa.
+
+## Modos ciudad y combate
+
+Cada pieza de `anya_rig.json` puede llevar `"mode": "city"` o `"combat"` (vacío = siempre visible). `AnyaRig` entra en combate cuando hay un enemigo vivo a menos de `combatRange`, al atacar o al recibir un golpe, y vuelve al modo ciudad `combatLinger` segundos después. Clips: `Idle` y `Walk` en ciudad, `CombatIdle` y `CombatWalk` en combate.
+
+## Cambio de vista en una animación (`swaps` en `anya_anim.json`)
 
 ```json
 "swaps": [
-  {"phase": "Active",   "t": 0.4, "view": "side"},
-  {"phase": "Recovery", "t": 0.0, "view": "back"},
-  {"phase": "Recovery", "t": 0.7, "view": "front", "only": ["chestArmor"]}
+  {"phase": "Active",   "t": 0.4, "view": "front34"},
+  {"phase": "Recovery", "t": 0.0, "view": "back34"},
+  {"phase": "Recovery", "t": 0.7, "view": "side", "only": ["torso"]}
 ]
 ```
 
 - `phase`: Startup, Active o Recovery. `t`: progreso 0..1 dentro de esa fase. En clips, `t` son segundos y no lleva `phase`.
-- `view`: front, side o back. `only` (opcional): nombres de pieza o de sprite; si falta, cambian todas.
-- Al empezar un movimiento, y en reposo, todo vuelve a `front`.
-- Orden de dibujado por vista (opcional, en `anya_rig.json`): `"viewOrders": [{"part":"sword","view":"back","order":10}]`.
-- SlashDown ya trae un ejemplo (lado en el golpe, espalda en la recuperación, frente al 70 %).
+- `only` (opcional): nombres de las piezas que cambian. Si falta, cambian todas.
+
+## Retratos
+
+`Assets/Resources/Portraits/Anya/<emocion>.png`. Hay: `neutral`, `happy`, `sad`, `surprised`, `angry`, `determined`, `annoyed`, `joyful_tears`. Faltan `worried` y `embarrassed`; mientras tanto se muestra `neutral`.
+
+## Regenerar
+
+`python tools/anya/build_painted.py` rehace el esqueleto y los clips de ciudad y combate, y conserva las poses de ataque editadas en Move Lab. No ejecutar `build_anya.py`: es el del boceto anterior y sobrescribiría estos datos.

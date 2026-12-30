@@ -2378,15 +2378,15 @@
     },
     {
      "b": "armN",
-     "a": 30
+     "a": 55
     },
     {
      "b": "foreN",
-     "a": 110
+     "a": 150
     },
     {
      "b": "handN",
-     "a": 205
+     "a": 215
     },
     {
      "b": "armF",
@@ -5362,13 +5362,12 @@
     },
     {
      "phase": "Active",
-     "t": 0.1,
+     "t": 0.143,
      "pose": "sencillo_3",
      "view": "side",
      "face": "grito",
      "ease": "in",
-     "plant": "footF",
-     "headFront": true
+     "plant": "footF"
     },
     {
      "phase": "Active",

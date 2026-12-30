@@ -27,9 +27,10 @@ Las piezas están en `Assets/Resources/Anya/Parts/`. La vista base es **de perfi
 
 - Perfil: completa.
 - 3/4 de frente (`__front34`): completa, salvo puños, espada, vaina y el brazo derecho (`brazo_cerca`), que usan la imagen de perfil. La hombrera va pintada dentro de `brazo_lejos__front34`.
-- 3/4 de espaldas, frente y espalda: todavía no están en el juego.
+- 3/4 de espaldas (`__back34`): completa. La hombrera va pintada dentro de `torso__back34`; brazos, manos y espada usan la imagen de perfil, y `cabello_frente__back34` es una imagen vacía porque el flequillo no se ve por detrás.
+- Frente y espalda rectas: todavía no están en el juego.
 
-Para verlas en Unity: `Squire > Build Move Lab` y los botones `View`.
+Para verlas en Unity: `Squire > Build Move Lab` y los botones `View` y `Face`.
 
 ## Modos ciudad y combate
 
@@ -49,6 +50,15 @@ Cada pieza de `anya_rig.json` puede llevar `"mode": "city"` o `"combat"` (vacío
 
 - `phase`: Startup, Active o Recovery. `t`: progreso 0..1 dentro de esa fase. En clips, `t` son segundos y no lleva `phase`.
 - `only` (opcional): nombres de las piezas que cambian. Si falta, cambian todas.
+
+## Expresiones en las animaciones (`faces` en `anya_anim.json`)
+
+Imágenes: `cabeza__<cara>.png` (perfil) y `cabeza__front34__<cara>.png`, con el mismo lienzo que la cabeza de esa vista. Hay cuatro: `grito`, `esfuerzo`, `dolor` y `desmayo`. La lista está en `faceNames` de `anya_rig.json`.
+
+- Todos los ataques usan `moveFaces`: `esfuerzo` al preparar, `grito` al golpear, `esfuerzo` y cara normal al recuperarse.
+- Un ataque puede llevar las suyas: `"faces": [{"phase":"Active","t":0,"face":"grito"}]`. Cara vacía = normal.
+- `Hurt` y `Stunned` usan `dolor`. `Death` pasa de `dolor` a `desmayo` en el segundo 0.5.
+- Los valores se cambian en `CLIP_FACES` y `MOVE_FACES` de `build_painted.py`.
 
 ## Retratos
 

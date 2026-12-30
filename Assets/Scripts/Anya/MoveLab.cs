@@ -231,19 +231,34 @@ public class MoveLab : MonoBehaviour
             GUI.Label(new Rect(40, 462, 235, 22), pen == 0 ? "smooth link (no penalty)" : "+" + pen + " startup frames", label);
         }
 
-        // which drawing of Anya to look at (only the views that have images)
-        if (viewNames == null) viewNames = rig.LabViewNames;
-        GUI.Label(new Rect(20, 500, 250, 22), "View:", label);
-        for (int i = 0; i < viewNames.Count; i++)
+        // which drawing of Anya to look at (only the views that have images) and with which face
+        if (viewNames == null)
         {
-            bool on = string.IsNullOrEmpty(rig.LabView) ? i == 0 : rig.LabView == viewNames[i];
+            viewNames = rig.LabViewNames;
+            faceNames = new List<string>(rig.LabFaceNames); faceNames.Insert(0, "normal");
+        }
+        GUI.Label(new Rect(20, 488, 250, 22), "View:", label);
+        int v = Choose(508, viewNames, viewNames.IndexOf(rig.LabView));
+        if (v >= 0) rig.LabView = viewNames[v];
+        GUI.Label(new Rect(20, 546, 250, 22), "Face:", label);
+        int f = Choose(566, faceNames, faceNames.IndexOf(rig.LabFace));
+        if (f >= 0) rig.LabFace = f == 0 ? "" : faceNames[f];
+    }
+
+    // One row of buttons; returns the one clicked, or -1. 'on' below 0 lights the first.
+    int Choose(float y, List<string> names, int on)
+    {
+        int hit = -1; float w = 250f / names.Count;
+        for (int i = 0; i < names.Count; i++)
+        {
             var prevBg = GUI.backgroundColor;
-            GUI.backgroundColor = on ? new Color(1f, 0.85f, 0.3f) : new Color(0.6f, 0.65f, 0.85f);
-            if (GUI.Button(new Rect(20 + (i % 3) * 84f, 524 + (i / 3) * 32f, 80f, 28f), viewNames[i], button)) rig.LabView = viewNames[i];
+            GUI.backgroundColor = i == Mathf.Max(on, 0) ? new Color(1f, 0.85f, 0.3f) : new Color(0.6f, 0.65f, 0.85f);
+            if (GUI.Button(new Rect(20 + i * w, y, w - 2f, 28f), names[i], button)) hit = i;
             GUI.backgroundColor = prevBg;
         }
+        return hit;
     }
-    List<string> viewNames;
+    List<string> viewNames, faceNames;
 
     // right: pose editor with one slider per bone
     void DrawEditor(float W)

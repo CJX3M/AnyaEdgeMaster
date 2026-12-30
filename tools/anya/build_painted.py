@@ -76,12 +76,33 @@ VIEWS = {"front34": {
     "cinturon": (.8, (89, 36), None, (1, 1)),
     "sobrefalda_cerca": ((.66, .73), (79, 7), None, (-33, -2)),
     "sobrefalda_lejos": ((.66, .73), (92, 13), None, (2, -2)),
+}, "back34": {     # cabello_frente is an empty image: the fringe cannot be seen from behind
+    "torso": (.65, (117, 226), (110, 16), None),
+    "cabeza": (.89, (47, 112), None, None),
+    "cabello_frente": (.0, (4, 4), None, (0, 0)),
+    "cabello_atras": (.93, (80, 20), None, (0, 119)),
+    "tiara": (.78, (45, 50), None, (1, 113)),
+    "brazo_lejos": (.8, (68, 21), (23, 147), None),
+    "muslo_cerca": (.93, (35, 26), (37, 166), None),
+    "muslo_lejos": (.93, (36, 26), (38, 166), None),
+    "bota_cerca": (.84, (40, 17), (41, 152), None),
+    "bota_lejos": (.84, (40, 17), (42, 152), None),
+    "pie_cerca": (.84, (24, 6), None, None),
+    "pie_lejos": (.84, (22, 6), None, None),
+    "rodillera_cerca": (.85, (25, 30), None, (0, 2)),
+    "rodillera_lejos": (.85, (25, 30), None, (0, 2)),
+    "falda": (.72, (95, 16), None, (-1, 0)),
+    "cinturon": (.8, (81, 36), None, (-1, 1)),
+    "sobrefalda_cerca": ((.8, .72), (3, 12), None, (-1, 3)),
+    "sobrefalda_lejos": ((.8, .72), (122, 12), None, (-1, 3)),
 }}
 # joints that move when the TORSO shows that view: offset from the parent joint, reference px with y up
-VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (32, 109), "thighN": (-18, -38), "thighF": (17, -38)}}
+VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (32, 109), "thighN": (-18, -38), "thighF": (17, -38)},
+               "back34": {"neck": (-8, 136), "armN": (31, 107), "armF": (-46, 106), "thighN": (15, -38), "thighF": (-19, -38)}}
 # draw order in that view: put these parts just after (in front of) another one
 VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos": ("cinturon", 1), "antebrazo_lejos": ("cinturon", 3),
-                          "mano_abierta_lejos": ("cinturon", 2), "mano_puno_lejos": ("cinturon", 2)}}
+                          "mano_abierta_lejos": ("cinturon", 2), "mano_puno_lejos": ("cinturon", 2)},
+              "back34": {"cabeza": ("torso", -5), "tiara": ("torso", -6), "sobrefalda_lejos": ("falda", 1), "sobrefalda_cerca": ("falda", 2)}}
 
 
 def seg(n):
@@ -233,7 +254,7 @@ def build_rig(sole_y):
     part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_puno_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
     views, orders, joints = build_views(bones, parts, absr)
-    return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", baseView="side", viewNames=["front", "front34", "back34", "back"],
+    return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", baseView="side", faceNames=FACES, viewNames=["front", "front34", "back34", "back"],
                 bones=bones, parts=parts, views=views, viewOrders=orders, viewBones=joints)
 
 
@@ -259,12 +280,14 @@ def build_views(bones, parts, absr):
 UPRIGHT = {"spine": 88, "neck": 90, "hips": 269.42, "shinN": 270, "shinF": 270}     # bone angle at which the offsets above are upright
 
 
-def in_view(r, view):
-    """the rig with every part switched to one view (for previews)"""
+def in_view(r, view, face=""):
+    """the rig with every part switched to one view, and the head to one face (for previews)"""
     v = {q["part"]: q for q in r["views"] if q["view"] == view}; o = {q["part"]: q["order"] for q in r["viewOrders"] if q["view"] == view}
     j = {q["bone"]: q for q in r["viewBones"] if q["view"] == view}
     parts = [dict(p, **{k: c for k, c in v[p["name"]].items() if k not in ("part", "view")}, sprite=p["sprite"] + "__" + view) if p["name"] in v else dict(p) for p in r["parts"]]
-    for p in parts: p["order"] = o.get(p["name"], p["order"])
+    for p in parts:
+        p["order"] = o.get(p["name"], p["order"])
+        if face and p["name"] == "cabeza": p["sprite"] += "__" + face
     return [dict(b, x=j[b["name"]]["x"], y=j[b["name"]]["y"]) if b["name"] in j else b for b in r["bones"]], parts
 
 
@@ -277,6 +300,12 @@ REBUILT = ("idle_", "walk_", "city_", "combat_")
 def sole(rig, pose, everything=False):
     w = rig.fk(pose)
     return min(c[1] for p in rig.parts if everything or p["bone"] in ("footN", "footF") for c in rig.corners(p, w))
+
+
+FACES = ["grito", "esfuerzo", "dolor", "desmayo"]      # cabeza__<face>.png and cabeza__front34__<face>.png
+# expressions of the clips (seconds) and, unless a move brings its own "faces", of every attack
+CLIP_FACES = {"Hurt": [(0, "dolor")], "Stunned": [(0, "dolor")], "Death": [(0, "dolor"), (.5, "desmayo")]}
+MOVE_FACES = [("Startup", 0, "esfuerzo"), ("Active", 0, "grito"), ("Recovery", .35, "esfuerzo"), ("Recovery", .8, "")]
 
 
 def build_anim(rig, old):
@@ -307,12 +336,14 @@ def build_anim(rig, old):
             if k["pose"] in ("idle_a", "idle_b"): k["pose"] = "combat_" + k["pose"]
     clips = [breath("Idle", "idle_a", "idle_b", 2.0), cycle("Walk", "city_walk", .96, 2 * CITY_A / CITY_T * K * B.UNIT * B.RIG_SCALE),
              breath("CombatIdle", "combat_idle_a", "combat_idle_b", 1.28), cycle("CombatWalk", "combat_walk", .96)] + keep
+    for c in clips:
+        if c["name"] in CLIP_FACES: c["faces"] = [dict(t=t, face=f) for t, f in CLIP_FACES[c["name"]]]
     for m in old["moves"]:
         for s in m.get("swaps") or []:
             s["view"] = {"back": "back34", "front": "side"}.get(s["view"], s["view"])
     return poses, dict(stances=old["stances"],
                        poses=[dict(name=n, rx=round(p["rx"], 2), ry=round(p["ry"], 2), bones=[dict(b=b, a=round(p[b], 2)) for b in B.BONE_ORDER]) for n, p in poses.items()],
-                       clips=clips, moves=old["moves"])
+                       clips=clips, moves=old["moves"], moveFaces=[dict(phase=p, t=t, face=f) for p, t, f in MOVE_FACES])
 
 
 def main():

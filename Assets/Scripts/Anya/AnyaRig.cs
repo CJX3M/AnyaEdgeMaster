@@ -64,6 +64,7 @@ public class AnyaRig : MonoBehaviour
         public float baseAngle;
         public int baseOrder;
         public readonly Dictionary<string, Sprite> views = new Dictionary<string, Sprite>();
+        public readonly Dictionary<string, Sprite> faces = new Dictionary<string, Sprite>();   // "view/face"
         public readonly Dictionary<string, int> orders = new Dictionary<string, int>();
         public string view = "", mode;
         public Placement home;
@@ -77,6 +78,8 @@ public class AnyaRig : MonoBehaviour
     string baseView = "front";
     readonly List<PartRt> partList = new List<PartRt>();
     SwapKey[] curSwaps; float curSwapV;
+    FaceKey[] curFaces;
+    const string HeadPart = "cabeza";
     readonly Dictionary<SwapKey[], SwapKey[]> sortedSwaps = new Dictionary<SwapKey[], SwapKey[]>();
     static readonly string[] DefaultViewNames = { "side", "back" };
 
@@ -208,6 +211,13 @@ public class AnyaRig : MonoBehaviour
                         Debug.LogWarning("AnyaRig: " + p.sprite + "__" + vn + " is " + alt.rect.size + " but the base image is " + sprite.rect.size + ". Use the same canvas size and pivot, or add the view to \"views\" in anya_rig.json, so the part does not jump.");
                     rt.views[vn] = alt;
                 }
+            if (p.name == HeadPart && rig.faceNames != null)
+                foreach (var vn in new List<string>(rt.views.Keys))
+                    foreach (var fn in rig.faceNames)
+                    {
+                        var mood = Resources.Load<Sprite>("Anya/Parts/" + p.sprite + (vn == baseView ? "" : "__" + vn) + "__" + fn);
+                        if (mood != null) rt.faces[vn + "/" + fn] = mood;   // same canvas as the head of that view
+                    }
             if (rig.viewOrders != null)
                 foreach (var vo in rig.viewOrders) if (vo.part == p.name) rt.orders[vo.view] = sortingBase + vo.order;
             SetupSecondary(rt, p);
@@ -314,7 +324,7 @@ public class AnyaRig : MonoBehaviour
         float f = span <= 0f ? 1f : (t - k0.t) / span;
         if (!c.linear) f = Smooth(f);
         PoseArr.Lerp(poses[k0.pose], poses[k1.pose], f, o);
-        curSwaps = c.swaps; curSwapV = t;
+        curSwaps = c.swaps; curSwapV = t; curFaces = c.faces;
     }
 
     // ------------------------------------------------------------------ state
@@ -323,7 +333,7 @@ public class AnyaRig : MonoBehaviour
     {
         if (!built || LabMode) return;
         float dt = Time.deltaTime;
-        curSwaps = null; curSwapV = 0f;
+        curSwaps = null; curSwapV = 0f; curFaces = null;
         UpdateMode();
         if (health != null && health.Dead)
         {
@@ -462,11 +472,9 @@ public class AnyaRig : MonoBehaviour
         SetTrail(phase == CombatController.Phase.Active || (phase == CombatController.Phase.Recovery && p < 0.3f));
 
         // Sprite swaps: position on the move's own timeline (Startup = 0..1, Active = 1..2, Recovery = 2..3).
-        if (ma != null && ma.swaps != null && ma.swaps.Length > 0)
-        {
-            curSwaps = ma.swaps;
-            curSwapV = (phase == CombatController.Phase.Startup ? 0 : phase == CombatController.Phase.Active ? 1 : 2) + p;
-        }
+        curSwapV = (phase == CombatController.Phase.Startup ? 0 : phase == CombatController.Phase.Active ? 1 : 2) + p;
+        curSwaps = ma != null ? ma.swaps : null;
+        curFaces = ma != null && ma.faces != null && ma.faces.Length > 0 ? ma.faces : anim.moveFaces;
     }
 
     // The pose of a sword move at one moment: blend between the key poses plus the body feel
@@ -523,11 +531,26 @@ public class AnyaRig : MonoBehaviour
         return sorted;
     }
 
-    static float SwapTime(SwapKey k)
+    static float SwapTime(SwapKey k) => KeyTime(k.phase, k.t);
+    static float KeyTime(string phase, float t)
     {
-        if (string.IsNullOrEmpty(k.phase)) return k.t;                 // clips: seconds
-        int ph = k.phase == "Active" ? 1 : k.phase == "Recovery" ? 2 : 0; // moves: phase + progress
-        return ph + k.t;
+        if (string.IsNullOrEmpty(phase)) return t;                 // clips: seconds
+        int ph = phase == "Active" ? 1 : phase == "Recovery" ? 2 : 0; // moves: phase + progress
+        return ph + t;
+    }
+
+    // The expression the face keys have reached; empty = the normal face.
+    string CurrentFace()
+    {
+        if (LabMode) return LabFace;
+        string face = ""; float best = float.NegativeInfinity;
+        if (curFaces != null)
+            foreach (var k in curFaces)
+            {
+                float t = KeyTime(k.phase, k.t);
+                if (t <= curSwapV && t >= best) { best = t; face = k.face; }
+            }
+        return face;
     }
 
     // Shows, for every part, the image of the view the swap keys have reached (keys only matter up to 'v').
@@ -544,9 +567,11 @@ public class AnyaRig : MonoBehaviour
                         part.view = key.view;
             }
         ApplyJoints();
+        string face = CurrentFace();
         foreach (var part in partList)
         {
             if (!part.views.TryGetValue(part.view, out var spr)) spr = part.views[baseView];   // no image for that view: keep the base one
+            if (part.name == HeadPart && !string.IsNullOrEmpty(face) && part.faces.TryGetValue(part.view + "/" + face, out var mood)) spr = mood;
             if (part.sr.sprite != spr) part.sr.sprite = spr;
             int order = part.orders.TryGetValue(part.view, out var o) ? o : part.baseOrder;
             if (part.sr.sortingOrder != order) part.sr.sortingOrder = order;
@@ -675,6 +700,8 @@ public class AnyaRig : MonoBehaviour
 
     public bool LabMode;                                        // when true the rig only shows what the lab tells it to
     public string LabView;                                      // the view the lab shows; empty = the base one
+    public string LabFace;                                      // the expression the lab shows; empty = the normal one
+    public string[] LabFaceNames => rig.faceNames ?? new string[0];
     public List<string> LabViewNames                            // the base view, then the others that have at least one image
     {
         get

@@ -35,6 +35,7 @@ public class RigFile
     public float unit, rigScale;
     public string swordPart;
     public string baseView;       // the view drawn by the plain file names ("side" for the painted art); empty = "front"
+    public string[] faceNames;    // expressions to look for
     public string[] viewNames;    // the other views to look for: <sprite>__<view>.png; empty = side, back
     public RigBoneData[] bones;
     public RigPartData[] parts;
@@ -56,9 +57,13 @@ public class RigFile
 // Keys are applied in time order; at the start of a move (and when idle) every part is back to the base view.
 [Serializable] public class SwapKey { public string phase, view; public float t; public string[] only; }
 
+// Face key: from this moment on the head shows that expression (<head image>__<face>.png, e.g. cabeza__grito.png or
+// cabeza__front34__grito.png). phase and t work as in SwapKey; an empty face is the normal one. A view without that drawing keeps its head.
+[Serializable] public class FaceKey { public string phase, face; public float t; }
+
 // linear = constant speed between keys (for cycles sampled with many keys); otherwise it eases in and out of every key.
 // stride = world units the body travels in one cycle: the clip then plays at the pace that keeps the feet planted (0 = fixed pace).
-[Serializable] public class ClipData { public string name; public float length; public bool loop, linear; public float stride; public KeyData[] keys; public SwapKey[] swaps; }
+[Serializable] public class ClipData { public string name; public float length; public bool loop, linear; public float stride; public KeyData[] keys; public SwapKey[] swaps; public FaceKey[] faces; }
 [Serializable] public class StanceData { public string stance, pose; }
 
 // How one sword move is animated: pose at the end of the startup, pose at the end of the active frames.
@@ -68,7 +73,8 @@ public class RigFile
 //  lean   - degrees the torso leans back in the windup and forward on the strike
 //  follow - how much the swing overshoots the strike pose before settling (0.1 = 10 % of the way to the exit stance)
 //  swaps  - sprite swaps during the move (see SwapKey)
-[Serializable] public class MoveAnimData { public string move, windup, strike; public float trail, lunge, lean, follow; public SwapKey[] swaps; }
+//  faces  - expressions during the move (see FaceKey); empty = AnimFile.moveFaces
+[Serializable] public class MoveAnimData { public string move, windup, strike; public float trail, lunge, lean, follow; public SwapKey[] swaps; public FaceKey[] faces; }
 
 [Serializable]
 public class AnimFile
@@ -77,4 +83,5 @@ public class AnimFile
     public PoseData[] poses;
     public ClipData[] clips;
     public MoveAnimData[] moves;
+    public FaceKey[] moveFaces;   // expressions of every move that has none of its own
 }

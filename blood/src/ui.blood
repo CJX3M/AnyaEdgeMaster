@@ -1,0 +1,32 @@
+// Controles de interfaz en modo inmediato: se dibujan y responden en la misma pasada.
+namespace anya
+
+@derive(Copy)
+pub struct Ui {
+    mx: f64 = 0.0
+    my: f64 = 0.0
+    click: bool = false
+}
+
+pub fn Ui.over(u: Ui, x: f64, y: f64, w: f64, h: f64) -> bool {
+    u.mx >= x && u.mx < x + w && u.my >= y && u.my < y + h
+}
+
+/// Boton con texto centrado (`\n` separa lineas). Devuelve verdadero al pulsarlo.
+pub fn Ui.button(mut u: Ui, mut d: Draw, x: f64, y: f64, w: f64, h: f64, text: str, enabled: bool, color: u32) -> bool {
+    let hover = enabled && u.over(x, y, w, h)
+    let face = if !enabled { 3158594 } else if hover { mix_color(color, 16777215, 0.25) } else { color }
+    d.fill(x, y, w, h, face, 0.95)
+    let ink: u32 = if enabled { 16777215 } else { 9211020 }
+    let lines: u64 = 1
+    for i in 0..text.len() {
+        if text.byte(i) == '\n' { lines += 1 }
+    }
+    let top = y + (h - lines.to_f64() * 17.0) * 0.5
+    d.label(x + w * 0.5, top, 14.0, ink, 1.0, CENTER, true, text, w - 6.0)
+    if hover && u.click {
+        u.click = false
+        return true
+    }
+    false
+}

@@ -12,7 +12,7 @@ pub fn new_game(seed: u64) -> Game {
     }
     let g = Game {
         rng: std.rand.seeded(seed), player, inv: new_inventory(), enemies: [], projectiles: [], particles: [],
-        popups: [], log: [], flags: [],
+        popups: [], log: [], flags: [], rig: new_rig(), menu: new_menu(), talk: new_talk(),
     }
     g.player.body.max_hp = g.player.stats.max_hp()
     g.player.body.hp = g.player.body.max_hp
@@ -321,7 +321,7 @@ pub fn frame_update(mut g: Game, dt: f64, fx_due: bool) {
     let shots: Vec<Projectile> = []
     for i in 0..g.projectiles.len() {
         let p = g.projectiles[i]
-        projectile_update(mut g, mut p, dt)
+        if dt > 0.0 { projectile_update(mut g, mut p, dt) }
         if !p.dead { shots.push(p) }
     }
     g.projectiles = move shots

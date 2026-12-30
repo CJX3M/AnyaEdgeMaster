@@ -1,0 +1,89 @@
+// Lista de dibujo: cada orden son 12 numeros que interpreta web/index.html.
+//   1 sprite: imagen, a b c d e f, alfa, tinte
+//   2 rect:   a b c d e f (sobre el cuadrado unidad), color, alfa
+//   3 texto:  x, y, tamano, color, alfa, alineacion, negrita, inicio, largo, ancho de linea
+//   4 cuadrilatero: x0 y0 x1 y1 x2 y2 x3 y3, color, alfa
+namespace anya
+
+pub const WHITE: u32 = 16777215
+
+/// Transformacion afin en el orden de canvas: x' = a x + c y + e, y' = b x + d y + f.
+@derive(Copy)
+pub struct Aff {
+    a: f64 = 1.0
+    b: f64 = 0.0
+    c: f64 = 0.0
+    d: f64 = 1.0
+    e: f64 = 0.0
+    f: f64 = 0.0
+}
+
+/// Compone `m` (exterior) con `n` (interior).
+pub fn Aff.mul(m: Aff, n: Aff) -> Aff {
+    Aff {
+        a: m.a * n.a + m.c * n.b,
+        b: m.b * n.a + m.d * n.b,
+        c: m.a * n.c + m.c * n.d,
+        d: m.b * n.c + m.d * n.d,
+        e: m.a * n.e + m.c * n.f + m.e,
+        f: m.b * n.e + m.d * n.f + m.f,
+    }
+}
+
+pub fn Aff.at(m: Aff, x: f64, y: f64) -> Point {
+    Point { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }
+}
+
+pub fn shift(x: f64, y: f64) -> Aff { Aff { e: x, f: y } }
+
+pub fn stretch(x: f64, y: f64) -> Aff { Aff { a: x, d: y } }
+
+pub fn turn(degrees: f64) -> Aff {
+    let r = degrees * std.f64.PI / 180.0
+    let cos = std.f64.cos(r)
+    let sin = std.f64.sin(r)
+    Aff { a: cos, b: sin, c: 0.0 - sin, d: cos }
+}
+
+pub struct Draw {
+    cmds: Vec<f32>
+    text: Vec<u8>
+}
+
+pub fn new_draw() -> Draw { Draw { cmds: [], text: [] } }
+
+fn put(mut d: Draw, v: [f64; 12]) {
+    for i in 0..12 { d.cmds.push(v[i].to_f32()) }
+}
+
+pub fn Draw.sprite(mut d: Draw, image: u64, m: Aff, alpha: f64, tint: u32) {
+    put(mut d, [1.0, image.to_f64(), m.a, m.b, m.c, m.d, m.e, m.f, alpha, tint.to_f64(), 0.0, 0.0])
+}
+
+pub fn Draw.quad(mut d: Draw, m: Aff, color: u32, alpha: f64) {
+    put(mut d, [2.0, m.a, m.b, m.c, m.d, m.e, m.f, color.to_f64(), alpha, 0.0, 0.0, 0.0])
+}
+
+pub fn Draw.fill(mut d: Draw, x: f64, y: f64, w: f64, h: f64, color: u32, alpha: f64) {
+    d.quad(Aff { a: w, d: h, e: x, f: y }, color, alpha)
+}
+
+pub fn Draw.poly(mut d: Draw, p0: Point, p1: Point, p2: Point, p3: Point, color: u32, alpha: f64) {
+    put(mut d, [4.0, p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, color.to_f64(), alpha, 0.0])
+}
+
+pub const LEFT: u32 = 0
+pub const CENTER: u32 = 1
+pub const RIGHT: u32 = 2
+
+/// Texto con su borde superior en `y`. Con `width` > 0 se parte en lineas.
+pub fn Draw.label(mut d: Draw, x: f64, y: f64, size: f64, color: u32, alpha: f64, anchor: u32, bold: bool, text: str, width: f64) {
+    let start = d.text.len()
+    for i in 0..text.len() { d.text.push(text.byte(i)) }
+    let weight = if bold { 1.0 } else { 0.0 }
+    put(mut d, [3.0, x, y, size, color.to_f64(), alpha, anchor.to_f64(), weight, start.to_f64(), text.len().to_f64(), width, 0.0])
+}
+
+pub fn Draw.text_at(mut d: Draw, x: f64, y: f64, size: f64, color: u32, text: str) {
+    d.label(x, y, size, color, 1.0, LEFT, false, text, 0.0)
+}

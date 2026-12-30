@@ -1,0 +1,28 @@
+// Exportaciones WebAssembly. JavaScript carga imagenes, lee teclado y raton y pinta la lista de dibujo.
+namespace anya
+
+/// Crea una partida y devuelve su identificador (0 si falla).
+@export("anya_new")
+pub fn web_new(seed: u64, seaview: u32, princess: u32) -> u64 {
+    let g = new_game(seed)
+    g.seaview = seaview != 0
+    g.princess = princess != 0
+    match std.hot.try_box_new<Game>(move g) { .Ok(h) => h, .Err(_) => 0 }
+}
+
+/// Avanza y dibuja. Devuelve ordenes en los 32 bits bajos y bytes de texto en los altos.
+@export("anya_frame")
+pub fn web_frame(handle: u64, dt: f64, width: f64, held: u32, pressed: u32, mx: f64, my: f64, click: u32, mut cmds: [f32], mut text: [u8]) -> u64 {
+    let c = Controls { held, pressed, ui: Ui { mx, my, click: click != 0 } }
+    let d = new_draw()
+    let done = std.hot.try_with_box_mut<Game, bool>(handle) { mut g =>
+        tick(mut g, c, dt)
+        render(mut g, c, width, mut d)
+        true
+    }
+    if done is .None { return 0 }
+    if d.cmds.len() > cmds.len() || d.text.len() > text.len() { return 0 }
+    for i in 0..d.cmds.len() { cmds[i] = d.cmds[i] }
+    for i in 0..d.text.len() { text[i] = d.text[i] }
+    (d.cmds.len() / 12) | (d.text.len() << 32)
+}

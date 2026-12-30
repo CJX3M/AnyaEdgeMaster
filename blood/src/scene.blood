@@ -1,0 +1,92 @@
+// Camara, fondos con paralaje, habitantes y orden de dibujo del mundo.
+namespace anya
+
+pub const SCREEN_H: f64 = 720.0
+/// Pixeles de pantalla por unidad (camara ortografica de tamano 5).
+pub const PPU: f64 = 72.0
+pub const CAMERA_Y: f64 = 3.0
+
+@derive(Copy)
+pub struct Npc {
+    x: f64
+    color: u32
+}
+
+pub const NPCS: [Npc; 2] = [Npc { x: -3.0, color: 5878643 }, Npc { x: -6.0, color: 11685197 }]
+pub const NPC_NAMES: [str; 2] = ["Mira", "Orin"]
+pub const NPC_RADIUS: f64 = 2.2
+
+pub fn update_camera(mut g: Game, dt: f64) {
+    let t = std.num.min(1.0, 6.0 * dt)
+    g.cam_x += (g.player.body.x - g.cam_x) * t
+}
+
+/// Del mundo (y hacia arriba) a la pantalla.
+pub fn view_of(g: Game, width: f64) -> Aff {
+    let x = g.cam_x + g.shake_x
+    let y = CAMERA_Y + g.shake_y
+    Aff { a: PPU, d: 0.0 - PPU, e: width * 0.5 - x * PPU, f: SCREEN_H * 0.5 + y * PPU }
+}
+
+fn draw_background(g: Game, width: f64, view: Aff, mut d: Draw) {
+    let first: u64 = if g.seaview { 5 } else { 0 }
+    let cam = g.cam_x + g.shake_x
+    let tile = LAYERS[first].width
+    for n in 0..5 {
+        let layer = LAYERS[first + n]
+        let copies: u64 = if layer.factor >= 1.0 { 3 } else { 9 }
+        let base = cam * layer.factor
+        for c in 0..copies {
+            let x = base + (c.to_i64() - (copies / 2).to_i64()).to_f64() * tile
+            let screen = view.at(x, 3.0)
+            if screen.x + layer.width * PPU * 0.5 < 0.0 || screen.x - layer.width * PPU * 0.5 > width { continue }
+            let w = IMAGE_W[layer.image]
+            let h = IMAGE_H[layer.image]
+            // un pelo mas ancho para que no se vean costuras entre copias
+            let local = Aff { a: layer.width * 1.001 / w, d: 0.0 - layer.height / h, e: x - layer.width * 0.5, f: 3.0 + layer.height * 0.5 }
+            d.sprite(layer.image, view.mul(local), 1.0, 16777215)
+        }
+    }
+}
+
+fn block(view: Aff, at: Aff, x: f64, y: f64, w: f64, h: f64, color: u32, mut d: Draw) {
+    let local = Aff { a: w, d: h, e: x - w * 0.5, f: y - h * 0.5 }
+    d.quad(view.mul(at).mul(local), color, 1.0)
+}
+
+fn draw_npcs(view: Aff, mut d: Draw) {
+    for i in 0..2 {
+        let n = NPCS[i]
+        let at = shift(n.x, 0.05).mul(stretch(-1.0, 1.0))
+        block(view, at, 0.0, 0.3, 0.5, 0.6, mix_color(0, n.color, 0.55), mut d)
+        block(view, at, 0.0, 0.95, 0.75, 0.8, n.color, mut d)
+        block(view, at, 0.0, 1.6, 0.5, 0.5, 16108712, mut d)
+        block(view, at, 0.0, 1.82, 0.58, 0.2, mix_color(0, n.color, 0.4), mut d)
+    }
+}
+
+pub fn draw_world(g: Game, width: f64, mut d: Draw) {
+    let view = view_of(g, width)
+    draw_background(g, width, view, mut d)
+    draw_npcs(view, mut d)
+    for i in 0..g.enemies.len() {
+        let e = g.enemies[i]
+        draw_flip(e.flip, 0, e.body, KINDS[e.kind].tint, e.status, view, mut d)
+    }
+    if g.princess { draw_flip(g.player.flip, 1, g.player.body, 16777215, g.player.status, view, mut d) }
+    else { draw_anya(g, view, mut d) }
+    for i in 0..g.projectiles.len() {
+        let p = g.projectiles[i]
+        let shot = SHOTS[p.shot]
+        let local = Aff { a: shot.w, d: shot.h, e: p.x - shot.w * 0.5, f: p.y - shot.h * 0.5 }
+        d.quad(view.mul(local), shot.color, 1.0)
+    }
+    for i in 0..g.particles.len() {
+        let p = g.particles[i]
+        let k = std.num.min(1.0, p.t / p.life)
+        let w = p.w0 + (p.w1 - p.w0) * k
+        let h = p.h0 + (p.h1 - p.h0) * k
+        let at = shift(p.x, p.y).mul(turn(p.angle)).mul(Aff { a: w, d: h, e: 0.0 - w * 0.5, f: 0.0 - h * 0.5 })
+        d.quad(view.mul(at), p.color, p.alpha * (1.0 - k * k))
+    }
+}

@@ -1,4 +1,399 @@
+// Rig de huesos de Anya. Porta AnyaRig: poses, clips, mezcla por fases, movimiento secundario y estela.
 namespace anya
 
-pub fn hurt_rig(mut g: Game) {}
-pub fn rig_update(mut g: Game, dt: f64) {}
+const HURT_LENGTH: f64 = 0.4
+const SMEAR_LIFE: f64 = 0.2
+const TRAIL_TIME: f64 = 0.16
+
+pub const CLIP_IDLE: u64 = 0
+pub const CLIP_WALK: u64 = 1
+pub const CLIP_HURT: u64 = 2
+pub const CLIP_STUNNED: u64 = 3
+pub const CLIP_DEATH: u64 = 4
+
+/// Angulos absolutos por hueso (0 = adelante, 90 = arriba) y desplazamiento de las caderas en pixeles.
+@derive(Copy)
+pub struct Pose {
+    a: [f64; 15]
+    rx: f64 = 0.0
+    ry: f64 = 0.0
+}
+
+/// Simulacion de pendulo de una pieza.
+@derive(Copy)
+pub struct Sway {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    vx: f64 = 0.0
+    vy: f64 = 0.0
+    last_x: f64 = 0.0
+    last_y: f64 = 0.0
+    ready: bool = false
+    angle: f64 = 0.0
+}
+
+@derive(Copy)
+pub struct Sample {
+    tip: Point
+    root: Point
+    time: f64
+}
+
+pub struct Rig {
+    current: Pose
+    from: Pose
+    idle_time: f64 = 0.0
+    walk_time: f64 = 0.0
+    hurt_left: f64 = 0.0
+    death_time: f64 = 0.0
+    last_phase: u32 = 0
+    last_move: u64 = 20
+    last_p: f64 = 0.0
+    smear: Vec<Sample>
+    trail: Vec<Sample>
+    emitting: bool = false
+    color: u32 = 15134207
+    blade: f64 = 0.45
+    width: f64 = 1.0
+    sway: Vec<Sway>
+}
+
+pub fn pose(index: u64) -> Pose {
+    let p = Pose { a: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], rx: POSE_ROOTS[index].x, ry: POSE_ROOTS[index].y }
+    for i in 0..BONE_COUNT { p.a[i] = POSE_ANGLES[index * BONE_COUNT + i] }
+    p
+}
+
+pub fn new_rig() -> Rig {
+    let sway: Vec<Sway> = []
+    for _i in 0..PARTS.len() { sway.push(Sway { }) }
+    Rig { current: pose(IDLE_A_POSE), from: pose(IDLE_A_POSE), smear: [], trail: [], sway: move sway }
+}
+
+/// Diferencia de angulos por el camino corto, en (-180, 180].
+pub fn delta_angle(a: f64, b: f64) -> f64 {
+    let d = b - a
+    d -= std.f64.floor(d / 360.0) * 360.0
+    if d > 180.0 { d - 360.0 } else { d }
+}
+
+fn mix(a: f64, b: f64, t: f64) -> f64 { a + (b - a) * t }
+
+/// Mezcla dos poses. Con `raw` los numeros se mezclan tal cual, asi un tajo conserva su sentido de giro.
+pub fn blend(x: Pose, y: Pose, t: f64, raw: bool) -> Pose {
+    let o = x
+    for i in 0..BONE_COUNT {
+        o.a[i] = if raw { mix(x.a[i], y.a[i], t) } else { x.a[i] + delta_angle(x.a[i], y.a[i]) * t }
+    }
+    o.rx = mix(x.rx, y.rx, t)
+    o.ry = mix(x.ry, y.ry, t)
+    o
+}
+
+fn clamp01(t: f64) -> f64 { std.num.max(0.0, std.num.min(1.0, t)) }
+
+pub fn smooth(t: f64) -> f64 {
+    let u = clamp01(t)
+    u * u * (3.0 - 2.0 * u)
+}
+
+pub fn ease_out(t: f64) -> f64 {
+    let u = clamp01(t)
+    1.0 - (1.0 - u) * (1.0 - u)
+}
+
+/// Pose de un clip en `time`: los ciclicos dan la vuelta, los otros se quedan en la ultima clave.
+pub fn eval_clip(clip: u64, time: f64) -> Pose {
+    let c = CLIPS[clip]
+    let t = if c.loops { time - std.f64.floor(time / c.length) * c.length } else { std.num.min(time, c.length) }
+    let k: u64 = 0
+    while k + 2 < c.count && t >= KEYS[c.first + k + 1].t { k += 1 }
+    let k0 = KEYS[c.first + k]
+    let k1 = KEYS[c.first + std.num.min(k + 1, c.count - 1)]
+    let span = k1.t - k0.t
+    let f = if span <= 0.0 { 1.0 } else { smooth((t - k0.t) / span) }
+    blend(pose(k0.pose), pose(k1.pose), f, false)
+}
+
+/// Pose de un movimiento de espada en un instante: mezcla de poses clave mas el gesto del cuerpo.
+pub fn eval_combat(phase: u32, p: f64, from: Pose, mv: u64) -> Pose {
+    let anim = MOVE_ANIMS[mv]
+    let windup = pose(anim.windup)
+    let strike = pose(anim.strike)
+    let exit = pose(STANCE_POSES[move_def(mv).exit.to_u64()])
+    let o = from
+    let along = 0.0 // desplazamiento del cuerpo hacia delante
+    let tilt = 0.0 // inclinacion del torso (+ = atras)
+    if phase == PHASE_STARTUP {
+        o = blend(from, windup, smooth(p), false)
+        along = 0.0 - anim.lunge * 0.6 * smooth(p)
+        tilt = anim.lean * 0.6 * smooth(p)
+    } else if phase == PHASE_ACTIVE {
+        o = blend(windup, strike, ease_out(p), true)
+        along = mix(0.0 - anim.lunge * 0.6, anim.lunge, ease_out(p))
+        tilt = mix(anim.lean * 0.6, 0.0 - anim.lean, ease_out(p))
+    } else {
+        let r = smooth(p) - anim.follow * std.f64.sin(std.f64.PI * std.num.min(p / 0.4, 1.0))
+        o = blend(strike, exit, clamp01(r), false)
+        along = anim.lunge * (1.0 - smooth(p))
+        tilt = 0.0 - anim.lean * (1.0 - smooth(p))
+    }
+    o.rx += along
+    o.a[0] = o.a[0] + tilt
+    o.a[NECK_BONE] = o.a[NECK_BONE] + tilt * 0.5
+    o
+}
+
+/// Matriz en el mundo de cada hueso para un personaje con los pies en (x, y).
+pub fn bone_frames(p: Pose, x: f64, y: f64, facing: i64) -> [Aff; 15] {
+    let root = shift(x, y).mul(stretch(facing.to_f64() * RIG_SCALE, RIG_SCALE))
+    let none = Aff { }
+    let out: [Aff; 15] = [none, none, none, none, none, none, none, none, none, none, none, none, none, none, none]
+    for i in 0..BONE_COUNT {
+        let b = BONES[i]
+        if b.parent < 0 {
+            let at = shift((b.x + p.rx) * RIG_UNIT, (b.y + p.ry) * RIG_UNIT)
+            out[i] = root.mul(at).mul(turn(p.a[i]))
+        } else {
+            let j = b.parent.to_u64()
+            out[i] = out[j].mul(shift(b.x * RIG_UNIT, b.y * RIG_UNIT)).mul(turn(p.a[i] - p.a[j]))
+        }
+    }
+    out
+}
+
+/// Matriz de una pieza (su pivote), con el giro extra del pendulo.
+pub fn part_frame(bones: [Aff; 15], part: PartDef, sway: f64) -> Aff {
+    bones[part.bone].mul(shift(part.x, part.y)).mul(turn(part.angle + sway)).mul(stretch(part.sx, part.sy))
+}
+
+/// De la pieza a su imagen centrada (en unidades).
+pub fn part_image(frame: Aff, part: PartDef) -> Aff {
+    frame.mul(shift((0.5 - part.px) * part.w, (0.5 - part.py) * part.h))
+}
+
+/// Punta de la hoja y un punto a lo largo de ella (`blade`: 0 = empunadura, 1 = punta).
+fn sword_points(p: Pose, body: Body, blade: f64) -> (Point, Point) {
+    let part = PARTS[SWORD_PART]
+    let bones = bone_frames(p, body.x, body.y, body.facing)
+    let img = part_image(part_frame(bones, part, 0.0), part)
+    let tx = 0.5 * part.w * 0.98
+    let ty = (part.py - 0.5) * part.h
+    let gx = (part.px - 0.5) * part.w
+    (img.at(tx, ty), img.at(mix(gx, tx, blade), ty))
+}
+
+pub fn hurt_rig(mut g: Game) { g.rig.hurt_left = HURT_LENGTH }
+
+fn approach(mut r: Rig, target: Pose, dt: f64, rate: f64) {
+    r.current = blend(r.current, target, 1.0 - std.f64.exp(0.0 - rate * dt), false)
+}
+
+fn add_smear(mut g: Game, p: Pose, time: f64) {
+    let (tip, root) = sword_points(p, g.player.body, g.rig.blade)
+    let n = g.rig.smear.len()
+    if n > 0 {
+        let last = g.rig.smear[n - 1].tip
+        if (last.x - tip.x) * (last.x - tip.x) + (last.y - tip.y) * (last.y - tip.y) < 0.000001 { return }
+    }
+    g.rig.smear.push(Sample { tip, root, time })
+}
+
+fn combat_pose(mut g: Game, dt: f64) {
+    let mv = g.player.mv
+    let phase = g.player.phase
+    if phase != g.rig.last_phase || mv != g.rig.last_move {
+        if phase == PHASE_STARTUP { g.rig.from = g.rig.current }
+        if mv != g.rig.last_move {
+            let width = MOVE_ANIMS[mv].trail
+            g.rig.trail = []
+            g.rig.smear = []
+            g.rig.width = width
+            let m = move_def(mv)
+            g.rig.color = if m.mp > 0.0 { m.color } else { 15134207 }
+            g.rig.blade = mix(0.8, 0.2, clamp01(width / 1.4))
+        }
+        g.rig.last_phase = phase
+        g.rig.last_move = mv
+        g.rig.last_p = 0.0
+    }
+    let p = g.player.progress()
+    let from = g.rig.from
+    // la estela se muestrea mas fino que los fotogramas: un tajo de 3 fotogramas sigue siendo un arco
+    if phase == PHASE_ACTIVE {
+        let n = std.num.max(1.0, std.num.min(10.0, std.f64.ceil((p - g.rig.last_p) * 40.0))).to_u64()
+        for k in 1..(n + 1) {
+            let q = mix(g.rig.last_p, p, k.to_f64() / n.to_f64())
+            add_smear(mut g, eval_combat(phase, q, from, mv), g.time - dt * (1.0 - k.to_f64() / n.to_f64()))
+        }
+        g.rig.last_p = p
+    } else if phase == PHASE_RECOVERY && p < 0.3 {
+        add_smear(mut g, eval_combat(phase, p, from, mv), g.time)
+    }
+    g.rig.current = eval_combat(phase, p, from, mv)
+    g.rig.emitting = phase == PHASE_ACTIVE || (phase == PHASE_RECOVERY && p < 0.3)
+}
+
+fn pose_update(mut g: Game, dt: f64) {
+    if g.player.body.hp <= 0 {
+        g.rig.death_time += dt
+        let target = eval_clip(CLIP_DEATH, g.rig.death_time)
+        approach(mut g.rig, target, dt, 30.0)
+        g.rig.emitting = false
+    } else if g.rig.hurt_left > 0.0 {
+        g.rig.hurt_left -= dt
+        let target = eval_clip(CLIP_HURT, HURT_LENGTH - g.rig.hurt_left)
+        approach(mut g.rig, target, dt, 40.0)
+        g.rig.emitting = false
+        g.rig.last_phase = PHASE_IDLE
+        g.rig.last_move = NO_MOVE
+    } else if g.player.status.stunned() {
+        g.rig.idle_time += dt
+        let target = eval_clip(CLIP_STUNNED, g.rig.idle_time)
+        approach(mut g.rig, target, dt, 12.0)
+        g.rig.emitting = false
+    } else if g.player.busy() {
+        combat_pose(mut g, dt)
+    } else {
+        g.rig.last_phase = PHASE_IDLE
+        g.rig.last_move = NO_MOVE
+        g.rig.emitting = false
+        let speed = std.f64.abs(g.player.body.vx)
+        let target = g.rig.current
+        if speed > 0.3 {
+            g.rig.walk_time += dt * std.num.max(0.5, std.num.min(1.5, speed / MOVE_SPEED))
+            target = eval_clip(CLIP_WALK, g.rig.walk_time)
+        } else {
+            g.rig.idle_time += dt
+            target = eval_clip(CLIP_IDLE, g.rig.idle_time)
+        }
+        approach(mut g.rig, target, dt, 14.0)
+    }
+}
+
+/// Pelo y falda cuelgan de su pivote como pendulos: el extremo libre va retrasado y rebota.
+fn sway_update(mut g: Game, dt: f64) {
+    if dt <= 0.0 { return }
+    let step = std.num.min(dt, 1.0 / 30.0)
+    let h = step / 2.0
+    let bones = bone_frames(g.rig.current, g.player.body.x, g.player.body.y, g.player.body.facing)
+    for i in 0..PARTS.len() {
+        let part = PARTS[i]
+        if part.k <= 0.0 { continue }
+        let frame = part_frame(bones, part, 0.0)
+        let pivot = frame.at(0.0, 0.0)
+        let rest = frame.at((0.5 - part.px) * part.w, (0.5 - part.py) * part.h - 0.5 * part.h)
+        let len = std.f64.sqrt((rest.x - pivot.x) * (rest.x - pivot.x) + (rest.y - pivot.y) * (rest.y - pivot.y))
+        if len < 0.0001 { continue }
+        let s = g.rig.sway[i]
+        let far = std.f64.sqrt((s.x - rest.x) * (s.x - rest.x) + (s.y - rest.y) * (s.y - rest.y))
+        if !s.ready || far > len * 2.5 {
+            s = Sway { x: rest.x, y: rest.y, last_x: rest.x, last_y: rest.y, ready: true }
+        }
+        // se amortigua contra la velocidad del punto de reposo: caminando a ritmo constante no queda desfase
+        let rvx = (rest.x - s.last_x) / step
+        let rvy = (rest.y - s.last_y) / step
+        s.last_x = rest.x
+        s.last_y = rest.y
+        for _n in 0..2 {
+            s.vx += ((rest.x - s.x) * part.k + (rvx - s.vx) * part.c) * h
+            s.vy += ((rest.y - s.y) * part.k + (rvy - s.vy) * part.c) * h
+            s.x += s.vx * h
+            s.y += s.vy * h
+            let dx = s.x - pivot.x
+            let dy = s.y - pivot.y
+            let d = std.f64.sqrt(dx * dx + dy * dy)
+            if d > 0.0001 {
+                s.x = pivot.x + dx / d * len
+                s.y = pivot.y + dy / d * len
+            }
+        }
+        let rx = rest.x - pivot.x
+        let ry = rest.y - pivot.y
+        let sx = s.x - pivot.x
+        let sy = s.y - pivot.y
+        let world = std.f64.atan2(rx * sy - ry * sx, rx * sx + ry * sy) * 180.0 / std.f64.PI
+        let mirror = g.player.body.facing.to_f64() * (if part.sx * part.sy < 0.0 { -1.0 } else { 1.0 })
+        s.angle = std.num.max(0.0 - part.max_angle, std.num.min(part.max_angle, world * mirror))
+        g.rig.sway[i] = s
+    }
+}
+
+pub fn rig_update(mut g: Game, dt: f64) {
+    pose_update(mut g, dt)
+    sway_update(mut g, dt)
+    let smear: Vec<Sample> = []
+    for i in 0..g.rig.smear.len() {
+        if g.time - g.rig.smear[i].time <= SMEAR_LIFE { smear.push(g.rig.smear[i]) }
+    }
+    g.rig.smear = move smear
+    let trail: Vec<Sample> = []
+    for i in 0..g.rig.trail.len() {
+        if g.time - g.rig.trail[i].time <= TRAIL_TIME { trail.push(g.rig.trail[i]) }
+    }
+    g.rig.trail = move trail
+    if g.rig.emitting && dt > 0.0 {
+        let (tip, root) = sword_points(g.rig.current, g.player.body, g.rig.blade)
+        let n = g.rig.trail.len()
+        let moved = n == 0 || (g.rig.trail[n - 1].tip.x - tip.x) * (g.rig.trail[n - 1].tip.x - tip.x) + (g.rig.trail[n - 1].tip.y - tip.y) * (g.rig.trail[n - 1].tip.y - tip.y) >= 0.0004
+        if moved { g.rig.trail.push(Sample { tip, root, time: g.time }) }
+    }
+}
+
+/// Indices de las piezas de atras hacia delante.
+fn part_order() -> [u64; 26] {
+    let order: [u64; 26] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+    for i in 1..26 {
+        let v = order[i]
+        let j = i
+        while j > 0 && PARTS[order[j - 1]].order > PARTS[v].order {
+            order[j] = order[j - 1]
+            j -= 1
+        }
+        order[j] = v
+    }
+    order
+}
+
+pub fn draw_anya(g: Game, view: Aff, mut d: Draw) {
+    let body = g.player.body
+    let bones = bone_frames(g.rig.current, body.x, body.y, body.facing)
+    let order = part_order()
+    for n in 0..26 {
+        let i = order[n]
+        let part = PARTS[i]
+        let angle = if part.k > 0.0 { g.rig.sway[i].angle } else { 0.0 }
+        let img = part_image(part_frame(bones, part, angle), part)
+        let w = IMAGE_W[part.image]
+        let h = IMAGE_H[part.image]
+        // la imagen se dibuja a 100 pixeles por unidad, centrada
+        let pixels = Aff { a: 0.01, d: -0.01, e: 0.0 - w * 0.005, f: h * 0.005 }
+        d.sprite(part.image, view.mul(img).mul(pixels), 1.0, part.tint)
+    }
+    // estela en forma de media luna
+    for i in 1..g.rig.smear.len() {
+        let a = g.rig.smear[i - 1]
+        let b = g.rig.smear[i]
+        let age = clamp01((g.time - b.time) / SMEAR_LIFE)
+        let alpha = std.f64.pow(1.0 - age, 1.6)
+        let half_a = Point { x: (a.tip.x + a.root.x) * 0.5, y: (a.tip.y + a.root.y) * 0.5 }
+        let half_b = Point { x: (b.tip.x + b.root.x) * 0.5, y: (b.tip.y + b.root.y) * 0.5 }
+        d.poly(view.at(a.tip.x, a.tip.y), view.at(b.tip.x, b.tip.y), view.at(half_b.x, half_b.y), view.at(half_a.x, half_a.y), g.rig.color, 0.6 * alpha)
+        d.poly(view.at(half_a.x, half_a.y), view.at(half_b.x, half_b.y), view.at(b.root.x, b.root.y), view.at(a.root.x, a.root.y), g.rig.color, 0.22 * alpha)
+    }
+    // hilo brillante de la punta
+    for i in 1..g.rig.trail.len() {
+        let a = g.rig.trail[i - 1]
+        let b = g.rig.trail[i]
+        let fa = clamp01(1.0 - (g.time - a.time) / TRAIL_TIME)
+        let fb = clamp01(1.0 - (g.time - b.time) / TRAIL_TIME)
+        let dx = b.tip.x - a.tip.x
+        let dy = b.tip.y - a.tip.y
+        let l = std.f64.sqrt(dx * dx + dy * dy)
+        if l < 0.0001 { continue }
+        let nx = 0.0 - dy / l * 0.09 * g.rig.width
+        let ny = dx / l * 0.09 * g.rig.width
+        d.poly(view.at(a.tip.x + nx * fa, a.tip.y + ny * fa), view.at(b.tip.x + nx * fb, b.tip.y + ny * fb),
+            view.at(b.tip.x - nx * fb, b.tip.y - ny * fb), view.at(a.tip.x - nx * fa, a.tip.y - ny * fa), g.rig.color, 0.9 * fb)
+    }
+}

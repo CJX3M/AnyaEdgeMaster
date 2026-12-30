@@ -1,0 +1,190 @@
+// Panel de jugador, combo, magia, objetos rapidos, herramientas de prueba y numeros flotantes. Porta DebugHud.
+namespace anya
+
+const PANEL: u32 = 855322
+const GOLD: u32 = 15912517
+
+fn bar(mut d: Draw, x: f64, y: f64, w: f64, h: f64, fraction: f64, color: u32, text: str) {
+    d.fill(x, y, w, h, 0, 0.65)
+    d.fill(x + 2.0, y + 2.0, (w - 4.0) * std.num.max(0.0, std.num.min(1.0, fraction)), h - 4.0, color, 1.0)
+    if text.len() > 0 { d.text_at(x + 6.0, y + 2.0, 12.0, WHITE, text) }
+}
+
+fn shadowed(mut d: Draw, x: f64, y: f64, size: f64, color: u32, alpha: f64, anchor: u32, text: str) {
+    d.label(x + 1.5, y + 1.5, size, 0, alpha, anchor, true, text, 0.0)
+    d.label(x, y, size, color, alpha, anchor, true, text, 0.0)
+}
+
+
+pub fn heal_player(mut g: Game) {
+    g.player.body.hp = g.player.body.max_hp
+    g.player.mp = g.player.stats.max_mp()
+}
+
+pub fn level_up_once(mut g: Game) {
+    let need = g.player.stats.xp_to_next() - g.player.stats.xp
+    give_xp(mut g, need)
+}
+
+fn player_panel(g: Game, mut d: Draw) {
+    let s = g.player.stats
+    d.fill(10.0, 10.0, 330.0, 150.0, PANEL, 0.6)
+    let level = s.level
+    shadowed(mut d, 20.0, 14.0, 15.0, WHITE, 1.0, LEFT, "SQUIRE  Lv $level")
+    let hp = g.player.body.hp
+    let max_hp = g.player.body.max_hp
+    bar(mut d, 20.0, 40.0, 300.0, 20.0, hp.to_f64() / max_hp.to_f64(), 14234419, "HP $hp/$max_hp")
+    let mp = g.player.mp.to_i64()
+    let max_mp = s.max_mp().to_i64()
+    bar(mut d, 20.0, 64.0, 300.0, 20.0, g.player.mp / s.max_mp(), 4226290, "MP $mp/$max_mp")
+    bar(mut d, 20.0, 88.0, 300.0, 12.0, s.xp.to_f64() / s.xp_to_next().to_f64(), 15912499, "")
+    d.text_at(326.0, 86.0, 12.0, WHITE, "XP")
+    let str_v = s.strength
+    let str_m = signed(s.str_mod())
+    let dex_v = s.dexterity
+    let dex_m = signed(modifier(s.dexterity))
+    let int_v = s.intelligence
+    let int_m = signed(s.int_mod())
+    d.text_at(20.0, 108.0, 12.0, WHITE, "STR $str_v ($str_m)")
+    d.text_at(125.0, 108.0, 12.0, WHITE, "DEX $dex_v ($dex_m)")
+    d.text_at(230.0, 108.0, 12.0, WHITE, "INT $int_v ($int_m)")
+    let ac = s.armor_class()
+    let dice = s.weapon_dice()
+    let gold = g.inv.gold
+    let line = "AC $ac   Weapon ${dice}d6   Gold $gold"
+    let points = s.unspent
+    if points > 0 { line.push("   ! $points points: Esc") }
+    d.text_at(20.0, 132.0, 12.0, WHITE, line)
+}
+
+fn combo_bar(g: Game, width: f64, mut d: Draw) {
+    let x0 = width * 0.5 - 6.0 * 62.0 * 0.5
+    let y0 = SCREEN_H - 92.0
+    let total = g.player.loadout.total()
+    d.text_at(x0, y0 - 18.0, 12.0, WHITE, "COMBO  ($total frames)")
+    for i in 0..MAX_SLOTS {
+        let mv = g.player.loadout.slots[i]
+        let unlocked = i < g.player.loadout.unlocked
+        let x = x0 + i.to_f64() * 62.0
+        if !unlocked {
+            d.fill(x, y0, 56.0, 44.0, 2500134, 0.7)
+            let need = 3 * (i - 1)
+            d.label(x + 28.0, y0 + 14.0, 12.0, WHITE, 1.0, CENTER, false, "Lv$need", 0.0)
+            continue
+        }
+        let active = mv != NO_MOVE && mv == g.player.mv
+        d.fill(x, y0, 56.0, 44.0, if active { 15912512 } else { 1711923 }, 0.9)
+        if mv != NO_MOVE {
+            d.label(x + 28.0, y0 + 8.0, 12.0, if active { 0 } else { WHITE }, 1.0, CENTER, false, move_name(mv), 54.0)
+        }
+        if i + 1 < g.player.loadout.unlocked && mv != NO_MOVE && g.player.loadout.slots[i + 1] != NO_MOVE {
+            let penalty = transition_penalty(mv, g.player.loadout.slots[i + 1])
+            d.fill(x + 56.0, y0 + 18.0, 6.0, 8.0, affinity_color(penalty), 1.0)
+        }
+    }
+}
+
+pub fn affinity_color(penalty: u64) -> u32 { if penalty == 0 { 5039437 } else if penalty <= 2 { 15915059 } else { 15089728 } }
+
+pub const ELEMENT_NAMES: [str; 3] = ["Fire", "Ice", "Lightning"]
+const SPECIAL_KEYS: [str; 4] = ["K", "Up+K", "Down+K", "Fwd+K"]
+
+fn magic_list(g: Game, mut d: Draw) {
+    let y = SCREEN_H - 150.0 - 70.0
+    let element = ELEMENT_NAMES[g.player.kit].clone()
+    d.text_at(10.0, y - 2.0, 12.0, WHITE, "MAGIC: $element  (E to change)")
+    for i in 0..4 {
+        let mv = kit_move(g.player.kit, i)
+        let cost = move_def(mv).mp
+        let ink: u32 = if g.player.mp >= cost { WHITE } else { 10066329 }
+        let key = SPECIAL_KEYS[i].clone()
+        let name = move_name(mv)
+        let mp = cost.to_i64()
+        d.text_at(10.0, y + 16.0 + i.to_f64() * 16.0, 12.0, ink, "$key: $name ($mp MP)")
+    }
+}
+
+fn tools(mut g: Game, width: f64, mut ui: Ui, mut d: Draw) {
+    let x = width - 250.0
+    let y = 10.0
+    d.fill(x - 6.0, y - 4.0, 246.0, 270.0, PANEL, 0.6)
+    d.text_at(x, y + 2.0, 12.0, WHITE, "TEST TOOLS")
+    let blue: u32 = 3817565
+    if ui.button(mut d, x, y + 22.0, 234.0, 26.0, "Respawn enemies (R)", true, blue) { respawn(mut g) }
+    let level = g.enemy_level
+    d.text_at(x, y + 58.0, 12.0, WHITE, "Enemy level $level")
+    if ui.button(mut d, x + 120.0, y + 52.0, 52.0, 24.0, "-", true, blue) {
+        if g.enemy_level > 1 { g.enemy_level -= 1 }
+        respawn(mut g)
+    }
+    if ui.button(mut d, x + 182.0, y + 52.0, 52.0, 24.0, "+", true, blue) {
+        if g.enemy_level < 30 { g.enemy_level += 1 }
+        respawn(mut g)
+    }
+    let mark: str = if g.auto_respawn { "[x]" } else { "[ ]" }
+    if ui.button(mut d, x, y + 80.0, 234.0, 24.0, "$mark Auto respawn when all dead", true, blue) { g.auto_respawn = !g.auto_respawn }
+    if ui.button(mut d, x, y + 108.0, 114.0, 26.0, "Heal (H)", true, blue) { heal_player(mut g) }
+    if ui.button(mut d, x + 120.0, y + 108.0, 114.0, 26.0, "Level up (F4)", true, blue) { level_up_once(mut g) }
+    if ui.button(mut d, x, y + 140.0, 114.0, 26.0, "+50 XP (F1)", true, blue) { give_xp(mut g, 50) }
+    if ui.button(mut d, x + 120.0, y + 140.0, 114.0, 26.0, "+100 gold", true, blue) { g.inv.gold += 100 }
+    let element = ELEMENT_NAMES[g.player.kit].clone()
+    if ui.button(mut d, x, y + 172.0, 234.0, 26.0, "Element: $element (E)", true, blue) { g.player.kit = (g.player.kit + 1) % 3 }
+    d.text_at(x, y + 208.0, 12.0, WHITE, "Move: arrows/WASD   J attack   K magic")
+    d.text_at(x, y + 224.0, 12.0, WHITE, "Up/Down/Fwd + J = strong attack")
+    d.text_at(x, y + 240.0, 12.0, WHITE, "1-4 items   F talk   Esc menu")
+}
+
+fn quick_slots(g: Game, mut d: Draw) {
+    for i in 0..QUICK_SLOTS {
+        let item = g.inv.quick[i]
+        let x = 10.0 + i.to_f64() * 158.0
+        let y = SCREEN_H - 40.0
+        d.fill(x, y, 152.0, 36.0, PANEL, 0.7)
+        let n = i + 1
+        let text = "[$n] (empty)"
+        let have = false
+        if item != NO_ITEM {
+            let name = item_name(item)
+            let count = g.inv.counts[item]
+            text = "[$n] $name  x$count"
+            have = count > 0
+        }
+        d.label(x + 6.0, y + 3.0, 12.0, if have { WHITE } else { 9211020 }, 1.0, LEFT, false, text, 144.0)
+        let cooldown = std.num.max(0.0, std.num.min(1.0, 1.0 - (g.time - g.inv.last_quick) / QUICK_COOLDOWN))
+        if cooldown > 0.0 { d.fill(x, y + 32.0, 152.0 * cooldown, 4.0, GOLD, 1.0) }
+    }
+}
+
+fn world_overlay(g: Game, width: f64, mut d: Draw) {
+    let view = view_of(g, width)
+    for i in 0..g.enemies.len() {
+        let e = g.enemies[i]
+        if e.body.hp <= 0 { continue }
+        let at = view.at(e.body.x, e.body.y + 2.1 * e.body.scale)
+        shadowed(mut d, at.x, at.y - 20.0, 12.0, WHITE, 1.0, CENTER, enemy_name(e))
+        bar(mut d, at.x - 36.0, at.y - 2.0, 72.0, 9.0, e.body.hp.to_f64() / e.body.max_hp.to_f64(), 14237008, "")
+        if e.status.any() { d.label(at.x, at.y + 8.0, 12.0, WHITE, 1.0, CENTER, false, e.status.describe(), 0.0) }
+    }
+    for i in 0..g.popups.len() {
+        let age = g.real - g.popups[i].born
+        let at = view.at(g.popups[i].x, g.popups[i].y + age * 1.3)
+        let alpha = std.num.max(0.0, std.num.min(1.0, 1.0 - std.num.max(0.0, age - 0.55) / (POPUP_LIFE - 0.55)))
+        let size = std.f64.round(24.0 * g.popups[i].size)
+        shadowed(mut d, at.x, at.y - size * 0.6, size, g.popups[i].color, alpha, CENTER, g.popups[i].text.clone())
+    }
+}
+
+/// Dibuja el HUD. Los botones de prueba solo responden si el juego no esta en pausa.
+pub fn draw_hud(mut g: Game, width: f64, mut ui: Ui, mut d: Draw) {
+    world_overlay(g, width, mut d)
+    player_panel(g, mut d)
+    combo_bar(g, width, mut d)
+    magic_list(g, mut d)
+    quick_slots(g, mut d)
+    for i in 0..g.log.len() {
+        shadowed(mut d, 10.0, 300.0 + i.to_f64() * 15.0, 12.0, WHITE, 0.95, LEFT, g.log[i].clone())
+    }
+    if g.player.status.any() { shadowed(mut d, 10.0, 166.0, 16.0, 16767334, 1.0, LEFT, g.player.status.describe()) }
+    tools(mut g, width, mut ui, mut d)
+    if g.player.body.hp <= 0 { shadowed(mut d, width * 0.5, SCREEN_H * 0.4, 26.0, 16737894, 1.0, CENTER, "DEFEATED - press F3") }
+}

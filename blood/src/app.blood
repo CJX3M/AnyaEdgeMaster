@@ -1,0 +1,138 @@
+// Un fotograma completo: teclas, pasos fijos de 60 Hz, actualizacion y dibujo.
+namespace anya
+
+// teclas mantenidas
+pub const HELD_LEFT: u32 = 1
+pub const HELD_RIGHT: u32 = 2
+pub const HELD_UP: u32 = 4
+pub const HELD_DOWN: u32 = 8
+
+// teclas pulsadas en este fotograma
+pub const KEY_ATTACK: u32 = 1
+pub const KEY_SPECIAL: u32 = 2
+pub const KEY_ELEMENT: u32 = 4
+pub const KEY_RESPAWN: u32 = 8
+pub const KEY_HEAL: u32 = 16
+pub const KEY_TALK: u32 = 32
+pub const KEY_CONFIRM: u32 = 64
+pub const KEY_MENU: u32 = 128
+pub const KEY_ITEM1: u32 = 256
+pub const KEY_XP: u32 = 4096
+pub const KEY_RESTART: u32 = 8192
+pub const KEY_LEVEL: u32 = 16384
+pub const KEY_UP: u32 = 32768
+pub const KEY_DOWN: u32 = 65536
+
+@derive(Copy)
+pub struct Controls {
+    held: u32 = 0
+    pressed: u32 = 0
+    ui: Ui
+}
+
+pub fn paused(g: Game) -> bool { g.menu.open || g.menu.shop || g.talk.active }
+
+fn down(bits: u32, key: u32) -> bool { (bits & key) != 0 }
+
+fn restart(mut g: Game) {
+    let next = new_game(g.rng.next())
+    // como al recargar la escena, las banderas de historia y el registro siguen
+    for i in 0..g.flags.len() { next.flags.push(g.flags[i].clone()) }
+    for i in 0..g.log.len() { next.log.push(g.log[i].clone()) }
+    next.real = g.real
+    next.seaview = g.seaview
+    next.princess = g.princess
+    g = move next
+}
+
+fn keys(mut g: Game, c: Controls, dt: f64) {
+    let k = c.pressed
+    if down(k, KEY_MENU) {
+        if g.menu.open || g.menu.shop { close_menu(mut g) }
+        else if !paused(g) && g.player.body.hp > 0 { open_menu(mut g) }
+        return
+    }
+    if g.talk.active {
+        talk_input(mut g, dt, down(k, KEY_UP), down(k, KEY_DOWN), down(k, KEY_CONFIRM))
+        return
+    }
+    if paused(g) { return }
+    if down(k, KEY_RESTART) && g.player.body.hp <= 0 {
+        restart(mut g)
+        return
+    }
+    if down(k, KEY_ELEMENT) { g.player.kit = (g.player.kit + 1) % 3 }
+    if down(k, KEY_RESPAWN) { respawn(mut g) }
+    if down(k, KEY_HEAL) { heal_player(mut g) }
+    if down(k, KEY_XP) { give_xp(mut g, 50) }
+    if down(k, KEY_LEVEL) { level_up_once(mut g) }
+    if g.player.body.hp > 0 {
+        for i in 0..QUICK_SLOTS {
+            if down(k, KEY_ITEM1 << i.to_u32()) { let _used = use_quick(mut g, i) }
+        }
+    }
+    if down(k, KEY_TALK) {
+        let who = npc_in_range(g)
+        if who < 2 { play(mut g, npc_source(who)) }
+    }
+}
+
+/// Avanza `dt` segundos reales.
+pub fn tick(mut g: Game, c: Controls, dt: f64) {
+    g.real += dt
+    let was_paused = paused(g)
+    keys(mut g, c, dt)
+
+    if was_paused || paused(g) {
+        g.latch_attack = false
+        g.latch_special = false
+    } else {
+        g.latch_attack = g.latch_attack || down(c.pressed, KEY_ATTACK)
+        g.latch_special = g.latch_special || down(c.pressed, KEY_SPECIAL)
+    }
+
+    let scale = if paused(g) { 0.0 } else if g.hit_stop > 0.0 { 0.05 } else { 1.0 }
+    g.hit_stop = std.num.max(0.0, g.hit_stop - dt)
+    let game_dt = dt * scale
+
+    g.fixed_acc += game_dt
+    let x = (if down(c.held, HELD_RIGHT) { 1.0 } else { 0.0 }) - (if down(c.held, HELD_LEFT) { 1.0 } else { 0.0 })
+    let y = (if down(c.held, HELD_UP) { 1.0 } else { 0.0 }) - (if down(c.held, HELD_DOWN) { 1.0 } else { 0.0 })
+    while g.fixed_acc >= STEP - 0.000001 {
+        g.fixed_acc -= STEP
+        fixed_step(mut g, Input { x, y, attack: g.latch_attack, special: g.latch_special })
+        g.latch_attack = false
+        g.latch_special = false
+    }
+
+    let fx_due = false
+    if game_dt > 0.0 {
+        g.fx_timer -= game_dt
+        if g.fx_timer <= 0.0 {
+            fx_due = true
+            g.fx_timer = 0.09
+        }
+    }
+    frame_update(mut g, game_dt, fx_due)
+    update_camera(mut g, dt)
+    update_fx(mut g, dt)
+}
+
+pub fn render(mut g: Game, c: Controls, width: f64, mut d: Draw) {
+    draw_world(g, width, mut d)
+    if !paused(g) {
+        let who = npc_in_range(g)
+        if who < 2 {
+            let at = view_of(g, width).at(NPCS[who].x, 2.65)
+            let name = NPC_NAMES[who].clone()
+            d.label(at.x + 1.5, at.y - 12.5, 18.0, 0, 1.0, CENTER, true, "F: Talk to $name", 0.0)
+            d.label(at.x, at.y - 14.0, 18.0, 16777215, 1.0, CENTER, true, "F: Talk to $name", 0.0)
+        }
+    }
+    // con el menu o una conversacion delante, el HUD no recibe clics
+    let hud = if paused(g) { Ui { mx: -1.0, my: -1.0 } } else { c.ui }
+    draw_hud(mut g, width, mut hud, mut d)
+    let top = c.ui
+    draw_menu(mut g, width, mut top, mut d)
+    draw_talk(mut g, width, mut top, mut d)
+}

@@ -1,0 +1,357 @@
+// Menu de pausa (Status, Combo, Items) y tienda. Porta GameMenu.
+namespace anya
+
+pub struct Menu {
+    open: bool = false
+    shop: bool = false
+    tab: u64 = 0
+    slot: u64 = 0
+    quick: u64 = 0
+    pending: [u64; 3]
+    stock: Vec<u64>
+    toast: str
+    toast_until: f64 = 0.0
+}
+
+pub fn new_menu() -> Menu { Menu { pending: [0, 0, 0], stock: [], toast: "" } }
+
+fn toast(mut g: Game, move text: str) {
+    g.menu.toast = move text
+    g.menu.toast_until = g.real + 2.0
+}
+
+pub fn open_menu(mut g: Game) {
+    g.menu.open = true
+    g.menu.tab = 0
+    g.menu.slot = 0
+    g.menu.quick = 0
+    g.menu.pending = [0, 0, 0]
+}
+
+pub fn close_menu(mut g: Game) {
+    g.menu.open = false
+    g.menu.shop = false
+    g.menu.pending = [0, 0, 0]
+}
+
+/// Abre la tienda; sin lista se venden todos los consumibles.
+pub fn open_shop(mut g: Game, move stock: Vec<u64>) {
+    if g.menu.open || g.menu.shop { return }
+    if stock.len() == 0 {
+        for i in 0..ITEM_COUNT {
+            if !ITEMS[i].treasure { stock.push(i) }
+        }
+    }
+    g.menu.stock = move stock
+    g.menu.shop = true
+}
+
+const BLUE: u32 = 5201806
+const SELECTED: u32 = 11702825
+const SLOT_NAMES: [str; 9] = ["1", "2", "3", "4", "5", "6", "Up+Atk", "Down+Atk", "Fwd+Atk"]
+const TAB_NAMES: [str; 3] = ["Status", "Combo", "Items"]
+const STAT_NAMES: [str; 3] = ["STRENGTH", "DEXTERITY", "INTELLIGENCE"]
+const STAT_HINTS: [str; 3] = ["To-hit and weapon damage", "Armor class: harder to hit", "Spell to-hit, spell damage and MP"]
+
+
+fn title(mut d: Draw, x: f64, y: f64, text: str) { d.label(x, y, 20.0, WHITE, 1.0, LEFT, true, text, 0.0) }
+
+fn line(mut d: Draw, x: f64, y: f64, text: str) { d.text_at(x, y, 15.0, WHITE, text) }
+
+fn note(mut d: Draw, x: f64, y: f64, color: u32, text: str) { d.text_at(x, y, 12.0, color, text) }
+
+fn status_tab(mut g: Game, px: f64, py: f64, mut ui: Ui, mut d: Draw) {
+    let s = g.player.stats
+    let chosen = g.menu.pending[0] + g.menu.pending[1] + g.menu.pending[2]
+    let free = s.unspent - std.num.min(chosen, s.unspent)
+    let values: [i64; 3] = [s.strength + g.menu.pending[0].to_i64(), s.dexterity + g.menu.pending[1].to_i64(), s.intelligence + g.menu.pending[2].to_i64()]
+    let x = px + 30.0
+    let level = s.level
+    let xp = s.xp
+    let next = s.xp_to_next()
+    title(mut d, x, py + 70.0, "Level $level     XP $xp / $next")
+    d.text_at(x, py + 104.0, 15.0, if free > 0 { 16770381 } else { WHITE }, "Points to assign: $free   (4 per level)")
+    for i in 0..3 {
+        let y = py + 136.0 + i.to_f64() * 56.0
+        let name = STAT_NAMES[i].clone()
+        let value = values[i]
+        let mod = signed(modifier(value))
+        let text = "$name  $value  ($mod)"
+        let extra = g.menu.pending[i]
+        if extra > 0 { text.push("   +$extra") }
+        line(mut d, x, y + 4.0, text)
+        if ui.button(mut d, x + 300.0, y, 36.0, 28.0, "-", g.menu.pending[i] > 0, BLUE) { g.menu.pending[i] = g.menu.pending[i] - 1 }
+        if ui.button(mut d, x + 342.0, y, 36.0, 28.0, "+", free > 0, BLUE) { g.menu.pending[i] = g.menu.pending[i] + 1 }
+        note(mut d, x, y + 30.0, 13158616, STAT_HINTS[i].clone())
+    }
+    if ui.button(mut d, x, py + 314.0, 130.0, 32.0, "Confirm", chosen > 0, BLUE) {
+        let _ok = g.player.stats.spend(g.menu.pending[0], g.menu.pending[1], g.menu.pending[2])
+        g.menu.pending = [0, 0, 0]
+        sync_player(mut g)
+        toast(mut g, "Stats updated")
+    }
+    if ui.button(mut d, x + 138.0, py + 314.0, 130.0, 32.0, "Reset", chosen > 0, BLUE) { g.menu.pending = [0, 0, 0] }
+
+    let hit = modifier(values[0])
+    let bonus = signed(hit)
+    let ac = 10 + modifier(values[1]) + ARMORS[s.armor].ac
+    let max_mp = std.num.max(10, 20 + (values[2] - 10) * 3)
+    let max_hp = s.max_hp()
+    let dice = s.weapon_dice()
+    let slots = g.player.loadout.unlocked
+    line(mut d, x, py + 366.0, "Max HP $max_hp     Max MP $max_mp")
+    line(mut d, x, py + 388.0, "Armor class $ac     Attack roll d20 $bonus")
+    line(mut d, x, py + 410.0, "Weapon damage ${dice}d6 $bonus     Combo slots $slots/6")
+
+    let gx = px + 540.0
+    title(mut d, gx, py + 70.0, "Guild armory")
+    note(mut d, gx, py + 102.0, WHITE, "Weapons (damage dice, issued by rank)")
+    for i in 0..WEAPONS.len() {
+        let w = WEAPONS[i]
+        let y = py + 122.0 + i.to_f64() * 32.0
+        let locked = w.level > s.level
+        let equipped = s.weapon == i
+        let mark: str = if equipped { "> " } else { "   " }
+        let name = WEAPON_NAMES[i].clone()
+        let n = w.dice
+        d.text_at(gx, y + 6.0, 14.0, if locked { 9211020 } else { WHITE }, "$mark$name  (${n}d6)")
+        let need = w.level
+        let label: str = if locked { "Lv $need" } else if equipped { "Equipped" } else { "Equip" }
+        if ui.button(mut d, gx + 340.0, y, 110.0, 28.0, label, !locked && !equipped, BLUE) { let _ok = g.player.stats.equip_weapon(i) }
+    }
+    note(mut d, gx, py + 388.0, WHITE, "Armor")
+    for i in 0..ARMORS.len() {
+        let a = ARMORS[i]
+        let y = py + 408.0 + i.to_f64() * 32.0
+        let locked = a.level > s.level
+        let equipped = s.armor == i
+        let mark: str = if equipped { "> " } else { "   " }
+        let name = ARMOR_NAMES[i].clone()
+        let ac_bonus = a.ac
+        d.text_at(gx, y + 6.0, 14.0, if locked { 9211020 } else { WHITE }, "$mark$name  (AC +$ac_bonus)")
+        let need = a.level
+        let label: str = if locked { "Lv $need" } else if equipped { "Equipped" } else { "Equip" }
+        if ui.button(mut d, gx + 340.0, y, 110.0, 28.0, label, !locked && !equipped, BLUE) { let _ok = g.player.stats.equip_armor(i) }
+    }
+}
+
+fn affinity_text(penalty: u64) -> str {
+    if penalty == 0 { "smooth" } else if penalty <= 2 { "+${penalty}f" } else { "slow +${penalty}f" }
+}
+
+const STANCE_NAMES: [str; 4] = ["High", "Mid", "Low", "Forward"]
+
+fn slot_button(mut g: Game, x: f64, y: f64, i: u64, mut ui: Ui, mut d: Draw) {
+    let mv = g.player.loadout.slots[i]
+    let name: str = if mv == NO_MOVE { "(empty)" } else { move_name(mv) }
+    let tag = SLOT_NAMES[i].clone()
+    if ui.button(mut d, x, y, 100.0, 70.0, "$name\n[$tag]", true, if g.menu.slot == i { SELECTED } else { BLUE }) { g.menu.slot = i }
+}
+
+fn combo_tab(mut g: Game, px: f64, py: f64, mut ui: Ui, mut d: Draw) {
+    let x = px + 30.0
+    let y = py + 100.0
+    let total = g.player.loadout.total()
+    title(mut d, x, y - 30.0, "COMBO CHAIN  -  $total frames in total")
+    for i in 0..MAX_SLOTS {
+        let sx = x + i.to_f64() * 118.0
+        if i >= g.player.loadout.unlocked {
+            d.fill(sx, y, 100.0, 70.0, 2500142, 0.9)
+            let need = 3 * (i - 1)
+            d.text_at(sx + 18.0, y + 26.0, 13.0, WHITE, "Level $need")
+            continue
+        }
+        slot_button(mut g, sx, y, i, mut ui, mut d)
+        let mv = g.player.loadout.slots[i]
+        if i + 1 < g.player.loadout.unlocked && mv != NO_MOVE && g.player.loadout.slots[i + 1] != NO_MOVE {
+            d.fill(sx + 102.0, y + 26.0, 14.0, 16.0, affinity_color(transition_penalty(mv, g.player.loadout.slots[i + 1])), 1.0)
+        }
+    }
+    let y2 = y + 120.0
+    title(mut d, x, y2 - 30.0, "STRONG ATTACKS  (hold a direction + attack)")
+    for i in 0..3 { slot_button(mut g, x + i.to_f64() * 118.0, y2, 6 + i, mut ui, mut d) }
+
+    let sel = g.menu.slot
+    let current = g.player.loadout.slots[sel]
+    let tag = SLOT_NAMES[sel].clone()
+    let name: str = if current == NO_MOVE { "empty" } else { move_name(current) }
+    line(mut d, x + 380.0, y2 - 2.0, "Selected: $tag  -  $name")
+    if ui.button(mut d, x + 380.0, y2 + 28.0, 150.0, 30.0, "Clear slot", current != NO_MOVE, BLUE) { g.player.loadout.slots[sel] = NO_MOVE }
+
+    note(mut d, x + 740.0, y2 - 2.0, WHITE, "Link colour = affinity between neighbours:")
+    d.fill(x + 740.0, y2 + 24.0, 14.0, 14.0, affinity_color(0), 1.0)
+    note(mut d, x + 758.0, y2 + 24.0, WHITE, "smooth")
+    d.fill(x + 820.0, y2 + 24.0, 14.0, 14.0, affinity_color(2), 1.0)
+    note(mut d, x + 838.0, y2 + 24.0, WHITE, "+2 frames")
+    d.fill(x + 920.0, y2 + 24.0, 14.0, 14.0, affinity_color(8), 1.0)
+    note(mut d, x + 938.0, y2 + 24.0, WHITE, "+8 frames")
+
+    let ly = y2 + 114.0
+    title(mut d, x, ly - 28.0, "SWORD MOVES  -  click one to put it in the selected slot")
+    let before = if sel >= 1 && sel < 6 { g.player.loadout.slots[sel - 1] } else { NO_MOVE }
+    let after = if sel < 5 { g.player.loadout.slots[sel + 1] } else { NO_MOVE }
+    for row in 0..8 {
+        let mv = KNOWN_MOVES[row]
+        let m = move_def(mv)
+        let ry = ly + 4.0 + row.to_f64() * 30.0
+        let locked = m.level > g.player.stats.level
+        d.text_at(x, ry + 6.0, 14.0, if locked { 9211020 } else { WHITE }, move_name(mv))
+        let entry = STANCE_NAMES[m.entry.to_u64()].clone()
+        let exit = STANCE_NAMES[m.exit.to_u64()].clone()
+        note(mut d, x + 190.0, ry + 8.0, WHITE, "$entry > $exit")
+        let s = m.startup
+        let a = m.active
+        let r = m.recovery
+        let t = total_frames(mv)
+        note(mut d, x + 320.0, ry + 8.0, WHITE, "S$s A$a R$r  (${t}f)")
+        if sel < 6 {
+            let text: str = ""
+            if before != NO_MOVE {
+                let who = move_name(before)
+                let how = affinity_text(transition_penalty(before, mv))
+                text.push("after $who: $how   ")
+            }
+            if after != NO_MOVE && sel + 1 < g.player.loadout.unlocked {
+                let who = move_name(after)
+                let how = affinity_text(transition_penalty(mv, after))
+                text.push("before $who: $how")
+            }
+            note(mut d, x + 490.0, ry + 8.0, 13158616, text)
+        }
+        let need = m.level
+        let label: str = if locked { "Lv $need" } else { "Assign" }
+        if ui.button(mut d, x + 900.0, ry, 90.0, 26.0, label, !locked && (sel >= 6 || sel < g.player.loadout.unlocked), BLUE) {
+            g.player.loadout.slots[sel] = mv
+        }
+    }
+}
+
+const KNOWN_MOVES: [u64; 8] = [0, 1, 2, 3, 6, 4, 5, 7]
+
+fn items_tab(mut g: Game, px: f64, py: f64, mut ui: Ui, mut d: Draw) {
+    let x = px + 30.0
+    let y = py + 100.0
+    title(mut d, x, y - 30.0, "QUICK SLOTS  -  usable during combat (keys 1-4 / d-pad)")
+    for i in 0..QUICK_SLOTS {
+        let item = g.inv.quick[i]
+        let n = i + 1
+        let text = "[$n]  (empty)"
+        if item != NO_ITEM {
+            let name = item_name(item)
+            let count = g.inv.counts[item]
+            text = "[$n]  $name  x$count"
+        }
+        if ui.button(mut d, x + i.to_f64() * 255.0, y, 245.0, 54.0, text, true, if g.menu.quick == i { SELECTED } else { BLUE }) { g.menu.quick = i }
+    }
+    let selected = g.menu.quick + 1
+    note(mut d, x, y + 68.0, WHITE, "Selected slot: $selected  -  press \"Set\" on an item to put it there.")
+    if ui.button(mut d, x + 760.0, y + 60.0, 230.0, 28.0, "Clear selected slot", true, BLUE) { g.inv.quick[g.menu.quick] = NO_ITEM }
+
+    let ly = y + 120.0
+    title(mut d, x, ly - 28.0, "INVENTORY")
+    let row: u64 = 0
+    for n in 0..ITEM_COUNT {
+        let item = ITEMS_BY_NAME[n]
+        let count = g.inv.counts[item]
+        if count == 0 { continue }
+        let ry = ly + 4.0 + row.to_f64() * 32.0
+        row += 1
+        let name = item_name(item)
+        line(mut d, x, ry + 5.0, "$name  x$count")
+        let text = ITEM_TEXTS[item].clone()
+        if ITEMS[item].treasure {
+            let price = sell_price(item)
+            text.push("  (sells for ${price}g)")
+        }
+        note(mut d, x + 260.0, ry + 8.0, 13158616, text)
+        if !ITEMS[item].treasure {
+            if ui.button(mut d, x + 780.0, ry, 70.0, 28.0, "Use", true, BLUE) {
+                if !use_item(mut g, item) { toast(mut g, "It would have no effect") }
+            }
+            if ui.button(mut d, x + 856.0, ry, 70.0, 28.0, "Set", true, BLUE) {
+                g.inv.quick[g.menu.quick] = item
+                let slot = g.menu.quick + 1
+                let what = item_name(item)
+                toast(mut g, "$what -> slot $slot")
+            }
+        }
+    }
+    if row == 0 { note(mut d, x, ly + 8.0, WHITE, "Your pack is empty.") }
+}
+
+fn shop_view(mut g: Game, px: f64, py: f64, mut ui: Ui, mut d: Draw) {
+    title(mut d, px + 30.0, py + 18.0, "SHOP")
+    let gold = g.inv.gold
+    line(mut d, px + 750.0, py + 22.0, "Gold: $gold      Esc: leave")
+    let x = px + 30.0
+    title(mut d, x, py + 70.0, "For sale")
+    for n in 0..g.menu.stock.len() {
+        let item = g.menu.stock[n]
+        let y = py + 106.0 + n.to_f64() * 46.0
+        line(mut d, x, y + 2.0, item_name(item))
+        note(mut d, x, y + 22.0, 13158616, ITEM_TEXTS[item].clone())
+        let price = ITEMS[item].price
+        line(mut d, x + 320.0, y + 8.0, "${price}g")
+        if ui.button(mut d, x + 390.0, y + 2.0, 80.0, 34.0, "Buy", g.inv.gold >= price, BLUE) {
+            if try_buy(mut g.inv, item) {
+                let what = item_name(item)
+                toast(mut g, "Bought $what")
+            }
+        }
+    }
+    let rx = px + 560.0
+    title(mut d, rx, py + 70.0, "Your items")
+    if ui.button(mut d, rx, py + 100.0, 490.0, 30.0, "Sell all treasure", true, BLUE) {
+        let total: i64 = 0
+        for t in 0..3 {
+            let item = TREASURES[t]
+            while try_sell(mut g.inv, item) { total += sell_price(item) }
+        }
+        let text: str = if total > 0 { "Sold treasure for ${total}g" } else { "No treasure to sell" }
+        toast(mut g, move text)
+    }
+    let row: u64 = 0
+    for n in 0..ITEM_COUNT {
+        let item = ITEMS_BY_NAME[n]
+        let count = g.inv.counts[item]
+        if count == 0 { continue }
+        let y = py + 138.0 + row.to_f64() * 34.0
+        row += 1
+        let name = item_name(item)
+        line(mut d, rx, y + 6.0, "$name  x$count")
+        let price = sell_price(item)
+        line(mut d, rx + 260.0, y + 6.0, "${price}g")
+        if ui.button(mut d, rx + 330.0, y, 80.0, 28.0, "Sell", true, BLUE) {
+            if try_sell(mut g.inv, item) { toast(mut g, "Sold $name") }
+        }
+    }
+}
+
+pub fn draw_menu(mut g: Game, width: f64, mut ui: Ui, mut d: Draw) {
+    if !g.menu.open && !g.menu.shop { return }
+    d.fill(0.0, 0.0, width, SCREEN_H, 0, 0.65)
+    let px = (width - 1080.0) * 0.5
+    let py = 30.0
+    d.fill(px, py, 1080.0, 660.0, 1184804, 0.97)
+    d.fill(px, py, 1080.0, 3.0, 15122252, 1.0)
+    if g.menu.shop {
+        shop_view(mut g, px, py, mut ui, mut d)
+    } else {
+        for i in 0..3 {
+            let color = if g.menu.tab == i { SELECTED } else { BLUE }
+            if ui.button(mut d, px + 20.0 + i.to_f64() * 130.0, py + 14.0, 120.0, 36.0, TAB_NAMES[i].clone(), true, color) {
+                g.menu.tab = i
+                g.menu.pending = [0, 0, 0]
+            }
+        }
+        let gold = g.inv.gold
+        line(mut d, px + 750.0, py + 22.0, "Gold: $gold      Esc: close")
+        if g.menu.tab == 0 { status_tab(mut g, px, py, mut ui, mut d) }
+        else if g.menu.tab == 1 { combo_tab(mut g, px, py, mut ui, mut d) }
+        else { items_tab(mut g, px, py, mut ui, mut d) }
+    }
+    if g.real < g.menu.toast_until {
+        d.fill(width * 0.5 - 200.0, 640.0, 400.0, 34.0, 0, 0.85)
+        d.text_at(width * 0.5 - 190.0, 648.0, 15.0, WHITE, g.menu.toast.clone())
+    }
+}

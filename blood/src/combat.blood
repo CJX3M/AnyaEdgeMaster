@@ -217,7 +217,7 @@ fn unlock(mut p: Player, id: u64) {
     }
 }
 
-fn signed(v: i64) -> str { if v >= 0 { "+$v" } else { "$v" } }
+pub fn signed(v: i64) -> str { if v >= 0 { "+$v" } else { "$v" } }
 
 /// d20 + modificador contra la armadura. Un 20 siempre acierta y un 1 siempre falla.
 pub fn attack_hits(roll: i64, modifier: i64, ac: i64) -> bool { roll == 20 || (roll != 1 && roll + modifier >= ac) }

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anya Edge Master</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+"use strict";
+// Capa minima del navegador: cargar, leer teclado y raton, y pintar. El juego esta en Blood.
+const WASM = "__WASM__";
+const IMAGES = __IMAGES__;          // [{src, w, h}] con el tamano original de cada imagen
+const MAX_COMMANDS = 6000, STRIDE = 12, TEXT_BYTES = 65536, WHITE = 0xffffff;
+
+const HELD = { ArrowLeft: 1, KeyA: 1, ArrowRight: 2, KeyD: 2, ArrowUp: 4, KeyW: 4, ArrowDown: 8, KeyS: 8 };
+const PRESSED = {
+  KeyJ: 1 | 64, KeyK: 2, KeyE: 4, KeyR: 8, KeyH: 16, KeyF: 32, Space: 64, Enter: 64, NumpadEnter: 64, KeyZ: 64,
+  Escape: 128, Tab: 128, Digit1: 256, Digit2: 512, Digit3: 1024, Digit4: 2048, F1: 4096, F3: 8192, F4: 16384,
+  ArrowUp: 32768, KeyW: 32768, ArrowDown: 65536, KeyS: 65536,
+};
+// boton del mando -> tecla pulsada (mismo reparto que en Unity)
+const PAD = { 2: 1, 3: 2, 0: 64, 9: 128, 14: 256, 12: 512 | 32768, 15: 1024, 13: 2048 | 65536 };
+
+const css = color => "#" + color.toString(16).padStart(6, "0");
+
+function loadImage(spec) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = () => fail(new Error("imagen no valida"));
+    img.src = spec.src;
+  });
+}
+
+const tinted = new Map();
+function withTint(images, index, tint) {
+  tint &= 0xf8f8f8;
+  if (tint === 0xf8f8f8) return images[index];
+  const key = index * 0x1000000 + tint;
+  let canvas = tinted.get(key);
+  if (!canvas) {
+    const img = images[index];
+    canvas = document.createElement("canvas");
+    canvas.width = img.width; canvas.height = img.height;
+    const c = canvas.getContext("2d");
+    c.drawImage(img, 0, 0);
+    c.globalCompositeOperation = "multiply";
+    c.fillStyle = css(tint);
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.globalCompositeOperation = "destination-in";
+    c.drawImage(img, 0, 0);
+    if (tinted.size > 600) tinted.clear();
+    tinted.set(key, canvas);
+  }
+  return canvas;
+}
+
+function wrap(ctx, text, width) {
+  const lines = [];
+  for (const paragraph of text.split("\n")) {
+    if (width <= 0) { lines.push(paragraph); continue; }
+    let line = "";
+    for (const word of paragraph.split(" ")) {
+      const next = line ? line + " " + word : word;
+      if (line && ctx.measureText(next).width > width) { lines.push(line); line = word; } else line = next;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+async function main() {
+  const bytes = Uint8Array.from(atob(WASM), c => c.charCodeAt(0));
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  const wasm = instance.exports;
+  wasm.__wasm_call_ctors();
+  const images = await Promise.all(IMAGES.map(loadImage));
+
+  const params = new URLSearchParams(location.search);
+  const seed = BigInt(Math.floor(Math.random() * 2 ** 52));
+  const game = wasm.anya_new(seed, params.get("fondo") === "seaview" ? 1 : 0, params.get("jugadora") === "princesa" ? 1 : 0);
+  if (game === 0n) throw new Error("no se pudo crear la partida");
+  const cmdPtr = wasm.blood_alloc(MAX_COMMANDS * STRIDE * 4, 16) >>> 0;
+  const textPtr = wasm.blood_alloc(TEXT_BYTES, 16) >>> 0;
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const view = { width: 1280, scale: 1, x: 0, y: 0 };
+  const held = new Set();
+  let pressed = 0, mouseX = -1, mouseY = -1, click = false, padBefore = new Set();
+
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code in HELD || e.code in PRESSED) e.preventDefault();
+    held.add(e.code);
+    if (!e.repeat) pressed |= PRESSED[e.code] || 0;
+  });
+  addEventListener("keyup", e => held.delete(e.code));
+  addEventListener("blur", () => held.clear());
+  const point = e => {
+    mouseX = (e.clientX * devicePixelRatio - view.x) / view.scale;
+    mouseY = (e.clientY * devicePixelRatio - view.y) / view.scale;
+  };
+  canvas.addEventListener("pointermove", point);
+  canvas.addEventListener("pointerdown", e => { point(e); if (e.button === 0) click = true; });
+
+  function gamepad() {
+    let stick = 0, down = new Set();
+    for (const pad of navigator.getGamepads ? navigator.getGamepads() : []) {
+      if (!pad) continue;
+      const [x = 0, y = 0] = pad.axes;
+      if (x * x + y * y > 0.2) stick |= (x < -0.3 ? 1 : 0) | (x > 0.3 ? 2 : 0) | (y < -0.3 ? 4 : 0) | (y > 0.3 ? 8 : 0);
+      pad.buttons.forEach((b, i) => { if (b.pressed) { down.add(i); if (!padBefore.has(i)) pressed |= PAD[i] || 0; } });
+    }
+    padBefore = down;
+    return stick;
+  }
+
+  const decoder = new TextDecoder();
+  function paint(commands, texts) {
+    for (let i = 0; i < commands.length; i += STRIDE) {
+      const c = commands.subarray(i, i + STRIDE);
+      const s = view.scale;
+      const set = (a, b, cc, d, e, f) => ctx.setTransform(s * a, s * b, s * cc, s * d, s * e + view.x, s * f + view.y);
+      if (c[0] === 1) {
+        const spec = IMAGES[c[1]];
+        set(c[2], c[3], c[4], c[5], c[6], c[7]);
+        ctx.globalAlpha = c[8];
+        ctx.drawImage(withTint(images, c[1], c[9]), 0, 0, spec.w, spec.h);
+      } else if (c[0] === 2) {
+        set(c[1], c[2], c[3], c[4], c[5], c[6]);
+        ctx.globalAlpha = c[8];
+        ctx.fillStyle = css(c[7]);
+        ctx.fillRect(0, 0, 1, 1);
+      } else if (c[0] === 3) {
+        set(1, 0, 0, 1, 0, 0);
+        const text = decoder.decode(texts.subarray(c[8], c[8] + c[9]));
+        ctx.globalAlpha = c[5];
+        ctx.fillStyle = css(c[4]);
+        ctx.font = (c[7] ? "bold " : "") + c[3] + "px Arial, Helvetica, sans-serif";
+        ctx.textAlign = ["left", "center", "right"][c[6]];
+        ctx.textBaseline = "top";
+        wrap(ctx, text, c[10]).forEach((line, n) => ctx.fillText(line, c[1], c[2] + n * c[3] * 1.2));
+      } else {
+        set(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = c[10];
+        ctx.fillStyle = css(c[9]);
+        ctx.beginPath();
+        ctx.moveTo(c[1], c[2]); ctx.lineTo(c[3], c[4]); ctx.lineTo(c[5], c[6]); ctx.lineTo(c[7], c[8]);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  let last = null;
+  function frame(now) {
+    const w = Math.round(innerWidth * devicePixelRatio), h = Math.round(innerHeight * devicePixelRatio);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    view.width = Math.min(1728, Math.max(1100, Math.round(720 * w / h)));
+    view.scale = Math.min(w / view.width, h / 720);
+    view.x = (w - view.width * view.scale) / 2;
+    view.y = (h - 720 * view.scale) / 2;
+    // tras una pausa (pestana oculta) no se salta mas de 0,1 s
+    const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1);
+    last = now;
+
+    let keys = gamepad();
+    for (const code of held) keys |= HELD[code] || 0;
+    const result = wasm.anya_frame(game, dt, view.width, keys, pressed, mouseX, mouseY, click ? 1 : 0,
+      cmdPtr, MAX_COMMANDS * STRIDE, textPtr, TEXT_BYTES);
+    pressed = 0; click = false;
+    const count = Number(result & 0xffffffffn), textLength = Number(result >> 32n);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(view.x, view.y, view.width * view.scale, 720 * view.scale); ctx.clip();
+    ctx.fillStyle = "#1a1426"; ctx.fillRect(view.x, view.y, view.width * view.scale, 720 * view.scale);
+    ctx.imageSmoothingQuality = "high";
+    paint(new Float32Array(wasm.memory.buffer, cmdPtr, count * STRIDE), new Uint8Array(wasm.memory.buffer, textPtr, textLength));
+    ctx.restore();
+    window.anyaFrames = (window.anyaFrames || 0) + 1;
+    window.anyaCommands = count;
+    requestAnimationFrame(step);
+  }
+  const step = t => { try { frame(t); } catch (e) { fail(e); } };
+  function fail(e) { document.body.textContent = "El juego se detuvo: " + e; console.error(e); }
+  requestAnimationFrame(step);
+}
+main().catch(e => { document.body.textContent = "No se pudo iniciar el juego: " + e; console.error(e); });
+</script>
+</body>
+</html>

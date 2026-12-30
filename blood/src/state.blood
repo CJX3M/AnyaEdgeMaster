@@ -174,4 +174,12 @@ pub struct Game {
     shake_x: f64 = 0.0
     shake_y: f64 = 0.0
     cam_x: f64 = 0.0
+    rig: Rig
+    seaview: bool = false
+    princess: bool = false
+    menu: Menu
+    talk: Talk
+    latch_attack: bool = false
+    latch_special: bool = false
+    fx_timer: f64 = 0.0
 }

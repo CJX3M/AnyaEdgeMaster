@@ -295,3 +295,7 @@ __pycache__/
 /respaldo*/
 !/Packages/*.json
 !/ProjectSettings/Packages/**
+/*.csproj
+/*.sln
+/obj/
+/*.7z

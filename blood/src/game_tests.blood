@@ -1,56 +1,132 @@
 namespace anya
 
-fn near(a: f64, b: f64) -> bool { a - b < 0.000001 && b - a < 0.000001 }
+fn quiet_game() -> Game {
+    let g = new_game(7)
+    g.enemies = []
+    g
+}
 
-/// Avanza `seconds` a 60 fotogramas por segundo y anota los estados visitados.
-fn run(mut g: Game, seconds: f64, mut seen: Vec<u32>) {
-    let t = 0.0
-    while t < seconds {
-        step(mut g, 1.0 / 60.0)
-        if seen.len() == 0 || seen[seen.len() - 1] != g.state { seen.push(g.state) }
-        t += 1.0 / 60.0
+fn run(mut g: Game, frames: u64, input: Input) {
+    for _i in 0..frames {
+        fixed_step(mut g, input)
+        frame_update(mut g, STEP, false)
     }
 }
 
-test "una curva pasa por sus claves" {
-    for i in 0..CLIPS[0].count {
-        let c = CURVES[CLIPS[0].first + i]
-        let k = KEYS[c.first + c.count - 1]
-        assert near(sample_curve(c, k.t), k.v)
-        assert near(sample_curve(c, KEYS[c.first].t), KEYS[c.first].v)
-    }
+fn press_attack() -> Input { Input { attack: true } }
+
+test "afinidad: 0 si es continuacion buena, +2 si las posturas encajan, +8 si no" {
+    assert transition_penalty(SLASH_UP, SLASH_DOWN) == 0
+    assert transition_penalty(SLASH_UP, OVERHEAD) == 2
+    assert transition_penalty(SLASH_UP, PIERCE) == 8
+    assert total_frames(SLASH_UP) == 17
 }
 
-test "el exit time se detecta una vez por vuelta" {
-    assert crossed(0.7, 0.8, 1.0, 0.75)
-    assert !crossed(0.8, 0.9, 1.0, 0.75)
-    assert crossed(1.7, 1.8, 1.0, 0.75)
+test "estadisticas iniciales como en Unity" {
+    let s = Stats { }
+    assert s.max_hp() == 26
+    assert s.max_mp() == 20.0
+    assert s.armor_class() == 12
+    assert modifier(9) == -1
+    assert modifier(13) == 1
 }
 
-test "se ven el fondo y las 18 piezas de Anya" {
-    assert draw_list(new_game(0), 1280.0, 720.0).len() == 19 * DRAW_STRIDE
+test "subir de nivel da 4 puntos y abre huecos de combo cada 3 niveles" {
+    let g = quiet_game()
+    give_xp(mut g, 50)
+    assert g.player.stats.level == 2
+    assert g.player.stats.unspent == 8
+    assert g.player.loadout.unlocked == 2
+    give_xp(mut g, 100)
+    assert g.player.stats.level == 3
+    assert g.player.loadout.unlocked == 3
+    assert g.player.body.hp == 38
 }
 
-test "modo fiel: la flecha cambia el script pero no la animacion" {
-    let g = new_game(0)
-    right_arrow(mut g, true)
-    assert g.walking == 1
-    let seen: Vec<u32> = []
-    run(mut g, 3.0, mut seen)
-    assert seen.len() == 1 && seen[0] == IDLE
+test "un ataque pasa por startup, active y recovery y vuelve a reposo" {
+    let g = quiet_game()
+    run(mut g, 1, press_attack())
+    assert g.player.phase == PHASE_STARTUP
+    assert g.player.mv == SLASH_UP
+    run(mut g, 5, Input { })
+    assert g.player.phase == PHASE_ACTIVE
+    run(mut g, 3, Input { })
+    assert g.player.phase == PHASE_RECOVERY
+    run(mut g, 9, Input { })
+    assert g.player.phase == PHASE_IDLE
 }
 
-test "con controles: camina al pulsar y vuelve a reposo al soltar" {
-    let g = new_game(1)
-    let seen: Vec<u32> = []
-    run(mut g, 1.0, mut seen)
-    assert g.state == IDLE
-    right_arrow(mut g, true)
-    run(mut g, 3.0, mut seen)
-    assert g.state == WALK
-    right_arrow(mut g, false)
-    run(mut g, 2.0, mut seen)
-    assert g.state == IDLE
-    assert seen.len() == 5
-    assert seen[1] == START && seen[2] == WALK && seen[3] == STOP
+test "el segundo ataque encolado encadena al terminar el primero" {
+    let g = quiet_game()
+    run(mut g, 1, press_attack())
+    run(mut g, 1, press_attack())
+    run(mut g, 16, Input { })
+    assert g.player.mv == SLASH_DOWN
+    assert g.player.combo_index == 2
+}
+
+test "direccion + ataque lanza el golpe fuerte" {
+    let g = quiet_game()
+    run(mut g, 1, Input { y: 1.0, attack: true })
+    assert g.player.mv == UPPERCUT
+}
+
+test "la magia gasta MP y lanza un proyectil" {
+    let g = quiet_game()
+    run(mut g, 1, Input { special: true })
+    assert g.player.mv == FIRE_BOLT
+    assert g.player.mp < 13.0
+    run(mut g, 11, Input { })
+    assert g.projectiles.len() == 1
+}
+
+test "20 natural acierta y 1 natural falla" {
+    assert attack_hits(20, -5, 40)
+    assert !attack_hits(1, 30, 5)
+    assert attack_hits(10, 2, 12)
+    assert !attack_hits(9, 2, 12)
+}
+
+test "los enemigos aparecen como en la escena de prueba y persiguen" {
+    let g = new_game(3)
+    assert g.enemies.len() == 7
+    assert g.enemies[0].body.x == 6.0
+    run(mut g, 60, Input { })
+    assert g.enemies[0].body.x < 6.0
+    assert g.enemies[0].body.facing == -1
+}
+
+test "matar a un enemigo da XP y oro y retira el cadaver" {
+    let g = quiet_game()
+    let e = make_enemy(mut g, GRUNT, 5.0)
+    g.enemies.push(e)
+    damage_enemy(mut g, 0, 100, 0.0, 0.0)
+    assert g.inv.gold == 210
+    assert g.player.stats.xp == 25
+    run(mut g, 30, Input { })
+    assert g.enemies.len() == 0
+}
+
+test "el veneno quita 2 por segundo y el antidoto lo cura" {
+    let g = quiet_game()
+    apply_status_player(mut g, POISON, 6.0, 0)
+    run(mut g, 130, Input { })
+    assert g.player.body.hp == 22
+    assert use_item(mut g, item_by_id("antidote"))
+    assert !g.player.status.any()
+}
+
+test "un objeto sin efecto no se gasta" {
+    let g = quiet_game()
+    assert !use_item(mut g, item_by_id("health_potion_small"))
+    assert g.inv.counts[0] == 3
+}
+
+test "el enemigo aturdido no puede atacar" {
+    let g = quiet_game()
+    let e = make_enemy(mut g, GRUNT, 1.0)
+    g.enemies.push(e)
+    apply_status_enemy(mut g, 0, STUN, 5.0, 0)
+    run(mut g, 120, Input { })
+    assert g.player.body.hp == 26
 }

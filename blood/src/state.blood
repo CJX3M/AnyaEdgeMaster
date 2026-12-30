@@ -1,0 +1,177 @@
+// Estado completo de la partida. Todo vive en un `Game` en el heap.
+namespace anya
+
+pub const PHASE_IDLE: u32 = 0
+pub const PHASE_STARTUP: u32 = 1
+pub const PHASE_ACTIVE: u32 = 2
+pub const PHASE_RECOVERY: u32 = 3
+
+/// Estados alterados de un personaje, uno por tipo.
+@derive(Copy)
+pub struct Statuses {
+    on: [bool; 4]
+    left: [f64; 4]
+    tick: [f64; 4]
+    power: [u64; 4]
+}
+
+/// Cuerpo con vida: posicion de los pies, velocidad y puntos de vida.
+@derive(Copy)
+pub struct Body {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    vx: f64 = 0.0
+    vy: f64 = 0.0
+    facing: i64 = 1
+    scale: f64 = 1.0
+    hp: i64 = 1
+    max_hp: i64 = 1
+}
+
+/// Estado de una animacion de fotogramas.
+@derive(Copy)
+pub struct Flip {
+    anim: u64 = 0
+    time: f64 = 0.0
+    frame: u64 = 0
+    flash: f64 = 0.0
+}
+
+@derive(Copy)
+pub struct Player {
+    body: Body
+    status: Statuses
+    stats: Stats
+    loadout: Loadout
+    mp: f64
+    kit: u64 = 0
+    hitstun: u64 = 0
+    // maquina de combate, en fotogramas de 60 Hz
+    phase: u32 = 0
+    mv: u64 = 20
+    frame: u64 = 0
+    phase_len: u64 = 1
+    combo_index: u64 = 0
+    idle_frames: u64 = 0
+    buffered_special: u64 = 0
+    queued: bool = false
+    chain_open: bool = false
+    queued_x: f64 = 0.0
+    queued_y: f64 = 0.0
+    held_x: f64 = 0.0
+    held_y: f64 = 0.0
+    hit_done: bool = false
+    /// enemigos ya alcanzados por el primer golpe del combo
+    locked: [u64; 16]
+    locked_count: u64 = 0
+    flip: Flip
+}
+
+@derive(Copy)
+pub struct Enemy {
+    id: u64
+    kind: u64
+    level: u64
+    body: Body
+    status: Statuses
+    armor_class: i64
+    attack_bonus: i64
+    damage_dice: u64
+    damage_bonus: i64
+    xp_reward: u64
+    gold_reward: i64
+    stun: u64 = 0
+    timer: u64 = 0
+    strike_hold: u64 = 0
+    winding: bool = false
+    tick_acc: f64 = 0.0
+    attack_progress: f64 = -1.0
+    /// segundos que quedan antes de retirar el cadaver
+    removal: f64 = 0.3
+    flip: Flip
+    fx_timer: f64 = 0.0
+}
+
+@derive(Copy)
+pub struct Projectile {
+    shot: u64
+    x: f64
+    y: f64
+    dir: i64
+    team: u64
+    life: f64
+    trail: f64 = 0.0
+    // del jugador: movimiento y si era el primer golpe
+    mv: u64 = 20
+    first: bool = false
+    // del enemigo: copia de sus datos de ataque
+    enemy: Enemy
+    hits: [u64; 16]
+    hit_count: u64 = 0
+    player_hit: bool = false
+    dead: bool = false
+}
+
+@derive(Copy)
+pub struct Particle {
+    x: f64
+    y: f64
+    vx: f64
+    vy: f64
+    color: u32
+    alpha: f64
+    w0: f64
+    h0: f64
+    w1: f64
+    h1: f64
+    t: f64 = 0.0
+    life: f64
+    gravity: f64
+    spin: f64
+    angle: f64 = 0.0
+}
+
+pub struct Popup {
+    x: f64
+    y: f64
+    text: str
+    color: u32
+    born: f64
+    size: f64
+}
+
+pub struct Inventory {
+    gold: i64 = 200
+    counts: [u64; 10]
+    quick: [u64; 4]
+    last_quick: f64 = -10.0
+}
+
+pub const QUICK_SLOTS: u64 = 4
+pub const QUICK_COOLDOWN: f64 = 0.6
+
+pub struct Game {
+    rng: std.rand.Rng
+    player: Player
+    inv: Inventory
+    enemies: Vec<Enemy>
+    projectiles: Vec<Projectile>
+    particles: Vec<Particle>
+    popups: Vec<Popup>
+    log: Vec<str>
+    flags: Vec<str>
+    next_id: u64 = 1
+    enemy_level: u64 = 1
+    auto_respawn: bool = false
+    empty_timer: f64 = 0.0
+    /// segundos de juego (se para en pausa) y reales
+    time: f64 = 0.0
+    real: f64 = 0.0
+    hit_stop: f64 = 0.0
+    fixed_acc: f64 = 0.0
+    shake_amp: f64 = 0.0
+    shake_left: f64 = 0.0
+    shake_x: f64 = 0.0
+    shake_y: f64 = 0.0
+    cam_x: f64 = 0.0
+}

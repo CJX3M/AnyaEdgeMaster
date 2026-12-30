@@ -1,0 +1,84 @@
+// Estados alterados temporales. Porta StatusEffects.
+namespace anya
+
+pub const SLOW_MULTIPLIER: f64 = 0.6
+
+pub fn no_statuses() -> Statuses {
+    Statuses { on: [false, false, false, false], left: [0.0, 0.0, 0.0, 0.0], tick: [0.0, 0.0, 0.0, 0.0], power: [0, 0, 0, 0] }
+}
+
+pub fn Statuses.stunned(s: Statuses) -> bool { s.on[STUN] }
+
+pub fn Statuses.speed(s: Statuses) -> f64 { if s.on[SLOW] { SLOW_MULTIPLIER } else { 1.0 } }
+
+pub fn Statuses.any(s: Statuses) -> bool { s.on[0] || s.on[1] || s.on[2] || s.on[3] }
+
+/// Aplica o prolonga un estado. Devuelve verdadero si es nuevo.
+pub fn Statuses.apply(mut s: Statuses, kind: u64, seconds: f64, power: u64) -> bool {
+    if s.on[kind] {
+        s.left[kind] = std.num.max(s.left[kind], seconds)
+        s.power[kind] = std.num.max(s.power[kind], power)
+        return false
+    }
+    s.on[kind] = true
+    s.left[kind] = seconds
+    s.tick[kind] = 0.0
+    s.power[kind] = power
+    true
+}
+
+/// Cura los tipos de la mascara. Devuelve verdadero si quito alguno.
+pub fn Statuses.cure(mut s: Statuses, mask: u32) -> bool {
+    let cured = false
+    for k in 0..4 {
+        if s.on[k] && (mask & (1u32 << k.to_u32())) != 0 {
+            s.on[k] = false
+            cured = true
+        }
+    }
+    cured
+}
+
+/// Avanza `dt` segundos y devuelve el dano por tiempo de este paso (veneno, quemadura).
+pub fn Statuses.advance(mut s: Statuses, dt: f64) -> [i64; 4] {
+    let damage: [i64; 4] = [0, 0, 0, 0]
+    for k in 0..4 {
+        if !s.on[k] { continue }
+        s.left[k] = s.left[k] - dt
+        if k == POISON || k == BURN {
+            s.tick[k] = s.tick[k] + dt
+            while s.tick[k] >= 1.0 {
+                s.tick[k] = s.tick[k] - 1.0
+                let amount: i64 = if s.power[k] > 0 { s.power[k].to_i64() } else if k == POISON { 2 } else { 3 }
+                damage[k] = damage[k] + amount
+            }
+        }
+        if s.left[k] <= 0.0 { s.on[k] = false }
+    }
+    damage
+}
+
+pub const STATUS_LABELS: [str; 4] = ["POISON", "BURN", "STUN", "CHILLED"]
+pub const STATUS_COLORS: [u32; 4] = [9234009, 16747558, 16773734, 10082815]
+
+pub fn status_label(kind: u64) -> str { STATUS_LABELS[kind].clone() }
+
+pub fn Statuses.describe(s: Statuses) -> str {
+    let out: str = ""
+    for k in 0..4 {
+        if !s.on[k] { continue }
+        let name = status_label(k)
+        let secs = std.f64.ceil(s.left[k]).to_i64()
+        out.push("$name ${secs}s   ")
+    }
+    out
+}
+
+/// Color del tinte mientras hay un estado (quemadura > aturdido > helado > veneno). 0 = sin tinte.
+pub fn Statuses.tint(s: Statuses) -> u32 {
+    if s.on[BURN] { return STATUS_COLORS[BURN] }
+    if s.on[STUN] { return STATUS_COLORS[STUN] }
+    if s.on[SLOW] { return STATUS_COLORS[SLOW] }
+    if s.on[POISON] { return STATUS_COLORS[POISON] }
+    0
+}

@@ -1,0 +1,360 @@
+// Reglas: movimientos, hechizos, objetos, equipo y estadisticas (D&D).
+// Porta MoveData, TestSceneBuilder, SpecialKits, Items, CharacterStats, Dice y ComboLoadout.
+namespace anya
+
+pub const HIGH: u32 = 0
+pub const MID: u32 = 1
+pub const LOW: u32 = 2
+pub const FORWARD: u32 = 3
+
+pub const FIRE: u32 = 0
+pub const ICE: u32 = 1
+pub const LIGHTNING: u32 = 2
+pub const NO_ELEMENT: u32 = 3
+
+pub const POISON: u64 = 0
+pub const BURN: u64 = 1
+pub const STUN: u64 = 2
+pub const SLOW: u64 = 3
+pub const NO_STATUS: u64 = 4
+
+pub const VFX_NONE: u32 = 0
+pub const VFX_PILLAR: u32 = 1
+pub const VFX_NOVA: u32 = 2
+
+pub const SLASH_UP: u64 = 0
+pub const SLASH_DOWN: u64 = 1
+pub const PIERCE: u64 = 2
+pub const HORIZONTAL: u64 = 3
+pub const SPIN: u64 = 4
+pub const OVERHEAD: u64 = 5
+pub const UPPERCUT: u64 = 6
+pub const SWEEP: u64 = 7
+pub const FIRE_BOLT: u64 = 8
+pub const NO_MOVE: u64 = 20
+pub const MOVE_COUNT: u64 = 20
+
+/// Un proyectil: color, tamano (caja), velocidad, atraviesa y vida en segundos.
+@derive(Copy)
+pub struct Shot {
+    color: u32
+    w: f64
+    h: f64
+    speed: f64
+    pierce: bool
+    life: f64
+}
+
+pub const SHOT_ROCK: u64 = 7
+pub const NO_SHOT: u64 = 8
+
+pub const SHOTS: [Shot; 8] = [
+    Shot { color: 16741658, w: 0.5, h: 0.3, speed: 10.0, pierce: false, life: 2.0 },
+    Shot { color: 16741658, w: 0.5, h: 0.8, speed: 7.0, pierce: true, life: 1.6 },
+    Shot { color: 16741658, w: 0.4, h: 0.25, speed: 12.0, pierce: false, life: 1.5 },
+    Shot { color: 9230847, w: 0.6, h: 0.18, speed: 14.0, pierce: false, life: 2.0 },
+    Shot { color: 9230847, w: 0.4, h: 0.25, speed: 12.0, pierce: false, life: 1.5 },
+    Shot { color: 16773709, w: 0.8, h: 0.12, speed: 18.0, pierce: true, life: 1.2 },
+    Shot { color: 16773709, w: 0.4, h: 0.25, speed: 12.0, pierce: false, life: 1.5 },
+    Shot { color: 12101004, w: 0.28, h: 0.28, speed: 7.0, pierce: false, life: 2.5 },
+]
+
+/// Un movimiento de espada o un hechizo. `good` es la mascara de continuaciones sin penalizacion.
+@derive(Copy)
+pub struct Move {
+    entry: u32
+    exit: u32
+    startup: u64
+    active: u64
+    recovery: u64
+    kx: f64
+    ky: f64
+    step: f64
+    hx: f64
+    hy: f64
+    hw: f64
+    hh: f64
+    mp: f64 = 0.0
+    dice: u64 = 2
+    weapon_based: bool = false
+    vfx: u32 = 0
+    color: u32 = 16777215
+    element: u32 = 3
+    status: u64 = 4
+    chance: f64 = 0.0
+    seconds: f64 = 0.0
+    power: u64 = 0
+    shot: u64 = 8
+    level: u64 = 1
+    attack2: bool = false
+    good: u32 = 0
+}
+
+pub fn move_def(id: u64) -> Move {
+    // nombre del fichero: entrada, salida, startup, active, recovery, empuje, paso, ancho
+    if id == SLASH_UP { return sword(LOW, HIGH, 5, 3, 9, 2.0, 0.5, 1.7, Move { level: 1, good: bit(SLASH_DOWN) | bit(UPPERCUT), ..blank() }) }
+    if id == SLASH_DOWN { return sword(HIGH, LOW, 5, 3, 9, 2.0, 0.5, 1.7, Move { level: 1, attack2: true, good: bit(PIERCE) | bit(HORIZONTAL), ..blank() }) }
+    if id == PIERCE { return sword(LOW, FORWARD, 6, 3, 11, 3.0, 0.9, 2.2, Move { level: 1, good: bit(HORIZONTAL) | bit(SLASH_UP), ..blank() }) }
+    if id == HORIZONTAL { return sword(MID, MID, 5, 4, 9, 2.5, 0.5, 2.0, Move { level: 2, attack2: true, good: bit(SPIN) | bit(SLASH_UP), ..blank() }) }
+    if id == SPIN { return sword(MID, MID, 8, 6, 14, 3.0, 0.2, 2.6, Move { level: 4, good: bit(OVERHEAD) | bit(SWEEP), ..blank() }) }
+    if id == OVERHEAD { return sword(HIGH, LOW, 12, 4, 18, 5.0, 0.4, 1.8, Move { level: 5, attack2: true, ..blank() }) }
+    if id == UPPERCUT { return sword(LOW, HIGH, 7, 4, 14, 2.0, 0.4, 1.6, Move { level: 3, good: bit(OVERHEAD), ..blank() }) }
+    if id == SWEEP { return sword(LOW, MID, 8, 4, 14, 3.0, 0.5, 2.2, Move { level: 6, attack2: true, good: bit(SLASH_UP), ..blank() }) }
+    spell_def(id)
+}
+
+fn bit(id: u64) -> u32 { 1u32 << id.to_u32() }
+
+fn blank() -> Move {
+    Move { entry: MID, exit: MID, startup: 4, active: 3, recovery: 8, kx: 0.0, ky: 0.0, step: 0.0, hx: 0.0, hy: 0.0, hw: 1.0, hh: 1.0 }
+}
+
+fn sword(entry: u32, exit: u32, startup: u64, active: u64, recovery: u64, kb: f64, step: f64, width: f64, base: Move) -> Move {
+    Move { entry, exit, startup, active, recovery, kx: kb * 0.4, ky: 1.0, step, hx: width * 0.5 + 0.2, hy: 1.0, hw: width, hh: 1.6, ..base }
+}
+
+fn spell(startup: u64, active: u64, recovery: u64, mp: f64, dice: u64, color: u32, hx: f64, hy: f64, hw: f64, hh: f64) -> Move {
+    Move { startup, active, recovery, mp, dice, color, hx, hy, hw, hh, kx: 2.0, ky: 3.0, attack2: true, ..blank() }
+}
+
+fn area(vfx: u32, base: Move) -> Move { Move { vfx, kx: 4.0, ..base } }
+
+fn shoots(shot: u64, base: Move) -> Move { Move { shot, ..base } }
+
+fn imbued(shot: u64, base: Move) -> Move { Move { shot, weapon_based: true, ..base } }
+
+fn infuse(element: u32, status: u64, chance: f64, seconds: f64, power: u64, base: Move) -> Move {
+    Move { element, status, chance, seconds, power, ..base }
+}
+
+const FIRE_C: u32 = 16741658
+const ICE_C: u32 = 9230847
+const BOLT_C: u32 = 16773709
+
+fn spell_def(id: u64) -> Move {
+    // fuego: quema 10 s o mas; hielo: ralentiza; rayo: aturde
+    if id == 8 { return infuse(FIRE, BURN, 1.0, 10.0, 2, shoots(0, spell(10, 2, 16, 8.0, 2, FIRE_C, 0.8, 1.0, 1.0, 1.0))) }
+    if id == 9 { return infuse(FIRE, BURN, 1.0, 12.0, 3, area(VFX_PILLAR, spell(14, 4, 20, 14.0, 3, FIRE_C, 2.4, 1.8, 1.4, 3.6))) }
+    if id == 10 { return infuse(FIRE, BURN, 1.0, 10.0, 2, shoots(1, spell(12, 2, 18, 12.0, 2, FIRE_C, 0.8, 0.5, 1.0, 1.0))) }
+    if id == 11 { return infuse(FIRE, BURN, 1.0, 10.0, 2, imbued(2, spell(8, 3, 16, 10.0, 1, FIRE_C, 1.3, 1.0, 2.2, 1.6))) }
+    if id == 12 { return infuse(ICE, SLOW, 0.6, 6.0, 0, shoots(3, spell(8, 2, 14, 6.0, 2, ICE_C, 0.8, 1.0, 1.0, 1.0))) }
+    if id == 13 { return infuse(ICE, SLOW, 0.8, 8.0, 0, area(VFX_PILLAR, spell(14, 4, 20, 14.0, 3, ICE_C, 2.2, 1.8, 1.0, 3.6))) }
+    if id == 14 { return infuse(ICE, SLOW, 1.0, 8.0, 0, area(VFX_NOVA, spell(12, 3, 22, 16.0, 3, ICE_C, 0.0, 1.0, 5.2, 2.4))) }
+    if id == 15 { return infuse(ICE, SLOW, 0.6, 6.0, 0, imbued(4, spell(8, 3, 16, 10.0, 1, ICE_C, 1.3, 1.0, 2.2, 1.6))) }
+    if id == 16 { return infuse(LIGHTNING, STUN, 0.35, 1.5, 0, shoots(5, spell(6, 2, 12, 5.0, 2, BOLT_C, 0.8, 1.0, 1.0, 1.0))) }
+    if id == 17 { return infuse(LIGHTNING, STUN, 0.7, 2.5, 0, area(VFX_PILLAR, spell(16, 3, 22, 18.0, 4, BOLT_C, 3.0, 1.8, 1.6, 3.6))) }
+    if id == 18 { return infuse(LIGHTNING, STUN, 0.5, 2.0, 0, area(VFX_NOVA, spell(8, 3, 16, 10.0, 2, BOLT_C, 0.0, 1.0, 4.0, 2.0))) }
+    infuse(LIGHTNING, STUN, 0.35, 1.5, 0, imbued(6, spell(8, 3, 16, 10.0, 1, BOLT_C, 1.3, 1.0, 2.2, 1.6)))
+}
+
+pub const MOVE_NAMES: [str; 20] = [
+    "Slash Up", "Slash Down", "Pierce", "Horizontal Slash", "Spin Slash", "Overhead Smash", "Rising Slash", "Low Sweep",
+    "Fire Bolt", "Flame Pillar", "Fire Wave", "Blazing Slash", "Ice Shard", "Ice Spike", "Frost Nova", "Frozen Slash",
+    "Lightning Bolt", "Thunder Strike", "Static Nova", "Thunder Slash",
+]
+
+pub fn move_name(id: u64) -> str { MOVE_NAMES[id].clone() }
+
+/// Hechizo del elemento `kit`: 0 neutro, 1 arriba, 2 abajo, 3 adelante.
+pub fn kit_move(kit: u64, slot: u64) -> u64 { FIRE_BOLT + kit * 4 + slot }
+
+/// Fotogramas extra de startup al encadenar `from` -> `next`.
+pub fn transition_penalty(from: u64, next: u64) -> u64 {
+    if next >= MOVE_COUNT { return 0 }
+    let a = move_def(from)
+    if (a.good & bit(next)) != 0 { return 0 }
+    if a.exit == move_def(next).entry { 2 } else { 8 }
+}
+
+pub fn total_frames(id: u64) -> u64 {
+    let m = move_def(id)
+    m.startup + m.active + m.recovery
+}
+
+// ---------------------------------------------------------------- cadena de combo
+
+pub const MAX_SLOTS: u64 = 6
+
+/// Huecos 0..6 de la cadena; 6, 7 y 8 son los ataques fuertes (arriba, abajo, adelante).
+@derive(Copy)
+pub struct Loadout {
+    slots: [u64; 9]
+    unlocked: u64 = 2
+}
+
+pub fn new_loadout() -> Loadout {
+    Loadout { slots: [SLASH_UP, SLASH_DOWN, PIERCE, HORIZONTAL, SPIN, OVERHEAD, UPPERCUT, SWEEP, OVERHEAD] }
+}
+
+pub fn Loadout.level_up(mut l: Loadout, level: u64) {
+    l.unlocked = std.num.min(std.num.max(2 + level / 3, 2), MAX_SLOTS)
+}
+
+pub fn Loadout.total(l: Loadout) -> u64 {
+    let sum: u64 = 0
+    for i in 0..l.unlocked {
+        let m = l.slots[i]
+        if m == NO_MOVE { break }
+        sum += total_frames(m)
+        if i + 1 < l.unlocked { sum += transition_penalty(m, l.slots[i + 1]) }
+    }
+    sum
+}
+
+// ---------------------------------------------------------------- equipo
+
+@derive(Copy)
+pub struct Weapon {
+    dice: u64
+    level: u64
+}
+
+@derive(Copy)
+pub struct Armor {
+    ac: i64
+    level: u64
+}
+
+pub const MAX_WEAPON_DICE: u64 = 8
+
+pub const WEAPONS: [Weapon; 8] = [
+    Weapon { dice: 1, level: 1 }, Weapon { dice: 2, level: 3 }, Weapon { dice: 3, level: 6 }, Weapon { dice: 4, level: 9 },
+    Weapon { dice: 5, level: 12 }, Weapon { dice: 6, level: 16 }, Weapon { dice: 7, level: 20 }, Weapon { dice: 8, level: 25 },
+]
+
+pub const WEAPON_NAMES: [str; 8] = [
+    "Recruit Sword", "Guard Sword", "Sergeant's Blade", "Lieutenant's Saber", "Captain's Claymore", "Commander's Edge",
+    "Marshal's Blade", "Royal Guard Greatsword",
+]
+
+pub const ARMORS: [Armor; 4] = [Armor { ac: 2, level: 1 }, Armor { ac: 4, level: 4 }, Armor { ac: 6, level: 8 }, Armor { ac: 8, level: 14 }]
+
+pub const ARMOR_NAMES: [str; 4] = ["Leather Jerkin", "Chain Vest", "Guard Plate", "Knight Plate"]
+
+// ---------------------------------------------------------------- estadisticas
+
+pub const POINTS_PER_LEVEL: u64 = 4
+
+/// STR: acertar y dano. DEX: armadura. INT: hechizos y MP.
+@derive(Copy)
+pub struct Stats {
+    level: u64 = 1
+    xp: u64 = 0
+    strength: i64 = 10
+    dexterity: i64 = 10
+    intelligence: i64 = 10
+    unspent: u64 = 4
+    weapon: u64 = 0
+    armor: u64 = 0
+}
+
+/// Modificador de D&D: 10-11 -> 0, 12-13 -> +1, 8-9 -> -1.
+pub fn modifier(score: i64) -> i64 { std.i64.div_floor(score - 10, 2) }
+
+pub fn Stats.str_mod(s: Stats) -> i64 { modifier(s.strength) }
+pub fn Stats.int_mod(s: Stats) -> i64 { modifier(s.intelligence) }
+pub fn Stats.weapon_dice(s: Stats) -> u64 { WEAPONS[s.weapon].dice }
+pub fn Stats.armor_class(s: Stats) -> i64 { 10 + modifier(s.dexterity) + ARMORS[s.armor].ac }
+pub fn Stats.max_hp(s: Stats) -> i64 { 20 + s.level.to_i64() * 6 }
+pub fn Stats.max_mp(s: Stats) -> f64 { std.num.max(10, 20 + (s.intelligence - 10) * 3).to_f64() }
+pub fn Stats.xp_to_next(s: Stats) -> u64 { 50 * s.level }
+
+/// Suma experiencia y devuelve cuantos niveles se han subido.
+pub fn Stats.add_xp(mut s: Stats, amount: u64) -> u64 {
+    s.xp += amount
+    let ups: u64 = 0
+    while s.xp >= s.xp_to_next() {
+        s.xp -= s.xp_to_next()
+        s.level += 1
+        s.unspent += POINTS_PER_LEVEL
+        ups += 1
+    }
+    ups
+}
+
+/// Gasta de golpe puntos de STR, DEX e INT. Falso si no alcanzan.
+pub fn Stats.spend(mut s: Stats, str_points: u64, dex: u64, int_points: u64) -> bool {
+    let total = str_points + dex + int_points
+    if total == 0 || total > s.unspent { return false }
+    s.strength += str_points.to_i64()
+    s.dexterity += dex.to_i64()
+    s.intelligence += int_points.to_i64()
+    s.unspent -= total
+    true
+}
+
+pub fn Stats.equip_weapon(mut s: Stats, i: u64) -> bool {
+    if i >= WEAPONS.len() || WEAPONS[i].level > s.level { return false }
+    s.weapon = i
+    true
+}
+
+pub fn Stats.equip_armor(mut s: Stats, i: u64) -> bool {
+    if i >= ARMORS.len() || ARMORS[i].level > s.level { return false }
+    s.armor = i
+    true
+}
+
+// ---------------------------------------------------------------- objetos
+
+pub const ITEM_COUNT: u64 = 10
+pub const NO_ITEM: u64 = 10
+
+@derive(Copy)
+pub struct Item {
+    price: i64
+    treasure: bool = false
+    heal_hp: i64 = 0
+    heal_mp: f64 = 0.0
+    /// mascara de estados que cura (bit = tipo)
+    cures: u32 = 0
+    cures_all: bool = false
+}
+
+pub const ITEMS: [Item; 10] = [
+    Item { price: 25, heal_hp: 30 },
+    Item { price: 60, heal_hp: 70 },
+    Item { price: 40, heal_mp: 25.0 },
+    Item { price: 20, cures: 1 },
+    Item { price: 20, cures: 2 },
+    Item { price: 30, cures: 4 },
+    Item { price: 120, heal_hp: 20, cures_all: true },
+    Item { price: 15, treasure: true },
+    Item { price: 80, treasure: true },
+    Item { price: 150, treasure: true },
+]
+
+pub const ITEM_IDS: [str; 10] = [
+    "health_potion_small", "health_potion", "mana_potion", "antidote", "burn_salve", "smelling_salts", "panacea",
+    "old_coin", "silver_cup", "ruby",
+]
+
+pub const ITEM_NAMES: [str; 10] = [
+    "Small Health Potion", "Health Potion", "Mana Potion", "Antidote", "Burn Salve", "Smelling Salts", "Panacea",
+    "Old Coin", "Silver Cup", "Ruby",
+]
+
+pub const ITEM_TEXTS: [str; 10] = [
+    "Restores 30 HP.", "Restores 70 HP.", "Restores 25 MP.", "Cures poison.", "Cures burns.", "Wakes you up from a stun.",
+    "Restores 20 HP and cures every status effect.", "Worn but valuable to a collector.", "Engraved with a noble crest.",
+    "A small, flawless gem.",
+]
+
+/// Orden alfabetico por nombre, el que usa el inventario.
+pub const ITEMS_BY_NAME: [u64; 10] = [3, 4, 1, 2, 7, 6, 9, 8, 0, 5]
+
+pub const TREASURES: [u64; 3] = [7, 8, 9]
+
+pub fn item_name(i: u64) -> str { ITEM_NAMES[i].clone() }
+
+pub fn item_by_id(id: str) -> u64 {
+    for i in 0..ITEM_COUNT {
+        if ITEM_IDS[i] == id { return i }
+    }
+    NO_ITEM
+}
+
+pub fn sell_price(i: u64) -> i64 {
+    let d = ITEMS[i]
+    if d.treasure { d.price } else { d.price / 2 }
+}

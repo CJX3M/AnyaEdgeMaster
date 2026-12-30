@@ -1,0 +1,282 @@
+// Maquina de combate por fotogramas y resolucion de golpes. Porta CombatController.
+namespace anya
+
+pub const COMBO_RESET_FRAMES: u64 = 30
+pub const BUFFER_FRAMES: u64 = 12
+pub const MP_REGEN: f64 = 2.0
+pub const STEP: f64 = 1.0 / 60.0
+
+/// Lo que pulsa el jugador en un paso fijo.
+@derive(Copy)
+pub struct Input {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    attack: bool = false
+    special: bool = false
+}
+
+pub fn Player.busy(p: Player) -> bool { p.phase != PHASE_IDLE }
+
+pub fn Player.progress(p: Player) -> f64 {
+    std.num.min(1.0, p.frame.to_f64() / std.num.max(1, p.phase_len).to_f64())
+}
+
+fn reset_combo(mut p: Player) {
+    p.combo_index = 0
+    p.locked_count = 0
+}
+
+fn drop_queue(mut p: Player) {
+    p.queued = false
+    p.chain_open = false
+}
+
+pub fn interrupt(mut p: Player) {
+    p.phase = PHASE_IDLE
+    p.mv = NO_MOVE
+    p.buffered_special = 0
+    reset_combo(mut p)
+    drop_queue(mut p)
+}
+
+fn set_phase(mut p: Player, phase: u32, len: u64) {
+    p.phase = phase
+    p.phase_len = std.num.max(1, len)
+    p.frame = 0
+}
+
+fn begin(mut p: Player, mv: u64, penalty: u64) {
+    let m = move_def(mv)
+    p.mv = mv
+    set_phase(mut p, PHASE_STARTUP, m.startup + penalty)
+    let speed = m.step * 60.0 / std.num.max(1, total_frames(mv)).to_f64()
+    p.body.vx = p.body.facing.to_f64() * speed
+}
+
+pub fn combat_tick(mut g: Game, input: Input) {
+    if input.attack && (g.player.phase == PHASE_IDLE || g.player.chain_open) {
+        g.player.queued = true
+        g.player.queued_x = input.x
+        g.player.queued_y = input.y
+    }
+    if input.special { g.player.buffered_special = BUFFER_FRAMES }
+    g.player.held_x = input.x
+    g.player.held_y = input.y
+    g.player.mp = std.num.min(g.player.stats.max_mp(), g.player.mp + MP_REGEN * STEP)
+
+    if g.player.phase == PHASE_IDLE {
+        g.player.idle_frames += 1
+        if g.player.idle_frames > COMBO_RESET_FRAMES { reset_combo(mut g.player) }
+        if !try_special(mut g.player) { let _started = try_attack(mut g.player, false) }
+    } else {
+        advance(mut g)
+    }
+    if g.player.buffered_special > 0 { g.player.buffered_special -= 1 }
+}
+
+fn advance(mut g: Game) {
+    g.player.frame += 1
+    let m = move_def(g.player.mv)
+    if g.player.phase == PHASE_STARTUP && g.player.frame >= g.player.phase_len {
+        set_phase(mut g.player, PHASE_ACTIVE, m.active)
+        g.player.hit_done = false
+    }
+    if g.player.phase == PHASE_ACTIVE {
+        if !g.player.hit_done {
+            do_hit(mut g)
+            g.player.hit_done = true
+        }
+        if g.player.frame >= g.player.phase_len { set_phase(mut g.player, PHASE_RECOVERY, m.recovery) }
+    } else if g.player.phase == PHASE_RECOVERY {
+        // la magia puede cancelar la recuperacion; el ataque encolado espera al final
+        if try_special(mut g.player) { return }
+        if g.player.frame >= g.player.phase_len {
+            if g.player.queued && try_attack(mut g.player, true) { return }
+            g.player.phase = PHASE_IDLE
+            g.player.idle_frames = 0
+            g.player.mv = NO_MOVE
+            drop_queue(mut g.player)
+        }
+    }
+}
+
+fn pick_special(p: Player) -> u64 {
+    if p.held_y > 0.5 { return kit_move(p.kit, 1) }
+    if p.held_y < -0.5 { return kit_move(p.kit, 2) }
+    if std.f64.abs(p.held_x) > 0.5 && sign(p.held_x) == p.body.facing { return kit_move(p.kit, 3) }
+    kit_move(p.kit, 0)
+}
+
+pub fn sign(v: f64) -> i64 { if v < 0.0 { -1 } else { 1 } }
+
+fn try_special(mut p: Player) -> bool {
+    if p.buffered_special == 0 { return false }
+    let mv = pick_special(p)
+    let cost = move_def(mv).mp
+    if p.mp < cost { return false }
+    p.mp -= cost
+    p.buffered_special = 0
+    reset_combo(mut p)
+    drop_queue(mut p)
+    begin(mut p, mv, 0)
+    true
+}
+
+fn strong_for(p: Player, x: f64, y: f64) -> u64 {
+    if y > 0.5 { return p.loadout.slots[6] }
+    if y < -0.5 { return p.loadout.slots[7] }
+    if std.f64.abs(x) > 0.5 && sign(x) == p.body.facing { return p.loadout.slots[8] }
+    NO_MOVE
+}
+
+fn try_attack(mut p: Player, chaining: bool) -> bool {
+    if !p.queued { return false }
+    p.queued = false
+    let mv = strong_for(p, p.queued_x, p.queued_y)
+    let penalty: u64 = 0
+    let open = false
+    if mv != NO_MOVE {
+        reset_combo(mut p)
+    } else {
+        if p.combo_index >= p.loadout.unlocked || p.loadout.slots[p.combo_index] == NO_MOVE { reset_combo(mut p) }
+        mv = p.loadout.slots[p.combo_index]
+        if mv == NO_MOVE { return false }
+        if chaining && p.combo_index > 0 {
+            let before = p.loadout.slots[p.combo_index - 1]
+            if before != NO_MOVE { penalty = transition_penalty(before, mv) }
+        }
+        p.combo_index += 1
+        open = p.combo_index < p.loadout.unlocked && p.loadout.slots[p.combo_index] != NO_MOVE
+    }
+    begin(mut p, mv, penalty)
+    p.chain_open = open
+    true
+}
+
+/// Caja contra el cuerpo de un personaje (0.9 x 1.8 con los pies en la posicion).
+pub fn box_hits(b: Body, cx: f64, cy: f64, w: f64, h: f64) -> bool {
+    let half = 0.45 * b.scale
+    let top = b.y + 1.8 * b.scale
+    std.f64.abs(cx - b.x) < w * 0.5 + half && cy + h * 0.5 > b.y && cy - h * 0.5 < top
+}
+
+fn do_hit(mut g: Game) {
+    let mv = g.player.mv
+    let m = move_def(mv)
+    let dir = g.player.body.facing
+    let cx = g.player.body.x + dir.to_f64() * m.hx
+    let cy = g.player.body.y + m.hy
+    let first = g.player.combo_index <= 1
+
+    if m.vfx == VFX_PILLAR { spark_pillar(mut g, cx, g.player.body.y, m.color, m.hh) }
+    else if m.vfx == VFX_NOVA { spark_nova(mut g, g.player.body.x, g.player.body.y + 1.0, m.color, m.hw * 0.5) }
+
+    if m.shot != NO_SHOT {
+        let shot = SHOTS[m.shot]
+        let owner = make_owner()
+        g.projectiles.push(Projectile {
+            shot: m.shot, x: cx, y: cy, dir, team: 0, life: shot.life, mv, first, enemy: owner, hits: empty_ids(),
+        })
+        if !m.weapon_based { return }
+    }
+    for i in 0..g.enemies.len() {
+        let b = g.enemies[i].body
+        if b.hp > 0 && box_hits(b, cx, cy, m.hw, m.hh) { resolve_attack(mut g, i, mv, dir, first) }
+    }
+}
+
+pub fn empty_ids() -> [u64; 16] { [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+
+pub fn make_owner() -> Enemy {
+    Enemy {
+        id: 0, kind: 0, level: 1, body: Body { }, status: no_statuses(), armor_class: 10, attack_bonus: 0, damage_dice: 1,
+        damage_bonus: 0, xp_reward: 0, gold_reward: 0, flip: Flip { },
+    }
+}
+
+fn is_locked(p: Player, id: u64) -> bool {
+    for i in 0..p.locked_count {
+        if p.locked[i] == id { return true }
+    }
+    false
+}
+
+fn lock(mut p: Player, id: u64) {
+    if is_locked(p, id) || p.locked_count >= 16 { return }
+    p.locked[p.locked_count] = id
+    p.locked_count += 1
+}
+
+fn unlock(mut p: Player, id: u64) {
+    for i in 0..p.locked_count {
+        if p.locked[i] == id {
+            p.locked[i] = p.locked[p.locked_count - 1]
+            p.locked_count -= 1
+            return
+        }
+    }
+}
+
+fn signed(v: i64) -> str { if v >= 0 { "+$v" } else { "$v" } }
+
+/// d20 + modificador contra la armadura. Un 20 siempre acierta y un 1 siempre falla.
+pub fn attack_hits(roll: i64, modifier: i64, ac: i64) -> bool { roll == 20 || (roll != 1 && roll + modifier >= ac) }
+
+pub fn resolve_attack(mut g: Game, i: u64, mv: u64, dir: i64, first: bool) {
+    let m = move_def(mv)
+    let e = g.enemies[i]
+    let magic = m.mp > 0.0
+    let ac = e.armor_class
+    let mod = if !magic || m.weapon_based { g.player.stats.str_mod() } else { g.player.stats.int_mod() }
+    let name = move_name(mv)
+
+    let hit = false
+    let roll_text: str = ""
+    if !magic && !first && is_locked(g.player, e.id) {
+        hit = true
+        roll_text = "combo follow-up auto-hit"
+    } else {
+        let roll = g.roll(20)
+        let total = roll + mod
+        hit = attack_hits(roll, mod, ac)
+        let bonus = signed(mod)
+        roll_text = "d20=$roll $bonus = $total vs AC $ac"
+    }
+
+    if !hit {
+        say(mut g, "$name MISS ($roll_text)")
+        popup(mut g, e.body.x, e.body.y + 1.9, "MISS", 13425138, 1.0)
+        if first { unlock(mut g.player, e.id) }
+        return
+    }
+
+    let weapon = std.num.min(g.player.stats.weapon_dice(), MAX_WEAPON_DICE)
+    let dice = if magic && !m.weapon_based { m.dice } else if m.weapon_based { weapon + m.dice } else { weapon }
+    let damage = std.num.max(1, g.roll_many(dice, 6) + mod)
+    let note: str = ""
+    if m.element != NO_ELEMENT {
+        let mult = element_multiplier(e.kind, m.element)
+        if std.f64.abs(mult - 1.0) > 0.001 {
+            damage = std.num.max(1, std.f64.round(damage.to_f64() * mult).to_i64())
+            note = if mult > 1.0 { " WEAK!" } else { " resisted" }
+        }
+    }
+    if !magic && first { lock(mut g.player, e.id) }
+    let bonus = signed(mod)
+    say(mut g, "$name HIT ($roll_text) for $damage [${dice}d6$bonus]")
+    let fx_color: u32 = if magic { m.color } else { 16772531 }
+    let ax = e.body.x
+    let ay = e.body.y + 1.1
+    let strong = magic || damage >= 12
+    spark_hit(mut g, ax, ay, fx_color, strong)
+    popup(mut g, ax, ay + 0.8, "$damage$note", if magic { fx_color } else { 16777215 }, if strong { 1.4 } else { 1.0 })
+    damage_enemy(mut g, i, damage, m.kx * dir.to_f64(), m.ky)
+
+    if g.enemies[i].body.hp > 0 && m.status != NO_STATUS && g.rng.unit() < m.chance {
+        if (KINDS[e.kind].immune & (1u32 << m.status.to_u32())) != 0 {
+            popup(mut g, ax, ay + 1.4, "IMMUNE", 13421785, 1.0)
+        } else {
+            apply_status_enemy(mut g, i, m.status, m.seconds, m.power)
+        }
+    }
+}

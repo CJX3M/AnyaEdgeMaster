@@ -1,0 +1,354 @@
+// Paso fijo (60 Hz) y actualizacion por fotograma. Porta PlayerController, EnemyAI, Projectile y la fisica 2D.
+namespace anya
+
+pub const GRAVITY: f64 = 29.43
+pub const FRICTION: f64 = 0.4
+pub const MOVE_SPEED: f64 = 6.0
+
+pub fn new_game(seed: u64) -> Game {
+    let player = Player {
+        body: Body { y: 0.05 }, status: no_statuses(), stats: Stats { }, loadout: new_loadout(), mp: 20.0,
+        locked: empty_ids(), flip: Flip { },
+    }
+    let g = Game {
+        rng: std.rand.seeded(seed), player, inv: new_inventory(), enemies: [], projectiles: [], particles: [],
+        popups: [], log: [], flags: [],
+    }
+    g.player.body.max_hp = g.player.stats.max_hp()
+    g.player.body.hp = g.player.body.max_hp
+    g.player.mp = g.player.stats.max_mp()
+    respawn(mut g)
+    g
+}
+
+fn player_fixed(mut g: Game, input: Input) {
+    if g.player.body.hp <= 0 {
+        g.player.body.vx = 0.0
+        g.player.body.vy = 0.0
+        return
+    }
+    if g.player.hitstun > 0 {
+        g.player.hitstun -= 1
+        return
+    }
+    if g.player.status.stunned() {
+        interrupt(mut g.player)
+        g.player.body.vx = 0.0
+        return
+    }
+    combat_tick(mut g, input)
+    if !g.player.busy() {
+        let speed = MOVE_SPEED * g.player.status.speed()
+        if std.f64.abs(input.x) > 0.1 { g.player.body.facing = sign(input.x) }
+        g.player.body.vx = input.x * speed
+    } else {
+        g.player.body.vx = g.player.body.vx * 0.85
+    }
+}
+
+fn enemy_fixed(mut g: Game, i: u64) {
+    let e = g.enemies[i]
+    if e.body.hp <= 0 { return }
+    let k = KINDS[e.kind]
+    if e.strike_hold > 0 { e.strike_hold -= 1 }
+    if e.strike_hold > 0 { e.attack_progress = 0.55 + 0.45 * (1.0 - e.strike_hold.to_f64() / 10.0) }
+    else if !e.winding { e.attack_progress = -1.0 }
+    if e.stun > 0 {
+        e.stun -= 1
+        g.enemies[i] = e
+        return
+    }
+    if e.status.stunned() {
+        e.winding = false
+        e.attack_progress = -1.0
+        e.body.vx = 0.0
+        g.enemies[i] = e
+        return
+    }
+    // ralentizado: movimiento y temporizadores de ataque van a una fraccion
+    let rate = e.status.speed()
+    e.tick_acc += rate
+    let steps = e.tick_acc.to_u64()
+    e.tick_acc -= steps.to_f64()
+
+    let dx = g.player.body.x - e.body.x
+    let dir: i64 = if dx >= 0.0 { 1 } else { -1 }
+    let way = dir.to_f64()
+    let dist = std.f64.abs(dx)
+    e.body.facing = dir
+
+    if e.winding {
+        e.body.vx = 0.0
+        let prog = 1.0 - e.timer.to_f64() / std.num.max(1, k.windup).to_f64()
+        e.attack_progress = 0.5 * prog
+        if e.timer <= steps {
+            e.winding = false
+            e.timer = k.cooldown
+            e.strike_hold = 10
+            e.attack_progress = 0.55
+            g.enemies[i] = e
+            if k.ranged { enemy_shoot(mut g, e) } else { enemy_strike(mut g, e) }
+        } else {
+            e.timer -= steps
+            g.enemies[i] = e
+        }
+        return
+    }
+    e.timer = if e.timer > steps { e.timer - steps } else { 0 }
+
+    if k.ranged {
+        let go = 0.0
+        if dist < k.preferred - 1.0 { go = 0.0 - way }
+        else if dist > k.preferred + 1.5 { go = way }
+        e.body.vx = go * k.speed * rate
+        if dist <= k.range && e.timer == 0 {
+            e.winding = true
+            e.timer = k.windup
+        }
+    } else if dist > k.range {
+        e.body.vx = way * k.speed * rate
+    } else {
+        e.body.vx = 0.0
+        if e.timer == 0 {
+            e.winding = true
+            e.timer = k.windup
+        }
+    }
+    g.enemies[i] = e
+}
+
+fn enemy_strike(mut g: Game, e: Enemy) {
+    let cx = e.body.x + e.body.facing.to_f64() * 0.9
+    if g.player.body.hp > 0 && box_hits(g.player.body, cx, e.body.y + 0.8, 1.4, 1.2) { enemy_hit(mut g, e, e.body.facing) }
+}
+
+fn enemy_shoot(mut g: Game, e: Enemy) {
+    let shot = SHOTS[SHOT_ROCK]
+    g.projectiles.push(Projectile {
+        shot: SHOT_ROCK, x: e.body.x + e.body.facing.to_f64() * 0.7 * e.body.scale, y: e.body.y + 1.1 * e.body.scale,
+        dir: e.body.facing, team: 1, life: shot.life, enemy: e, hits: empty_ids(),
+    })
+}
+
+/// d20 + bono de ataque contra la armadura del jugador y luego los dados de dano.
+fn enemy_hit(mut g: Game, e: Enemy, dir: i64) {
+    let ac = g.player.stats.armor_class()
+    let roll = g.roll(20)
+    let bonus = e.attack_bonus
+    let total = roll + bonus
+    let name = enemy_name(e)
+    let px = g.player.body.x
+    let py = g.player.body.y
+    if !attack_hits(roll, bonus, ac) {
+        popup(mut g, px, py + 1.9, "MISS", 13425138, 1.0)
+        say(mut g, "$name misses (d20=$roll+$bonus = $total vs AC $ac)")
+        return
+    }
+    let damage = std.num.max(1, g.roll_many(e.damage_dice, 6) + e.damage_bonus)
+    say(mut g, "$name hits you (d20=$roll+$bonus = $total vs AC $ac) for $damage")
+    spark_hit(mut g, px, py + 1.1, 16734540, damage >= 8)
+    popup(mut g, px, py + 1.9, "$damage", 16734540, if damage >= 8 { 1.4 } else { 1.0 })
+    damage_player(mut g, damage, dir.to_f64() * 4.0, 2.0)
+    let k = KINDS[e.kind]
+    if k.status != NO_STATUS && g.rng.unit() < k.chance { apply_status_player(mut g, k.status, k.seconds, 0) }
+}
+
+fn integrate(mut b: Body) {
+    b.vy -= GRAVITY * STEP
+    b.x += b.vx * STEP
+    b.y += b.vy * STEP
+    if b.y <= 0.0 {
+        b.y = 0.0
+        b.vy = 0.0
+        // friccion con el suelo
+        let drag = FRICTION * GRAVITY * STEP
+        if std.f64.abs(b.vx) <= drag { b.vx = 0.0 }
+        else if b.vx > 0.0 { b.vx -= drag }
+        else { b.vx += drag }
+    }
+}
+
+/// Separa dos cuerpos que se solapan y reparte la velocidad si se acercaban.
+pub fn separate(mut a: Body, mut b: Body) {
+    let reach = 0.45 * (a.scale + b.scale)
+    let dx = b.x - a.x
+    let overlap = reach - std.f64.abs(dx)
+    if overlap <= 0.0 { return }
+    if a.y >= b.y + 1.8 * b.scale || b.y >= a.y + 1.8 * a.scale { return }
+    let way = if dx >= 0.0 { 1.0 } else { -1.0 }
+    a.x -= way * overlap * 0.5
+    b.x += way * overlap * 0.5
+    if (a.vx - b.vx) * way > 0.0 {
+        let shared = (a.vx + b.vx) * 0.5
+        a.vx = shared
+        b.vx = shared
+    }
+}
+
+fn physics(mut g: Game) {
+    integrate(mut g.player.body)
+    for i in 0..g.enemies.len() {
+        let e = g.enemies[i]
+        integrate(mut e.body)
+        g.enemies[i] = e
+    }
+    for i in 0..g.enemies.len() {
+        let e = g.enemies[i]
+        if e.body.hp <= 0 { continue }
+        separate(mut g.player.body, mut e.body)
+        g.enemies[i] = e
+        for j in (i + 1)..g.enemies.len() {
+            let a = g.enemies[i]
+            let b = g.enemies[j]
+            if b.body.hp <= 0 { continue }
+            separate(mut a.body, mut b.body)
+            g.enemies[i] = a
+            g.enemies[j] = b
+        }
+    }
+}
+
+pub fn fixed_step(mut g: Game, input: Input) {
+    player_fixed(mut g, input)
+    for i in 0..g.enemies.len() { enemy_fixed(mut g, i) }
+    physics(mut g)
+}
+
+fn already(p: Projectile, id: u64) -> bool {
+    for i in 0..p.hit_count {
+        if p.hits[i] == id { return true }
+    }
+    false
+}
+
+fn circle_hits(b: Body, x: f64, y: f64, r: f64) -> bool {
+    let nx = std.num.max(b.x - 0.45 * b.scale, std.num.min(x, b.x + 0.45 * b.scale))
+    let ny = std.num.max(b.y, std.num.min(y, b.y + 1.8 * b.scale))
+    (x - nx) * (x - nx) + (y - ny) * (y - ny) <= r * r
+}
+
+fn projectile_update(mut g: Game, mut p: Projectile, dt: f64) {
+    let shot = SHOTS[p.shot]
+    p.life -= dt
+    if p.life <= 0.0 {
+        p.dead = true
+        return
+    }
+    p.x += p.dir.to_f64() * shot.speed * dt
+    p.trail -= dt
+    if p.trail <= 0.0 {
+        spark_trail(mut g, p.x, p.y, shot.color)
+        p.trail = 0.03
+    }
+    if p.team == 0 {
+        for i in 0..g.enemies.len() {
+            let e = g.enemies[i]
+            if e.body.hp <= 0 || already(p, e.id) || !circle_hits(e.body, p.x, p.y, 0.4) { continue }
+            if p.hit_count < 16 {
+                p.hits[p.hit_count] = e.id
+                p.hit_count += 1
+            }
+            resolve_attack(mut g, i, p.mv, p.dir, p.first)
+            if !shot.pierce {
+                p.dead = true
+                return
+            }
+        }
+    } else if g.player.body.hp > 0 && !p.player_hit && circle_hits(g.player.body, p.x, p.y, 0.4) {
+        p.player_hit = true
+        enemy_hit(mut g, p.enemy, p.dir)
+        if !shot.pierce { p.dead = true }
+    }
+}
+
+fn status_particles(mut g: Game, st: Statuses, b: Body) {
+    let h = b.scale
+    if st.on[BURN] {
+        let y = g.rand(0.2, 1.7)
+        let x = g.rand(-0.3, 0.3)
+        spark_trail(mut g, b.x + x, b.y + y * h, STATUS_COLORS[BURN])
+    }
+    if st.on[SLOW] && g.rng.unit() < 0.5 {
+        let y = g.rand(0.2, 1.7)
+        let x = g.rand(-0.35, 0.35)
+        spark_trail(mut g, b.x + x, b.y + y * h, STATUS_COLORS[SLOW])
+    }
+    if st.on[STUN] {
+        let y = g.rand(1.2, 1.9)
+        let x = g.rand(-0.45, 0.45)
+        spark_trail(mut g, b.x + x, b.y + y * h, STATUS_COLORS[STUN])
+    }
+    if st.on[POISON] && g.rng.unit() < 0.3 {
+        let y = g.rand(0.3, 1.5)
+        spark_trail(mut g, b.x, b.y + y * h, STATUS_COLORS[POISON])
+    }
+}
+
+/// Estados, proyectiles, cadaveres, reaparicion y animaciones: el `Update` de Unity, en tiempo de juego.
+pub fn frame_update(mut g: Game, dt: f64, fx_due: bool) {
+    g.time += dt
+
+    if g.player.body.hp > 0 {
+        let damage = g.player.status.advance(dt)
+        for k in 0..4 {
+            if damage[k] == 0 || g.player.body.hp <= 0 { continue }
+            g.player.body.hp = std.num.max(0, g.player.body.hp - damage[k])
+            let amount = damage[k]
+            popup(mut g, g.player.body.x, g.player.body.y + 1.9, "-$amount", STATUS_COLORS[k], 0.8)
+            if g.player.body.hp <= 0 { say(mut g, "The squire has fallen...") }
+        }
+        if fx_due && g.player.status.any() { status_particles(mut g, g.player.status, g.player.body) }
+    } else {
+        g.player.status = no_statuses()
+    }
+
+    for i in 0..g.enemies.len() {
+        let e = g.enemies[i]
+        if e.body.hp <= 0 { continue }
+        let damage = e.status.advance(dt)
+        g.enemies[i] = e
+        for k in 0..4 {
+            if damage[k] == 0 || g.enemies[i].body.hp <= 0 { continue }
+            drain_enemy(mut g, i, damage[k])
+            let amount = damage[k]
+            popup(mut g, e.body.x, e.body.y + 2.2 * e.body.scale - 0.3, "-$amount", STATUS_COLORS[k], 0.8)
+        }
+        if fx_due && g.enemies[i].body.hp > 0 && g.enemies[i].status.any() {
+            status_particles(mut g, g.enemies[i].status, g.enemies[i].body)
+        }
+    }
+
+    let shots: Vec<Projectile> = []
+    for i in 0..g.projectiles.len() {
+        let p = g.projectiles[i]
+        projectile_update(mut g, mut p, dt)
+        if !p.dead { shots.push(p) }
+    }
+    g.projectiles = move shots
+
+    let kept: Vec<Enemy> = []
+    let alive = false
+    for i in 0..g.enemies.len() {
+        let e = g.enemies[i]
+        if e.body.hp <= 0 {
+            e.removal -= dt
+            if e.removal <= 0.0 { continue }
+        } else {
+            alive = true
+        }
+        kept.push(e)
+    }
+    g.enemies = move kept
+    if g.auto_respawn && !alive {
+        g.empty_timer += STEP
+        if g.empty_timer > 1.5 {
+            g.empty_timer = 0.0
+            respawn(mut g)
+        }
+    } else {
+        g.empty_timer = 0.0
+    }
+
+    flip_update(mut g, dt)
+    rig_update(mut g, dt)
+}

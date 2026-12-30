@@ -1,0 +1,246 @@
+// Enemigos, dano, botin y objetos. Porta EnemyAI (datos), EnemySpawner, Health e Inventory.
+namespace anya
+
+pub const GRUNT: u64 = 0
+pub const BRUTE: u64 = 1
+pub const SLINGER: u64 = 2
+pub const IMP: u64 = 3
+pub const GUARD: u64 = 4
+
+/// Datos fijos de cada tipo de enemigo.
+@derive(Copy)
+pub struct Kind {
+    ac: i64
+    attack: i64
+    dice: u64
+    bonus: i64
+    hp: i64
+    scale: f64
+    tint: u32
+    speed: f64 = 2.5
+    range: f64 = 1.3
+    windup: u64 = 30
+    cooldown: u64 = 60
+    xp: u64 = 25
+    gold: i64 = 10
+    status: u64 = 4
+    chance: f64 = 0.3
+    seconds: f64 = 6.0
+    ranged: bool = false
+    preferred: f64 = 5.0
+    fire: f64 = 1.0
+    ice: f64 = 1.0
+    lightning: f64 = 1.0
+    /// mascara de estados a los que es inmune
+    immune: u32 = 0
+}
+
+pub const KINDS: [Kind; 5] = [
+    Kind { ac: 11, attack: 2, dice: 1, bonus: 1, hp: 25, scale: 1.0, tint: 16747660, status: 0, chance: 0.3, seconds: 6.0 },
+    Kind { ac: 13, attack: 4, dice: 2, bonus: 2, hp: 60, scale: 1.3, tint: 10066380, gold: 35, xp: 60, immune: 4, status: 2, chance: 0.25, seconds: 1.5 },
+    Kind { ac: 10, attack: 2, dice: 1, bonus: 0, hp: 18, scale: 0.85, tint: 10944422, ranged: true, range: 8.0, preferred: 5.5, speed: 2.2, windup: 38, cooldown: 80, gold: 14, xp: 32 },
+    Kind { ac: 13, attack: 3, dice: 1, bonus: 0, hp: 14, scale: 0.7, tint: 16751936, speed: 4.6, range: 1.1, windup: 16, cooldown: 36, gold: 12, xp: 30, fire: 0.5, ice: 1.5, immune: 2, status: 1, chance: 0.3, seconds: 4.0 },
+    Kind { ac: 15, attack: 4, dice: 2, bonus: 2, hp: 45, scale: 1.15, tint: 11386080, speed: 1.8, windup: 50, cooldown: 90, gold: 40, xp: 70, lightning: 1.5, fire: 0.75, immune: 8 },
+]
+
+pub const KIND_NAMES: [str; 5] = ["Grunt", "Brute", "Slinger", "Imp", "Guard"]
+
+pub fn enemy_name(e: Enemy) -> str {
+    let base = KIND_NAMES[e.kind].clone()
+    if e.level <= 1 { return base }
+    let lv = e.level
+    "$base Lv$lv"
+}
+
+pub fn element_multiplier(kind: u64, element: u32) -> f64 {
+    if element == FIRE { KINDS[kind].fire } else if element == ICE { KINDS[kind].ice } else { KINDS[kind].lightning }
+}
+
+fn scaled(base: f64, factor: f64) -> i64 { std.f64.round(base * factor).to_i64() }
+
+/// Crea un enemigo del tipo dado en `x`, escalado al nivel actual.
+pub fn make_enemy(mut g: Game, kind: u64, x: f64) -> Enemy {
+    let k = KINDS[kind]
+    let level = g.enemy_level
+    let extra = if level > 1 { level - 1 } else { 0 }
+    let half = (extra / 2).to_i64()
+    let hp = if extra == 0 { k.hp } else { scaled(k.hp.to_f64(), 1.0 + 0.3 * extra.to_f64()) }
+    let id = g.next_id
+    g.next_id += 1
+    Enemy {
+        id, kind, level,
+        body: Body { x, y: 0.05, scale: k.scale, hp, max_hp: hp, facing: -1 },
+        status: no_statuses(),
+        armor_class: k.ac + half,
+        attack_bonus: k.attack + half,
+        damage_dice: k.dice + extra / 5,
+        damage_bonus: k.bonus + half,
+        xp_reward: std.f64.round(k.xp.to_f64() * (1.0 + 0.35 * extra.to_f64())).to_u64(),
+        gold_reward: scaled(k.gold.to_f64(), 1.0 + 0.35 * extra.to_f64()),
+        flip: Flip { },
+    }
+}
+
+const SPAWN_KINDS: [u64; 7] = [0, 3, 2, 1, 4, 0, 3]
+const SPAWN_OFFSETS: [f64; 7] = [6.0, 9.0, 12.0, 15.0, 18.0, -9.0, -12.0]
+
+pub fn respawn(mut g: Game) {
+    g.enemies = []
+    let px = g.player.body.x
+    for i in 0..7 {
+        let e = make_enemy(mut g, SPAWN_KINDS[i], px + SPAWN_OFFSETS[i])
+        g.enemies.push(e)
+    }
+}
+
+// ---------------------------------------------------------------- experiencia y dano
+
+pub fn give_xp(mut g: Game, amount: u64) {
+    let ups = g.player.stats.add_xp(amount)
+    if ups > 0 {
+        let level = g.player.stats.level
+        say(mut g, "Level up! Now level $level (+4 stat points)")
+        g.player.loadout.level_up(level)
+        g.player.body.max_hp = g.player.stats.max_hp()
+        g.player.body.hp = g.player.body.max_hp
+    }
+    sync_player(mut g)
+}
+
+/// Ajusta la vida maxima cuando cambian las estadisticas.
+pub fn sync_player(mut g: Game) {
+    g.player.body.max_hp = g.player.stats.max_hp()
+    g.player.body.hp = std.num.min(g.player.body.hp, g.player.body.max_hp)
+}
+
+fn on_enemy_death(mut g: Game, e: Enemy) {
+    let name = enemy_name(e)
+    let xp = e.xp_reward
+    say(mut g, "$name defeated (+$xp XP)")
+    give_xp(mut g, e.xp_reward)
+    g.inv.gold += e.gold_reward
+    let gold = e.gold_reward
+    popup(mut g, e.body.x, e.body.y + 2.4, "+${gold}g", 16767309, 1.0)
+    if g.rng.unit() < 0.15 {
+        let item = TREASURES[g.rng.below(3)]
+        g.inv.counts[item] = g.inv.counts[item] + 1
+        let found = item_name(item)
+        say(mut g, "Found $found!")
+    }
+}
+
+/// Dano con golpe: aturde 18 fotogramas y empuja.
+pub fn damage_enemy(mut g: Game, i: u64, damage: i64, kx: f64, ky: f64) {
+    let e = g.enemies[i]
+    if e.body.hp <= 0 { return }
+    e.body.hp = std.num.max(0, e.body.hp - damage)
+    e.stun = 18
+    e.winding = false
+    e.timer = KINDS[e.kind].cooldown / 2
+    e.body.vx = kx
+    e.body.vy = ky
+    e.flip.flash = 0.15
+    g.enemies[i] = e
+    if e.body.hp <= 0 { on_enemy_death(mut g, e) }
+}
+
+/// Dano por tiempo: sin aturdir ni empujar.
+pub fn drain_enemy(mut g: Game, i: u64, amount: i64) {
+    let e = g.enemies[i]
+    if e.body.hp <= 0 { return }
+    e.body.hp = std.num.max(0, e.body.hp - amount)
+    g.enemies[i] = e
+    if e.body.hp <= 0 { on_enemy_death(mut g, e) }
+}
+
+pub fn damage_player(mut g: Game, damage: i64, kx: f64, ky: f64) {
+    if g.player.body.hp <= 0 { return }
+    g.player.body.hp = std.num.max(0, g.player.body.hp - damage)
+    g.player.hitstun = 18
+    interrupt(mut g.player)
+    g.player.body.vx = kx
+    g.player.body.vy = ky
+    g.player.flip.flash = 0.15
+    hurt_rig(mut g)
+    if g.player.body.hp <= 0 { say(mut g, "The squire has fallen...") }
+}
+
+pub fn apply_status_player(mut g: Game, kind: u64, seconds: f64, power: u64) {
+    if g.player.body.hp <= 0 { return }
+    if g.player.status.apply(kind, seconds, power) {
+        let label = status_label(kind)
+        let shout = label.clone()
+        say(mut g, "$label!")
+        popup(mut g, g.player.body.x, g.player.body.y + 2.2, move shout, STATUS_COLORS[kind], 1.0)
+    }
+}
+
+pub fn apply_status_enemy(mut g: Game, i: u64, kind: u64, seconds: f64, power: u64) {
+    let e = g.enemies[i]
+    if e.body.hp <= 0 { return }
+    if e.status.apply(kind, seconds, power) {
+        g.enemies[i] = e
+        let label = status_label(kind)
+        let shout = label.clone()
+        say(mut g, "$label!")
+        popup(mut g, e.body.x, e.body.y + 2.2 * e.body.scale, move shout, STATUS_COLORS[kind], 1.0)
+    } else {
+        g.enemies[i] = e
+    }
+}
+
+// ---------------------------------------------------------------- inventario
+
+pub fn new_inventory() -> Inventory {
+    let inv = Inventory { counts: [3, 0, 1, 2, 1, 0, 0, 0, 0, 0], quick: [0, 2, 3, 4] }
+    inv
+}
+
+pub fn try_buy(mut inv: Inventory, item: u64) -> bool {
+    if item >= ITEM_COUNT || inv.gold < ITEMS[item].price { return false }
+    inv.gold -= ITEMS[item].price
+    inv.counts[item] = inv.counts[item] + 1
+    true
+}
+
+pub fn try_sell(mut inv: Inventory, item: u64) -> bool {
+    if item >= ITEM_COUNT || inv.counts[item] == 0 { return false }
+    inv.counts[item] = inv.counts[item] - 1
+    inv.gold += sell_price(item)
+    true
+}
+
+/// Usa un consumible. Falso (y no se gasta) si no haria nada.
+pub fn use_item(mut g: Game, item: u64) -> bool {
+    if item >= ITEM_COUNT || ITEMS[item].treasure || g.inv.counts[item] == 0 { return false }
+    let d = ITEMS[item]
+    let healed = std.num.min(d.heal_hp, g.player.body.max_hp - g.player.body.hp)
+    let mana = std.num.min(d.heal_mp, g.player.stats.max_mp() - g.player.mp)
+    let mask: u32 = if d.cures_all { 15 } else { d.cures }
+    let cured = g.player.status.cure(mask)
+    let name = item_name(item)
+    if healed <= 0 && mana <= 0.0 && !cured {
+        say(mut g, "$name: no effect right now.")
+        return false
+    }
+    g.player.body.hp += healed
+    g.player.mp += mana
+    g.inv.counts[item] = g.inv.counts[item] - 1
+    let x = g.player.body.x
+    let y = g.player.body.y + 2.0
+    if healed > 0 { popup(mut g, x, y, "+$healed", 6750080, 1.0) }
+    if mana > 0.0 {
+        let amount = std.f64.round(mana).to_i64()
+        popup(mut g, x, y + 0.4, "+$amount MP", 7582463, 1.0)
+    }
+    if cured { popup(mut g, x, y + 0.8, "CURED", 16777139, 1.0) }
+    say(mut g, "Used $name")
+    true
+}
+
+pub fn use_quick(mut g: Game, slot: u64) -> bool {
+    if slot >= QUICK_SLOTS || g.time - g.inv.last_quick < QUICK_COOLDOWN { return false }
+    if !use_item(mut g, g.inv.quick[slot]) { return false }
+    g.inv.last_quick = g.time
+    true
+}

@@ -1,0 +1,4 @@
+namespace anya
+
+pub fn hurt_rig(mut g: Game) {}
+pub fn rig_update(mut g: Game, dt: f64) {}

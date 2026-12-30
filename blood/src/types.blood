@@ -1,53 +1,80 @@
-// Tipos de los datos generados en data.blood.
+// Formas de los datos generados en data_*.blood.
 namespace anya
 
-/// Un GameObject del prefab: su Transform local y, si dibuja, su sprite.
 @derive(Copy)
-pub struct Node {
+pub struct Point {
+    x: f64 = 0.0
+    y: f64 = 0.0
+}
+
+/// Hueso: padre (-1 = raiz), posicion local en pixeles del rig y angulo local de reposo.
+@derive(Copy)
+pub struct BoneDef {
     parent: i64
-    sprite: i64
-    active: bool
-    px: f64
-    py: f64
-    pz: f64
-    qz: f64
-    qw: f64
+    x: f64
+    y: f64
+    angle: f64
+}
+
+/// Pieza dibujada de Anya. x, y, w, h ya en unidades de mundo. k, c y max_angle: pendulo (0 = rigida).
+@derive(Copy)
+pub struct PartDef {
+    image: u64
+    bone: u64
+    order: i64
+    x: f64
+    y: f64
+    angle: f64
     sx: f64
     sy: f64
-}
-
-/// Tamaño en píxeles y pivote (0..1, origen abajo a la izquierda).
-@derive(Copy)
-pub struct Sprite {
-    w: f64
-    h: f64
     px: f64
     py: f64
+    w: f64
+    h: f64
+    tint: u32
+    k: f64
+    c: f64
+    max_angle: f64
 }
 
-/// Clave de curva de Unity: tiempo, valor y pendientes de entrada y salida.
 @derive(Copy)
-pub struct Key {
+pub struct KeyDef {
     t: f64
-    v: f64
-    a: f64
-    b: f64
+    pose: u64
 }
 
-/// Curva de un canal de un nodo.
 @derive(Copy)
-pub struct Curve {
-    node: u64
-    channel: u64
-    first: u64
-    count: u64
-}
-
-/// Una AnimationClip: duración en segundos, bucle y su rango de curvas.
-@derive(Copy)
-pub struct Clip {
+pub struct ClipDef {
     length: f64
     loops: bool
     first: u64
     count: u64
+}
+
+@derive(Copy)
+pub struct MoveAnimDef {
+    windup: u64
+    strike: u64
+    trail: f64
+    lunge: f64
+    lean: f64
+    follow: f64
+}
+
+/// Animacion de fotogramas (Knight y Princess).
+@derive(Copy)
+pub struct FlipDef {
+    first: u64
+    count: u64
+    fps: f64
+    loops: bool
+}
+
+/// Capa de fondo: factor 1 = pegada a la camara, 0 = fija en el mundo.
+@derive(Copy)
+pub struct LayerDef {
+    image: u64
+    factor: f64
+    width: f64
+    height: f64
 }

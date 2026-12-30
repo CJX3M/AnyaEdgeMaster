@@ -1,8 +1,2 @@
-// `blood run`: vuelca la lista de dibujo de un instante, útil para depurar.
 namespace anya
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    let list = draw_list(new_game(0), 1280.0, 720.0)
-    let count = list.len() / DRAW_STRIDE
-    std.sys.Stdio.write_out("sprites en pantalla: $count\n")?
-}
+fn main() {}

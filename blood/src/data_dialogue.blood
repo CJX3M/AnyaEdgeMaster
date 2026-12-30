@@ -1,0 +1,68 @@
+// GENERADO por tools/convert.py. No editar a mano.
+namespace anya
+
+pub const DIALOGUE_CAPTAIN: str = r##"# Captain Orin briefs the squire. Shows moods, positions, a choice, a flag and a reward.
+Orin [neutral] @right: Anya. You're late.
+Anya [embarrassed] @left: The patrol ran long, Captain. I'm sorry.
+Orin [worried]: Never mind that. Another girl vanished from the lower district last night.
+Anya [surprised]: Another one? That makes four this month!
+Orin [neutral]: Five, if you count the baker's daughter. The guild wants answers.
+? What will you do?
+- "I'll find them. Whatever it takes." -> brave
+- "Is this really our business?" -> doubt
+- "Give me a moment to prepare." -> prepare
+
+:brave
+Anya [angry]: I'll find whoever is behind this. I swear it.
+Orin [happy]: That is the spirit of the Realm Guard.
+-> reward
+
+:doubt
+Anya [worried]: The magistrate's watch handles missing persons. Why us?
+Orin [sad]: Because the watch has stopped answering. Someone is silencing them.
+Anya [surprised]: Silencing them...?
+-> reward
+
+:prepare
+Orin [neutral]: Of course. Visit Mira at the market, she sells potions.
+-> reward
+
+:reward
+@if got_reward -> done
+Orin [happy]: Take this. Advance pay from the guild.
+@give gold 100
+@give item health_potion_small 2
+@flag got_reward
+Orin [neutral]: Be careful out there.
+@end
+
+:done
+Orin [neutral]: You have your pay already. Go on, Anya.
+@end
+"##
+
+pub const DIALOGUE_MERCHANT: str = r##"# Mira the merchant. Opens the shop with @shop when the conversation ends.
+Mira [happy] @right: Welcome, Anya! Fresh stock today.
+Anya [neutral] @left: I could use some supplies.
+? What would you like?
+- "Show me what you have." -> shop
+- "Just saying hello." -> chat
+- "Never mind." -> bye
+
+:shop
+Mira [happy]: Take your time.
+@shop health_potion_small health_potion mana_potion antidote burn_salve smelling_salts panacea
+@end
+
+:chat
+Mira [embarrassed]: Oh! Well... it's nice to see a friendly face. Business has been slow since the disappearances.
+Anya [sad]: I know. I'm trying to change that.
+Mira [surprised]: Really? Then be careful. I heard noises from the old chapel at night.
+@flag heard_chapel_rumor
+@end
+
+:bye
+Mira [neutral]: Come back any time.
+@end
+"##
+

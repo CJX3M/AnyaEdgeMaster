@@ -1,0 +1,129 @@
+// Registro de combate, numeros flotantes, chispas, pausa de impacto y sacudida. Porta HitFx y CombatLog.
+namespace anya
+
+pub const LOG_MAX: u64 = 8
+pub const POPUP_LIFE: f64 = 0.9
+const PARTICLE_MAX: u64 = 600
+
+pub fn say(mut g: Game, move text: str) {
+    g.log.push(move text)
+    while g.log.len() > LOG_MAX {
+        let kept: Vec<str> = []
+        for i in 1..g.log.len() { kept.push(g.log[i].clone()) }
+        g.log = move kept
+    }
+}
+
+pub fn popup(mut g: Game, x: f64, y: f64, move text: str, color: u32, size: f64) {
+    g.popups.push(Popup { x, y, text: move text, color, born: g.real, size })
+}
+
+pub fn Game.rand(mut g: Game, lo: f64, hi: f64) -> f64 { lo + g.rng.unit() * (hi - lo) }
+
+/// Tira un dado de `sides` caras.
+pub fn Game.roll(mut g: Game, sides: u64) -> i64 { g.rng.below(sides).to_i64() + 1 }
+
+pub fn Game.roll_many(mut g: Game, count: u64, sides: u64) -> i64 {
+    let total: i64 = 0
+    for _i in 0..count { total += g.roll(sides) }
+    total
+}
+
+pub fn particle(mut g: Game, move p: Particle) {
+    if g.particles.len() < PARTICLE_MAX { g.particles.push(p) }
+}
+
+pub fn spark_hit(mut g: Game, x: f64, y: f64, color: u32, strong: bool) {
+    let long = if strong { 1.1 } else { 0.8 }
+    particle(mut g, Particle { x, y, vx: 0.0, vy: 0.0, color: 16777215, alpha: 1.0, w0: long, h0: 0.14, w1: 0.0, h1: 0.0, life: 0.12, gravity: 0.0, spin: 0.0 })
+    particle(mut g, Particle { x, y, vx: 0.0, vy: 0.0, color: 16777215, alpha: 1.0, w0: 0.14, h0: long, w1: 0.0, h1: 0.0, life: 0.12, gravity: 0.0, spin: 0.0 })
+    let n: u64 = if strong { 12 } else { 7 }
+    for _i in 0..n {
+        let a = g.rand(0.0, std.f64.TAU)
+        let speed = g.rand(3.0, 7.5)
+        let s = g.rand(0.1, 0.22)
+        let life = g.rand(0.28, 0.45)
+        let spin = g.rand(-500.0, 500.0)
+        particle(mut g, Particle { x, y, vx: std.f64.cos(a) * speed, vy: std.f64.sin(a) * speed, color, alpha: 1.0, w0: s, h0: s, w1: 0.0, h1: 0.0, life, gravity: 14.0, spin })
+    }
+    let stop = if strong { 0.07 } else { 0.04 }
+    if g.hit_stop <= 0.0 { g.hit_stop = stop }
+    shake(mut g, if strong { 0.22 } else { 0.08 }, 0.15)
+}
+
+/// Columna de energia que sube del suelo (especiales hacia arriba).
+pub fn spark_pillar(mut g: Game, x: f64, ground: f64, color: u32, height: f64) {
+    let y = ground + height * 0.5
+    particle(mut g, Particle { x, y, vx: 0.0, vy: 0.0, color, alpha: 0.85, w0: 1.0, h0: height, w1: 0.1, h1: height, life: 0.38, gravity: 0.0, spin: 0.0 })
+    particle(mut g, Particle { x, y, vx: 0.0, vy: 0.0, color: 16777215, alpha: 1.0, w0: 0.35, h0: height, w1: 0.05, h1: height, life: 0.3, gravity: 0.0, spin: 0.0 })
+    for _i in 0..12 {
+        let dx = g.rand(-0.5, 0.5)
+        let vx = g.rand(-1.0, 1.0)
+        let vy = g.rand(4.0, 9.0)
+        let life = g.rand(0.3, 0.5)
+        particle(mut g, Particle { x: x + dx, y: ground, vx, vy, color, alpha: 1.0, w0: 0.16, h0: 0.16, w1: 0.0, h1: 0.0, life, gravity: 4.0, spin: 200.0 })
+    }
+    shake(mut g, 0.18, 0.2)
+}
+
+/// Anillo que se expande alrededor de quien lanza (especiales hacia abajo).
+pub fn spark_nova(mut g: Game, x: f64, y: f64, color: u32, radius: f64) {
+    for i in 0..20 {
+        let a = i.to_f64() / 20.0 * std.f64.TAU
+        let speed = radius / 0.3
+        particle(mut g, Particle { x, y, vx: std.f64.cos(a) * speed, vy: std.f64.sin(a) * 0.6 * speed, color, alpha: 1.0, w0: 0.34, h0: 0.34, w1: 0.0, h1: 0.0, life: 0.3, gravity: 0.0, spin: 300.0 })
+    }
+    particle(mut g, Particle { x, y: y - 0.9, vx: 0.0, vy: 0.0, color, alpha: 0.7, w0: 0.5, h0: 0.2, w1: radius * 2.0, h1: 0.04, life: 0.28, gravity: 0.0, spin: 0.0 })
+    shake(mut g, 0.15, 0.18)
+}
+
+pub fn spark_trail(mut g: Game, x: f64, y: f64, color: u32) {
+    let s = g.rand(0.1, 0.22)
+    let a = g.rand(0.0, std.f64.TAU)
+    let r = g.rand(0.0, 0.12)
+    let vx = g.rand(-0.5, 0.5)
+    let vy = g.rand(0.2, 1.2)
+    let spin = g.rand(-300.0, 300.0)
+    particle(mut g, Particle { x: x + std.f64.cos(a) * r, y: y + std.f64.sin(a) * r, vx, vy, color, alpha: 1.0, w0: s, h0: s, w1: 0.0, h1: 0.0, life: 0.25, gravity: 0.0, spin })
+}
+
+pub fn shake(mut g: Game, amplitude: f64, duration: f64) {
+    let current = if g.shake_left > 0.0 { g.shake_amp } else { 0.0 }
+    if amplitude >= current {
+        g.shake_amp = amplitude
+        g.shake_left = duration
+    }
+}
+
+/// Avanza chispas, numeros y sacudida en tiempo real (siguen durante la pausa de impacto).
+pub fn update_fx(mut g: Game, dt: f64) {
+    let kept: Vec<Particle> = []
+    for i in 0..g.particles.len() {
+        let p = g.particles[i]
+        p.t += dt
+        if p.t >= p.life { continue }
+        p.vy -= p.gravity * dt
+        p.x += p.vx * dt
+        p.y += p.vy * dt
+        p.angle += p.spin * dt
+        kept.push(p)
+    }
+    g.particles = move kept
+    let alive: Vec<Popup> = []
+    for i in 0..g.popups.len() {
+        if g.real - g.popups[i].born <= POPUP_LIFE {
+            alive.push(Popup { x: g.popups[i].x, y: g.popups[i].y, text: g.popups[i].text.clone(), color: g.popups[i].color, born: g.popups[i].born, size: g.popups[i].size })
+        }
+    }
+    g.popups = move alive
+    g.shake_x = 0.0
+    g.shake_y = 0.0
+    if g.shake_left > 0.0 {
+        g.shake_left -= dt
+        let a = g.rand(0.0, std.f64.TAU)
+        let r = std.f64.sqrt(g.rand(0.0, 1.0)) * g.shake_amp
+        g.shake_x = std.f64.cos(a) * r
+        g.shake_y = std.f64.sin(a) * r
+        if g.shake_left <= 0.0 { g.shake_amp = 0.0 }
+    }
+}

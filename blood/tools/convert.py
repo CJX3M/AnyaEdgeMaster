@@ -1,198 +1,175 @@
 #!/usr/bin/env python3
-"""Genera src/data.blood a partir de los archivos binarios de Unity.
+"""Genera src/data_*.blood y web/images.json a partir de los assets del proyecto Unity.
 
-Uso (desde la raíz del repositorio):
-    pip install UnityPy
-    python3 -I blood/tools/convert.py .
-
-Lee la jerarquía y las 4 AnimationClip de Assets/Anya.prefab, la cámara y el
-fondo de Assets/scene1.unity. Los pivotes de sprite salen de Library/metadata
-(comprobados contra Anya.scml).
+Uso (desde blood/): python3 tools/convert.py
+Solo usa la biblioteca estandar. Las rutas salen de la posicion de este archivo.
 """
-import math
+import glob
+import json
 import os
-import re
-import sys
+import struct
 
-import UnityPy
+HERE = os.path.dirname(os.path.abspath(__file__))
+BLOOD = os.path.dirname(HERE)
+ASSETS = os.path.join(os.path.dirname(BLOOD), "Assets")
 
-root = sys.argv[1] if len(sys.argv) > 1 else "."
-CLIPS = ["Idle", "Start Walk Fwd Right", "Walk Fwd Right", "Stop Walk Fwd Right"]
-
-
-def load(path):
-    env = UnityPy.load(os.path.join(root, path))
-    return env, {o.path_id: o for o in env.objects}
+HEADER = "// GENERADO por tools/convert.py. No editar a mano.\nnamespace anya\n\n"
 
 
-def tree(o):
-    return o.read_typetree()
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24])
 
 
-# --- sprites: nombre de archivo y pivote desde Anya.scml ----------------------
-scml = open(os.path.join(root, "Assets/Anya.scml"), encoding="utf-8").read()
-files = {}
-for m in re.finditer(r'<file id="\d+" name="Anya/([^"]+)\.png" width="(\d+)" height="(\d+)" pivot_x="([^"]+)" pivot_y="([^"]+)"', scml):
-    name, w, h, px, py = m.groups()
-    files[name] = (int(w), int(h), float(px), float(py))
-
-# --- prefab -------------------------------------------------------------------
-env, objs = load("Assets/Anya.prefab")
-gos, transforms, renderers = {}, {}, {}
-for pid, o in objs.items():
-    kind = o.type.name
-    if kind == "GameObject":
-        gos[pid] = tree(o)
-    elif kind == "Transform":
-        transforms[pid] = tree(o)
-    elif kind == "SpriteRenderer":
-        d = tree(o)
-        renderers[d["m_GameObject"]["m_PathID"]] = d
-
-
-def sprite_name(go_name):
-    # "_0004_Cabeza_000" usa la imagen "_0004_Cabeza".
-    return go_name if go_name in files else re.sub(r"_000$", "", go_name)
-
-
-nodes, index, path_index, sprites = [], {}, {}, []
-
-
-def visit(tid, parent, path):
-    t = transforms[tid]
-    go_id = t["m_GameObject"]["m_PathID"]
-    go = gos[go_id]
-    name = go["m_Name"]
-    here = path + [name] if parent >= 0 else []
-    sprite = -1
-    if go_id in renderers and renderers[go_id]["m_Enabled"]:
-        s = sprite_name(name)
-        if s not in sprites:
-            sprites.append(s)
-        sprite = sprites.index(s)
-    p, q, sc = t["m_LocalPosition"], t["m_LocalRotation"], t["m_LocalScale"]
-    i = len(nodes)
-    nodes.append(dict(name=name, parent=parent, px=p["x"], py=p["y"], pz=p["z"],
-                      qz=q["z"], qw=q["w"], sx=sc["x"], sy=sc["y"],
-                      sprite=sprite, active=bool(go["m_IsActive"])))
-    path_index["/".join(here)] = i
-    for c in t["m_Children"]:
-        visit(c["m_PathID"], i, here)
-
-
-roots = [pid for pid, t in transforms.items()
-         if t["m_Father"]["m_PathID"] == 0 and gos[t["m_GameObject"]["m_PathID"]]["m_Name"] == "Anya"]
-visit(roots[0], -1, [])
-
-# --- curvas -------------------------------------------------------------------
-# canales: 0 px, 1 py, 2 pz, 3 qz, 4 qw, 5 activo
-keys, curves, clips = [], [], {}
-
-
-def finite(x):
-    return x if math.isfinite(x) else 0.0
-
-
-def add_curve(node, channel, curve, component):
-    first = len(keys)
-    for k in curve["m_Curve"]:
-        pick = (lambda v: v[component]) if component else (lambda v: v)
-        keys.append((k["time"], pick(k["value"]), finite(pick(k["inSlope"])), finite(pick(k["outSlope"]))))
-    curves.append((node, channel, first, len(keys) - first))
-
-
-for o in objs.values():
-    if o.type.name != "AnimationClip":
-        continue
-    d = tree(o)
-    first = len(curves)
-    for c in d["m_PositionCurves"]:
-        for ch, comp in ((0, "x"), (1, "y"), (2, "z")):
-            add_curve(path_index[c["path"]], ch, c["curve"], comp)
-    for c in d["m_RotationCurves"]:
-        for ch, comp in ((3, "z"), (4, "w")):
-            add_curve(path_index[c["path"]], ch, c["curve"], comp)
-    for c in d["m_FloatCurves"]:
-        assert c["attribute"] == "m_IsActive", c["attribute"]
-        add_curve(path_index[c["path"]], 5, c["curve"], None)
-    assert not d.get("m_ScaleCurves") and not d.get("m_EulerCurves") and not d.get("m_PPtrCurves")
-    st = d["m_MuscleClip"] if "m_MuscleClip" in d else None
-    settings = d.get("m_AnimationClipSettings") or st
-    clips[d["m_Name"]] = (settings["m_StopTime"], settings["m_LoopTime"], first, len(curves) - first)
-
-# --- escena -------------------------------------------------------------------
-_, sobjs = load("Assets/scene1.unity")
-camera = bg = anya = None
-for o in sobjs.values():
-    if o.type.name == "Camera":
-        camera = tree(o)
-    elif o.type.name == "Transform":
-        d = tree(o)
-        go = tree(sobjs[d["m_GameObject"]["m_PathID"]])
-        if go["m_Name"] == "uglyBG":
-            bg = d
-        else:
-            cam_t = d
-    elif o.type.name == "PrefabInstance":
-        mods = {m["propertyPath"]: float(m["value"]) for m in tree(o)["m_Modification"]["m_Modifications"]}
-        anya = (mods["m_LocalPosition.x"], mods["m_LocalPosition.y"])
-
-
-# --- salida -------------------------------------------------------------------
-def f(x):
-    s = repr(float(x))
+def num(v):
+    s = repr(float(v))
     if "e" in s:
-        s = f"{float(x):.20f}".rstrip("0")
-        s += "0" if s.endswith(".") else ""
+        s = "%.12f" % float(v)
     return s
 
 
-out = ["// GENERADO por tools/convert.py. No editar a mano.", "namespace anya", ""]
+def array(name, typ, items):
+    body = "".join("    %s,\n" % i for i in items)
+    return "pub const %s: [%s; %d] = [\n%s]\n\n" % (name, typ, len(items), body)
 
 
-def table(name, type_name, rows):
-    out.append(f"pub const {name}: [{type_name}; {len(rows)}] = [")
-    out.extend(f"    {r}," for r in rows)
-    out.append("]")
-    out.append("")
+def write(name, text):
+    with open(os.path.join(BLOOD, "src", name), "w", encoding="utf-8", newline="\n") as f:
+        f.write(HEADER + text)
 
 
-table("NODES", "Node", [
-    f"Node {{ parent: {n['parent']}, sprite: {n['sprite']}, active: {'true' if n['active'] else 'false'}, "
-    f"px: {f(n['px'])}, py: {f(n['py'])}, pz: {f(n['pz'])}, qz: {f(n['qz'])}, qw: {f(n['qw'])}, "
-    f"sx: {f(n['sx'])}, sy: {f(n['sy'])} }}" for n in nodes])
-table("SPRITES", "Sprite", [
-    f"Sprite {{ w: {f(files[s][0])}, h: {f(files[s][1])}, px: {f(files[s][2])}, py: {f(files[s][3])} }}"
-    for s in sprites])
-table("KEYS", "Key", [f"Key {{ t: {f(t)}, v: {f(v)}, a: {f(a)}, b: {f(b)} }}" for t, v, a, b in keys])
-table("CURVES", "Curve", [f"Curve {{ node: {n}, channel: {c}, first: {a}, count: {b} }}" for n, c, a, b in curves])
-table("CLIPS", "Clip", [
-    f"Clip {{ length: {f(clips[n][0])}, loops: {'true' if clips[n][1] else 'false'}, "
-    f"first: {clips[n][2]}, count: {clips[n][3]} }}" for n in CLIPS])
+def main():
+    rig = json.load(open(os.path.join(ASSETS, "Resources/Anya/anya_rig.json"), encoding="utf-8"))
+    anim = json.load(open(os.path.join(ASSETS, "Resources/Anya/anya_anim.json"), encoding="utf-8"))
 
-bgp, bgs = bg["m_LocalPosition"], bg["m_LocalScale"]
-cp = cam_t["m_LocalPosition"]
-col = camera["m_BackGroundColor"]
-out += [
-    f"pub const NODE_COUNT: u64 = {len(nodes)}",
-    f"pub const BG_SPRITE: u64 = {len(sprites)}",
-    f"pub const CAMERA_X: f64 = {f(cp['x'])}",
-    f"pub const CAMERA_Y: f64 = {f(cp['y'])}",
-    f"pub const CAMERA_SIZE: f64 = {f(camera['orthographic size'])}",
-    f"pub const ANYA_X: f64 = {f(anya[0])}",
-    f"pub const ANYA_Y: f64 = {f(anya[1])}",
-    f"pub const BG_X: f64 = {f(bgp['x'])}",
-    f"pub const BG_Y: f64 = {f(bgp['y'])}",
-    f"pub const BG_SCALE_X: f64 = {f(bgs['x'])}",
-    f"pub const BG_SCALE_Y: f64 = {f(bgs['y'])}",
-    f"pub const BG_W: f64 = 1225.0",
-    f"pub const BG_H: f64 = 464.0",
-]
-open(os.path.join(root, "blood/src/data.blood"), "w").write("\n".join(out) + "\n")
+    images = []  # rutas relativas a Assets
+    index = {}
 
-# Lista de imágenes para el empaquetado web (mismo orden que SPRITES + fondo).
-open(os.path.join(root, "blood/web/images.txt"), "w").write(
-    "".join(f"Assets/Anya/{s}.png\n" for s in sprites) + "Assets/uglyBG.png\n")
-print(f"nodos={len(nodes)} sprites={len(sprites)} curvas={len(curves)} claves={len(keys)} color_camara={col}")
-sys.stdout.flush()
-os._exit(0)
+    def image(rel):
+        if rel not in index:
+            w, h = png_size(os.path.join(ASSETS, rel))
+            index[rel] = len(images)
+            images.append({"path": rel, "w": w, "h": h})
+        return index[rel]
+
+    # ---- rig
+    bones = [b["name"] for b in rig["bones"]]
+    bone_items = []
+    for b in rig["bones"]:
+        parent = bones.index(b["parent"]) if b["parent"] else -1
+        bone_items.append("BoneDef { parent: %d, x: %s, y: %s, angle: %s }" % (parent, num(b["x"]), num(b["y"]), num(b["angle"])))
+    unit = rig["unit"]
+    secondary = {
+        "_0002_Cabello": (110, 6, 50),
+        "_0011_Falta-abierta-trasero": (160, 8, 40),
+        "_0016_Falda-Abierta-2-derecha-": (220, 10, 35),
+        "_0017_Falda-abierta-2-iqzuierda": (220, 10, 35),
+    }
+    part_items = []
+    sword_part = -1
+    for n, p in enumerate(rig["parts"]):
+        rel = "Resources/Anya/sword.png" if p["sprite"] == "sword" else "Resources/Anya/Parts/%s.png" % p["sprite"]
+        img = image(rel)
+        if p["name"] == rig["swordPart"]:
+            sword_part = n
+        k, c, mx = secondary.get(p["sprite"], (0, 0, 0))
+        r, g, b = (int(round(v * 255)) for v in p["tint"])
+        part_items.append(
+            "PartDef { image: %d, bone: %d, order: %d, x: %s, y: %s, angle: %s, sx: %s, sy: %s, px: %s, py: %s, "
+            "w: %s, h: %s, tint: %d, k: %s, c: %s, max_angle: %s }"
+            % (img, bones.index(p["bone"]), p["order"], num(p["x"] * unit), num(p["y"] * unit), num(p["angle"]), num(p["sx"]),
+               num(p["sy"]), num(p["px"]), num(p["py"]), num(p["w"] * unit), num(p["h"] * unit), (r << 16) | (g << 8) | b,
+               num(k), num(c), num(mx)))
+
+    poses = [p["name"] for p in anim["poses"]]
+    pose_angle = []
+    pose_root = []
+    for p in anim["poses"]:
+        by = {b["b"]: b["a"] for b in p["bones"]}
+        pose_angle += [num(by[b]) for b in bones]
+        pose_root.append("Point { x: %s, y: %s }" % (num(p["rx"]), num(p["ry"])))
+
+    keys, clips = [], {}
+    for c in anim["clips"]:
+        first = len(keys)
+        keys += ["KeyDef { t: %s, pose: %d }" % (num(k["t"]), poses.index(k["pose"])) for k in c["keys"]]
+        clips[c["name"]] = "ClipDef { length: %s, loops: %s, first: %d, count: %d }" % (
+            num(c["length"]), "true" if c["loop"] else "false", first, len(c["keys"]))
+    clip_order = ["Idle", "Walk", "Hurt", "Stunned", "Death"]
+
+    # Orden fijo de movimientos, el mismo que las constantes MOVE_* de rules.blood.
+    move_order = ["SlashUp", "SlashDown", "Pierce", "SlashHorizontal", "Spin", "Overhead", "Uppercut", "Sweep",
+                  "FireBolt", "FlamePillar", "FireWave", "BlazingSlash", "IceShard", "IceSpike", "FrostNova", "FrozenSlash",
+                  "LightningBolt", "ThunderStrike", "StaticNova", "ThunderSlash"]
+    by_move = {m["move"]: m for m in anim["moves"]}
+    move_items = []
+    for name in move_order:
+        m = by_move[name]
+        move_items.append("MoveAnimDef { windup: %d, strike: %d, trail: %s, lunge: %s, lean: %s, follow: %s }" % (
+            poses.index(m["windup"]), poses.index(m["strike"]), num(m["trail"]), num(m["lunge"]), num(m["lean"]), num(m["follow"])))
+
+    stances = {s["stance"]: poses.index(s["pose"]) for s in anim["stances"]}
+
+    text = "pub const BONE_COUNT: u64 = %d\n" % len(bones)
+    text += "pub const POSE_COUNT: u64 = %d\n" % len(poses)
+    text += "pub const NECK_BONE: u64 = %d\n" % bones.index("neck")
+    text += "pub const SWORD_PART: u64 = %d\n" % sword_part
+    text += "pub const RIG_SCALE: f64 = %s\n" % num(rig["rigScale"])
+    text += "pub const RIG_UNIT: f64 = %s\n" % num(unit)
+    text += "pub const IDLE_A_POSE: u64 = %d\n\n" % poses.index("idle_a")
+    text += array("BONES", "BoneDef", bone_items)
+    text += array("PARTS", "PartDef", part_items)
+    text += array("POSE_ANGLES", "f64", pose_angle)
+    text += array("POSE_ROOTS", "Point", pose_root)
+    text += array("KEYS", "KeyDef", keys)
+    text += array("CLIPS", "ClipDef", [clips[n] for n in clip_order])
+    text += array("MOVE_ANIMS", "MoveAnimDef", move_items)
+    text += array("STANCE_POSES", "u64", [str(stances[s]) for s in ["High", "Mid", "Low", "Forward"]])
+    write("data_rig.blood", text)
+
+    # ---- personajes de fotogramas
+    art = ""
+    anims = ["Idle", "Walk", "Attack", "Attack2", "Die"]
+    flips = []
+    for who in ["Knight", "Princess"]:
+        for a in anims:
+            files = sorted(glob.glob(os.path.join(ASSETS, "Art/Characters", who, "%s-%s_*.png" % (who, a))))
+            assert files, "faltan fotogramas de %s %s" % (who, a)
+            first = len(images)
+            for f in files:
+                image(os.path.relpath(f, ASSETS).replace(os.sep, "/"))
+            fps = 10 if a == "Idle" else 12
+            loops = "true" if a in ("Idle", "Walk") else "false"
+            flips.append("FlipDef { first: %d, count: %d, fps: %s, loops: %s }" % (first, len(files), num(fps), loops))
+    art += array("FLIPS", "FlipDef", flips)
+
+    layers = []
+    for folder, names, factors, ppu in [
+        ("Hills", ["sky", "clouds", "background_hills", "middle_part", "foreground"], [1, 0.9, 0.7, 0.45, 0], 144),
+        ("Seaview", ["seaview_sky", "seaview_clouds", "seaview_hills", "seaview_sea", "seaview_foreground_empty"], [1, 0.9, 0.7, 0.45, 0], 216),
+    ]:
+        for name, factor in zip(names, factors):
+            i = image("Art/Backgrounds/%s/%s.png" % (folder, name))
+            layers.append("LayerDef { image: %d, factor: %s, width: %s, height: %s }" % (
+                i, num(factor), num(images[i]["w"] / ppu), num(images[i]["h"] / ppu)))
+    art += array("LAYERS", "LayerDef", layers)
+    art += array("IMAGE_W", "f64", [num(i["w"]) for i in images])
+    art += array("IMAGE_H", "f64", [num(i["h"]) for i in images])
+    write("data_art.blood", art)
+
+    with open(os.path.join(BLOOD, "web", "images.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(images, f, indent=0)
+
+    # ---- dialogos
+    text = ""
+    for name in ["captain", "merchant"]:
+        src = open(os.path.join(ASSETS, "Resources/Dialogue/%s.txt" % name), encoding="utf-8-sig").read().replace("\r", "")
+        assert '"##' not in src
+        text += 'pub const DIALOGUE_%s: str = r##"%s"##\n\n' % (name.upper(), src)
+    write("data_dialogue.blood", text)
+    print("%d imagenes, %d huesos, %d piezas, %d poses" % (len(images), len(bones), len(rig["parts"]), len(poses)))
+
+
+if __name__ == "__main__":
+    main()

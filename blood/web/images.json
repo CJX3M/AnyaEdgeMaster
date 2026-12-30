@@ -1,0 +1,907 @@
+[
+{
+"path": "Resources/Anya/Parts/_0039_Brazo-Izquierdo.png",
+"w": 54,
+"h": 99
+},
+{
+"path": "Resources/Anya/Parts/_0038_Mano-Izquierda.png",
+"w": 71,
+"h": 61
+},
+{
+"path": "Resources/Anya/Parts/_0040_AnteBrazo-Izquierdo.png",
+"w": 48,
+"h": 116
+},
+{
+"path": "Resources/Anya/Parts/_0027_Abdomen.png",
+"w": 120,
+"h": 56
+},
+{
+"path": "Resources/Anya/Parts/_0029_Cuerpo.png",
+"w": 162,
+"h": 153
+},
+{
+"path": "Resources/Anya/Parts/_0004_Cabeza.png",
+"w": 152,
+"h": 163
+},
+{
+"path": "Resources/Anya/Parts/_0003_Tiara.png",
+"w": 157,
+"h": 34
+},
+{
+"path": "Resources/Anya/Parts/_0002_Cabello.png",
+"w": 169,
+"h": 186
+},
+{
+"path": "Resources/Anya/Parts/_0033_Muslo-Izuiqerdo.png",
+"w": 68,
+"h": 158
+},
+{
+"path": "Resources/Anya/Parts/_0032_Bota-Izquierda.png",
+"w": 72,
+"h": 140
+},
+{
+"path": "Resources/Anya/Parts/_0028_caderas.png",
+"w": 127,
+"h": 112
+},
+{
+"path": "Resources/Anya/Parts/_0023_MusloDerecho.png",
+"w": 68,
+"h": 162
+},
+{
+"path": "Resources/Anya/Parts/_0022_Bota-Derecha.png",
+"w": 90,
+"h": 185
+},
+{
+"path": "Resources/Anya/Parts/_0007_AnteBrazo-Derecho.png",
+"w": 49,
+"h": 117
+},
+{
+"path": "Resources/Anya/Parts/_0006_Brazo-Derecho.png",
+"w": 62,
+"h": 111
+},
+{
+"path": "Resources/Anya/Parts/_0005_Mano-derecha.png",
+"w": 161,
+"h": 70
+},
+{
+"path": "Resources/Anya/Parts/_0031_Pie-Izquierdo.png",
+"w": 132,
+"h": 64
+},
+{
+"path": "Resources/Anya/Parts/_0020_Pie-Derecho.png",
+"w": 105,
+"h": 85
+},
+{
+"path": "Resources/Anya/Parts/_0011_Falta-abierta-trasero.png",
+"w": 154,
+"h": 150
+},
+{
+"path": "Resources/Anya/Parts/_0012_Armadura.png",
+"w": 145,
+"h": 106
+},
+{
+"path": "Resources/Anya/Parts/_0015_cinturon.png",
+"w": 132,
+"h": 14
+},
+{
+"path": "Resources/Anya/Parts/_0017_Falda-abierta-2-iqzuierda.png",
+"w": 36,
+"h": 144
+},
+{
+"path": "Resources/Anya/Parts/_0016_Falda-Abierta-2-derecha-.png",
+"w": 111,
+"h": 148
+},
+{
+"path": "Resources/Anya/Parts/_0030_RodillraIzquierda.png",
+"w": 59,
+"h": 68
+},
+{
+"path": "Resources/Anya/Parts/_0021_RodilleraDerecha.png",
+"w": 64,
+"h": 64
+},
+{
+"path": "Resources/Anya/sword.png",
+"w": 420,
+"h": 141
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_00.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_02.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_04.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_06.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_08.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_10.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_12.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_14.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_16.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_18.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_20.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_22.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_24.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_26.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_28.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_30.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_32.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_34.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_36.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Idle_38.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_00.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_02.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_04.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_06.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_08.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_10.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_12.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_14.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_16.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Walk_18.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_00.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_01.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_02.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_03.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_04.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_05.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_06.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_07.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_08.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_09.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_10.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_11.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_12.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack_13.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_00.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_01.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_02.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_03.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_04.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_05.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_06.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_07.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_08.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_09.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_10.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_11.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_12.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_13.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_14.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Attack2_15.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_00.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_01.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_02.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_03.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_04.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_05.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_06.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_07.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_08.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_09.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_10.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_11.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_12.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Knight/Knight-Die_13.png",
+"w": 660,
+"h": 545
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_00.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_02.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_04.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_06.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_08.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_10.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_12.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_14.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_16.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_18.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_20.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_22.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_24.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_26.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_28.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_30.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_32.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_34.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_36.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Idle_38.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_00.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_02.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_04.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_06.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_08.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_10.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_12.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_14.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_16.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Walk_18.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_00.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_01.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_02.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_03.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_04.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_05.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_06.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_07.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_08.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_09.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_10.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_11.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_12.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack_13.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_00.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_01.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_02.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_03.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_04.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_05.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_06.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_07.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_08.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_09.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_10.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_11.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_12.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Attack2_13.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_00.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_01.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_02.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_03.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_04.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_05.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_06.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_07.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_08.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_09.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_10.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_11.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Characters/Princess/Princess-Die_12.png",
+"w": 474,
+"h": 490
+},
+{
+"path": "Art/Backgrounds/Hills/sky.png",
+"w": 2560,
+"h": 1440
+},
+{
+"path": "Art/Backgrounds/Hills/clouds.png",
+"w": 2560,
+"h": 1440
+},
+{
+"path": "Art/Backgrounds/Hills/background_hills.png",
+"w": 2560,
+"h": 1440
+},
+{
+"path": "Art/Backgrounds/Hills/middle_part.png",
+"w": 2560,
+"h": 1440
+},
+{
+"path": "Art/Backgrounds/Hills/foreground.png",
+"w": 2560,
+"h": 1440
+},
+{
+"path": "Art/Backgrounds/Seaview/seaview_sky.png",
+"w": 3840,
+"h": 2160
+},
+{
+"path": "Art/Backgrounds/Seaview/seaview_clouds.png",
+"w": 3840,
+"h": 2160
+},
+{
+"path": "Art/Backgrounds/Seaview/seaview_hills.png",
+"w": 3840,
+"h": 2160
+},
+{
+"path": "Art/Backgrounds/Seaview/seaview_sea.png",
+"w": 3840,
+"h": 2160
+},
+{
+"path": "Art/Backgrounds/Seaview/seaview_foreground_empty.png",
+"w": 3840,
+"h": 2160
+}
+]

@@ -1,0 +1,140 @@
+// Muestreo de las curvas, mezcla entre clips y jerarquía de transforms.
+namespace anya
+
+/// Canales por nodo: px, py, pz, qz, qw, activo.
+pub const CHANNELS: u64 = 6
+
+pub const PX: u64 = 0
+pub const PY: u64 = 1
+pub const PZ: u64 = 2
+pub const QZ: u64 = 3
+pub const QW: u64 = 4
+pub const ON: u64 = 5
+
+/// Pose del prefab sin animar. Unity vuelve a ella en lo que un clip no anima
+/// ("Write Defaults").
+pub fn default_pose() -> Vec<f64> {
+    let pose: Vec<f64> = []
+    for i in 0..NODE_COUNT {
+        let n = NODES[i]
+        pose.push(n.px)
+        pose.push(n.py)
+        pose.push(n.pz)
+        pose.push(n.qz)
+        pose.push(n.qw)
+        pose.push(if n.active { 1.0 } else { 0.0 })
+    }
+    pose
+}
+
+/// Valor de una curva en `t`: Hermite cúbica entre claves, como Unity.
+/// El canal de activación es escalonado.
+pub fn sample_curve(c: Curve, t: f64) -> f64 {
+    let first = KEYS[c.first]
+    if t <= first.t { return first.v }
+    for i in 1..c.count {
+        let k1 = KEYS[c.first + i]
+        if t < k1.t {
+            let k0 = KEYS[c.first + i - 1]
+            if c.channel == ON { return k0.v }
+            let span = k1.t - k0.t
+            let s = (t - k0.t) / span
+            let s2 = s * s
+            let s3 = s2 * s
+            return (2.0 * s3 - 3.0 * s2 + 1.0) * k0.v
+                + (s3 - 2.0 * s2 + s) * span * k0.b
+                + (3.0 * s2 - 2.0 * s3) * k1.v
+                + (s3 - s2) * span * k1.a
+        }
+    }
+    KEYS[c.first + c.count - 1].v
+}
+
+/// Tiempo dentro del clip: da la vuelta si es cíclico; si no, se queda al final.
+pub fn clip_time(clip: Clip, t: f64) -> f64 {
+    if t < clip.length { return t }
+    if !clip.loops { return clip.length }
+    let rest = t
+    while rest >= clip.length { rest -= clip.length }
+    rest
+}
+
+/// Pose completa de un clip en el instante `t` (segundos desde que empezó).
+pub fn sample_clip(index: u64, t: f64) -> Vec<f64> {
+    let clip = CLIPS[index]
+    let at = clip_time(clip, t)
+    let pose = default_pose()
+    for i in 0..clip.count {
+        let c = CURVES[clip.first + i]
+        pose[c.node * CHANNELS + c.channel] = sample_curve(c, at)
+    }
+    pose
+}
+
+/// Mezcla dos poses (`w` = peso de `to`). Los cuaterniones van por el camino
+/// corto.
+pub fn blend(mut from: Vec<f64>, to: Vec<f64>, w: f64) {
+    for i in 0..NODE_COUNT {
+        let base = i * CHANNELS
+        let dot = from[base + QZ] * to[base + QZ] + from[base + QW] * to[base + QW]
+        let sign = if dot < 0.0 { -1.0 } else { 1.0 }
+        for ch in 0..CHANNELS {
+            let target = if ch == QZ || ch == QW { to[base + ch] * sign } else { to[base + ch] }
+            from[base + ch] = from[base + ch] + (target - from[base + ch]) * w
+        }
+    }
+}
+
+/// Transform 2D en el mundo: matriz [a c; b d], traslación y profundidad.
+@derive(Copy)
+pub struct World {
+    a: f64
+    b: f64
+    c: f64
+    d: f64
+    x: f64
+    y: f64
+    z: f64
+    on: bool
+}
+
+/// Compone la jerarquía. Los padres van antes que los hijos en NODES.
+pub fn solve(pose: Vec<f64>) -> Vec<World> {
+    let out: Vec<World> = []
+    for i in 0..NODE_COUNT {
+        let n = NODES[i]
+        let base = i * CHANNELS
+        let qz = pose[base + QZ]
+        let qw = pose[base + QW]
+        // Rotación en Z directamente del cuaternión normalizado.
+        let norm = qz * qz + qw * qw
+        let cos = (qw * qw - qz * qz) / norm
+        let sin = 2.0 * qz * qw / norm
+        let a = cos * n.sx
+        let b = sin * n.sx
+        let c = -sin * n.sy
+        let d = cos * n.sy
+        let x = pose[base + PX]
+        let y = pose[base + PY]
+        let on = pose[base + ON] >= 0.5
+        let p = if n.parent < 0 {
+            World { a: 1.0, b: 0.0, c: 0.0, d: 1.0, x: ANYA_X, y: ANYA_Y, z: 0.0, on: true }
+        } else {
+            out[n.parent.to_u64()]
+        }
+        // La raíz toma la posición de la escena, no la del prefab.
+        let lx = if n.parent < 0 { 0.0 } else { x }
+        let ly = if n.parent < 0 { 0.0 } else { y }
+        out.push(World {
+            a: p.a * a + p.c * b,
+            b: p.b * a + p.d * b,
+            c: p.a * c + p.c * d,
+            d: p.b * c + p.d * d,
+            x: p.a * lx + p.c * ly + p.x,
+            y: p.b * lx + p.d * ly + p.y,
+            z: p.z + pose[base + PZ],
+            on: p.on && on,
+        })
+    }
+    out
+}

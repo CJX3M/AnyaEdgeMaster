@@ -1,0 +1,56 @@
+namespace anya
+
+fn near(a: f64, b: f64) -> bool { a - b < 0.000001 && b - a < 0.000001 }
+
+/// Avanza `seconds` a 60 fotogramas por segundo y anota los estados visitados.
+fn run(mut g: Game, seconds: f64, mut seen: Vec<u32>) {
+    let t = 0.0
+    while t < seconds {
+        step(mut g, 1.0 / 60.0)
+        if seen.len() == 0 || seen[seen.len() - 1] != g.state { seen.push(g.state) }
+        t += 1.0 / 60.0
+    }
+}
+
+test "una curva pasa por sus claves" {
+    for i in 0..CLIPS[0].count {
+        let c = CURVES[CLIPS[0].first + i]
+        let k = KEYS[c.first + c.count - 1]
+        assert near(sample_curve(c, k.t), k.v)
+        assert near(sample_curve(c, KEYS[c.first].t), KEYS[c.first].v)
+    }
+}
+
+test "el exit time se detecta una vez por vuelta" {
+    assert crossed(0.7, 0.8, 1.0, 0.75)
+    assert !crossed(0.8, 0.9, 1.0, 0.75)
+    assert crossed(1.7, 1.8, 1.0, 0.75)
+}
+
+test "se ven el fondo y las 18 piezas de Anya" {
+    assert draw_list(new_game(0), 1280.0, 720.0).len() == 19 * DRAW_STRIDE
+}
+
+test "modo fiel: la flecha cambia el script pero no la animacion" {
+    let g = new_game(0)
+    right_arrow(mut g, true)
+    assert g.walking == 1
+    let seen: Vec<u32> = []
+    run(mut g, 3.0, mut seen)
+    assert seen.len() == 1 && seen[0] == IDLE
+}
+
+test "con controles: camina al pulsar y vuelve a reposo al soltar" {
+    let g = new_game(1)
+    let seen: Vec<u32> = []
+    run(mut g, 1.0, mut seen)
+    assert g.state == IDLE
+    right_arrow(mut g, true)
+    run(mut g, 3.0, mut seen)
+    assert g.state == WALK
+    right_arrow(mut g, false)
+    run(mut g, 2.0, mut seen)
+    assert g.state == IDLE
+    assert seen.len() == 5
+    assert seen[1] == START && seen[2] == WALK && seen[3] == STOP
+}

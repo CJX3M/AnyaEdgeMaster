@@ -1,0 +1,2943 @@
+{
+ "stances": [
+  {
+   "stance": "High",
+   "pose": "stance_High"
+  },
+  {
+   "stance": "Mid",
+   "pose": "stance_Mid"
+  },
+  {
+   "stance": "Low",
+   "pose": "stance_Low"
+  },
+  {
+   "stance": "Forward",
+   "pose": "stance_Forward"
+  }
+ ],
+ "poses": [
+  {
+   "name": "stance_Mid",
+   "rx": 0.0,
+   "ry": -1.46,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 84
+    },
+    {
+     "b": "neck",
+     "a": 90
+    },
+    {
+     "b": "armN",
+     "a": 335
+    },
+    {
+     "b": "foreN",
+     "a": 355
+    },
+    {
+     "b": "handN",
+     "a": 5
+    },
+    {
+     "b": "armF",
+     "a": 250
+    },
+    {
+     "b": "foreF",
+     "a": 240
+    },
+    {
+     "b": "handF",
+     "a": 235
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "stance_High",
+   "rx": 0.0,
+   "ry": -1.7,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 90
+    },
+    {
+     "b": "neck",
+     "a": 92
+    },
+    {
+     "b": "armN",
+     "a": 105
+    },
+    {
+     "b": "foreN",
+     "a": 95
+    },
+    {
+     "b": "handN",
+     "a": 100
+    },
+    {
+     "b": "armF",
+     "a": 290
+    },
+    {
+     "b": "foreF",
+     "a": 300
+    },
+    {
+     "b": "handF",
+     "a": 300
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "stance_Low",
+   "rx": 0.0,
+   "ry": -11.3,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 78
+    },
+    {
+     "b": "neck",
+     "a": 85
+    },
+    {
+     "b": "armN",
+     "a": 250
+    },
+    {
+     "b": "foreN",
+     "a": 235
+    },
+    {
+     "b": "handN",
+     "a": 215
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 310
+    },
+    {
+     "b": "handF",
+     "a": 310
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "stance_Forward",
+   "rx": 0.0,
+   "ry": -9.52,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 76
+    },
+    {
+     "b": "neck",
+     "a": 84
+    },
+    {
+     "b": "armN",
+     "a": 350
+    },
+    {
+     "b": "foreN",
+     "a": 356
+    },
+    {
+     "b": "handN",
+     "a": 0
+    },
+    {
+     "b": "armF",
+     "a": 230
+    },
+    {
+     "b": "foreF",
+     "a": 215
+    },
+    {
+     "b": "handF",
+     "a": 210
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 236
+    },
+    {
+     "b": "shinN",
+     "a": 250
+    },
+    {
+     "b": "footN",
+     "a": 298
+    },
+    {
+     "b": "thighF",
+     "a": 314
+    },
+    {
+     "b": "shinF",
+     "a": 258
+    },
+    {
+     "b": "footF",
+     "a": 352
+    }
+   ]
+  },
+  {
+   "name": "slashUp_windup",
+   "rx": 0.0,
+   "ry": -11.35,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 76
+    },
+    {
+     "b": "neck",
+     "a": 84
+    },
+    {
+     "b": "armN",
+     "a": 245
+    },
+    {
+     "b": "foreN",
+     "a": 225
+    },
+    {
+     "b": "handN",
+     "a": 200
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 310
+    },
+    {
+     "b": "handF",
+     "a": 310
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "slashUp_strike",
+   "rx": 6,
+   "ry": -1.83,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 92
+    },
+    {
+     "b": "neck",
+     "a": 92
+    },
+    {
+     "b": "armN",
+     "a": 380
+    },
+    {
+     "b": "foreN",
+     "a": 405
+    },
+    {
+     "b": "handN",
+     "a": 425
+    },
+    {
+     "b": "armF",
+     "a": 230
+    },
+    {
+     "b": "foreF",
+     "a": 220
+    },
+    {
+     "b": "handF",
+     "a": 215
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "slashDown_windup",
+   "rx": 0.0,
+   "ry": -2.16,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 96
+    },
+    {
+     "b": "neck",
+     "a": 94
+    },
+    {
+     "b": "armN",
+     "a": 110
+    },
+    {
+     "b": "foreN",
+     "a": 100
+    },
+    {
+     "b": "handN",
+     "a": 105
+    },
+    {
+     "b": "armF",
+     "a": 280
+    },
+    {
+     "b": "foreF",
+     "a": 290
+    },
+    {
+     "b": "handF",
+     "a": 295
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "slashDown_strike",
+   "rx": 8,
+   "ry": -9.97,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 68
+    },
+    {
+     "b": "neck",
+     "a": 80
+    },
+    {
+     "b": "armN",
+     "a": -30
+    },
+    {
+     "b": "foreN",
+     "a": -40
+    },
+    {
+     "b": "handN",
+     "a": -45
+    },
+    {
+     "b": "armF",
+     "a": 250
+    },
+    {
+     "b": "foreF",
+     "a": 262
+    },
+    {
+     "b": "handF",
+     "a": 262
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 236
+    },
+    {
+     "b": "shinN",
+     "a": 250
+    },
+    {
+     "b": "footN",
+     "a": 298
+    },
+    {
+     "b": "thighF",
+     "a": 314
+    },
+    {
+     "b": "shinF",
+     "a": 258
+    },
+    {
+     "b": "footF",
+     "a": 352
+    }
+   ]
+  },
+  {
+   "name": "pierce_windup",
+   "rx": 0.0,
+   "ry": -11.27,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 82
+    },
+    {
+     "b": "neck",
+     "a": 88
+    },
+    {
+     "b": "armN",
+     "a": 238
+    },
+    {
+     "b": "foreN",
+     "a": 170
+    },
+    {
+     "b": "handN",
+     "a": 2
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 300
+    },
+    {
+     "b": "handF",
+     "a": 300
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "pierce_strike",
+   "rx": 14,
+   "ry": -9.82,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 70
+    },
+    {
+     "b": "neck",
+     "a": 82
+    },
+    {
+     "b": "armN",
+     "a": 350
+    },
+    {
+     "b": "foreN",
+     "a": 357
+    },
+    {
+     "b": "handN",
+     "a": 0
+    },
+    {
+     "b": "armF",
+     "a": 228
+    },
+    {
+     "b": "foreF",
+     "a": 214
+    },
+    {
+     "b": "handF",
+     "a": 208
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 236
+    },
+    {
+     "b": "shinN",
+     "a": 250
+    },
+    {
+     "b": "footN",
+     "a": 298
+    },
+    {
+     "b": "thighF",
+     "a": 314
+    },
+    {
+     "b": "shinF",
+     "a": 258
+    },
+    {
+     "b": "footF",
+     "a": 352
+    }
+   ]
+  },
+  {
+   "name": "horizontal_windup",
+   "rx": 0.0,
+   "ry": -1.83,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 92
+    },
+    {
+     "b": "neck",
+     "a": 92
+    },
+    {
+     "b": "armN",
+     "a": 200
+    },
+    {
+     "b": "foreN",
+     "a": 190
+    },
+    {
+     "b": "handN",
+     "a": 185
+    },
+    {
+     "b": "armF",
+     "a": 270
+    },
+    {
+     "b": "foreF",
+     "a": 280
+    },
+    {
+     "b": "handF",
+     "a": 285
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "horizontal_strike",
+   "rx": 8,
+   "ry": -9.52,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 76
+    },
+    {
+     "b": "neck",
+     "a": 84
+    },
+    {
+     "b": "armN",
+     "a": 345
+    },
+    {
+     "b": "foreN",
+     "a": 365
+    },
+    {
+     "b": "handN",
+     "a": 370
+    },
+    {
+     "b": "armF",
+     "a": 240
+    },
+    {
+     "b": "foreF",
+     "a": 235
+    },
+    {
+     "b": "handF",
+     "a": 235
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 236
+    },
+    {
+     "b": "shinN",
+     "a": 250
+    },
+    {
+     "b": "footN",
+     "a": 298
+    },
+    {
+     "b": "thighF",
+     "a": 314
+    },
+    {
+     "b": "shinF",
+     "a": 258
+    },
+    {
+     "b": "footF",
+     "a": 352
+    }
+   ]
+  },
+  {
+   "name": "spin_windup",
+   "rx": 0.0,
+   "ry": -11.54,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 90
+    },
+    {
+     "b": "neck",
+     "a": 92
+    },
+    {
+     "b": "armN",
+     "a": 190
+    },
+    {
+     "b": "foreN",
+     "a": 185
+    },
+    {
+     "b": "handN",
+     "a": 180
+    },
+    {
+     "b": "armF",
+     "a": 205
+    },
+    {
+     "b": "foreF",
+     "a": 195
+    },
+    {
+     "b": "handF",
+     "a": 190
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "spin_strike",
+   "rx": 8,
+   "ry": -1.43,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 80
+    },
+    {
+     "b": "neck",
+     "a": 86
+    },
+    {
+     "b": "armN",
+     "a": 550
+    },
+    {
+     "b": "foreN",
+     "a": 545
+    },
+    {
+     "b": "handN",
+     "a": 540
+    },
+    {
+     "b": "armF",
+     "a": 205
+    },
+    {
+     "b": "foreF",
+     "a": 200
+    },
+    {
+     "b": "handF",
+     "a": 195
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "overhead_windup",
+   "rx": 0.0,
+   "ry": -2.59,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 100
+    },
+    {
+     "b": "neck",
+     "a": 96
+    },
+    {
+     "b": "armN",
+     "a": 95
+    },
+    {
+     "b": "foreN",
+     "a": 80
+    },
+    {
+     "b": "handN",
+     "a": 88
+    },
+    {
+     "b": "armF",
+     "a": 95
+    },
+    {
+     "b": "foreF",
+     "a": 90
+    },
+    {
+     "b": "handF",
+     "a": 90
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "overhead_strike",
+   "rx": 10,
+   "ry": -10.83,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 60
+    },
+    {
+     "b": "neck",
+     "a": 76
+    },
+    {
+     "b": "armN",
+     "a": -48
+    },
+    {
+     "b": "foreN",
+     "a": -58
+    },
+    {
+     "b": "handN",
+     "a": -68
+    },
+    {
+     "b": "armF",
+     "a": -60
+    },
+    {
+     "b": "foreF",
+     "a": -64
+    },
+    {
+     "b": "handF",
+     "a": -70
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 236
+    },
+    {
+     "b": "shinN",
+     "a": 250
+    },
+    {
+     "b": "footN",
+     "a": 298
+    },
+    {
+     "b": "thighF",
+     "a": 314
+    },
+    {
+     "b": "shinF",
+     "a": 258
+    },
+    {
+     "b": "footF",
+     "a": 352
+    }
+   ]
+  },
+  {
+   "name": "uppercut_windup",
+   "rx": 0.0,
+   "ry": -11.52,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 72
+    },
+    {
+     "b": "neck",
+     "a": 82
+    },
+    {
+     "b": "armN",
+     "a": 255
+    },
+    {
+     "b": "foreN",
+     "a": 240
+    },
+    {
+     "b": "handN",
+     "a": 225
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 305
+    },
+    {
+     "b": "handF",
+     "a": 305
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "uppercut_strike",
+   "rx": 6,
+   "ry": 15.55,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 96
+    },
+    {
+     "b": "neck",
+     "a": 94
+    },
+    {
+     "b": "armN",
+     "a": 400
+    },
+    {
+     "b": "foreN",
+     "a": 430
+    },
+    {
+     "b": "handN",
+     "a": 445
+    },
+    {
+     "b": "armF",
+     "a": 235
+    },
+    {
+     "b": "foreF",
+     "a": 225
+    },
+    {
+     "b": "handF",
+     "a": 220
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 262
+    },
+    {
+     "b": "shinN",
+     "a": 266
+    },
+    {
+     "b": "footN",
+     "a": 300
+    },
+    {
+     "b": "thighF",
+     "a": 282
+    },
+    {
+     "b": "shinF",
+     "a": 270
+    },
+    {
+     "b": "footF",
+     "a": 335
+    }
+   ]
+  },
+  {
+   "name": "sweep_windup",
+   "rx": 0.0,
+   "ry": -11.8,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 68
+    },
+    {
+     "b": "neck",
+     "a": 80
+    },
+    {
+     "b": "armN",
+     "a": 228
+    },
+    {
+     "b": "foreN",
+     "a": 212
+    },
+    {
+     "b": "handN",
+     "a": 195
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 310
+    },
+    {
+     "b": "handF",
+     "a": 312
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "sweep_strike",
+   "rx": 10,
+   "ry": -11.98,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 66
+    },
+    {
+     "b": "neck",
+     "a": 78
+    },
+    {
+     "b": "armN",
+     "a": 340
+    },
+    {
+     "b": "foreN",
+     "a": 348
+    },
+    {
+     "b": "handN",
+     "a": 352
+    },
+    {
+     "b": "armF",
+     "a": 240
+    },
+    {
+     "b": "foreF",
+     "a": 232
+    },
+    {
+     "b": "handF",
+     "a": 230
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "castFwd_windup",
+   "rx": 0.0,
+   "ry": -1.59,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 88
+    },
+    {
+     "b": "neck",
+     "a": 90
+    },
+    {
+     "b": "armN",
+     "a": 255
+    },
+    {
+     "b": "foreN",
+     "a": 215
+    },
+    {
+     "b": "handN",
+     "a": 190
+    },
+    {
+     "b": "armF",
+     "a": 270
+    },
+    {
+     "b": "foreF",
+     "a": 240
+    },
+    {
+     "b": "handF",
+     "a": 225
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "castFwd_strike",
+   "rx": 6,
+   "ry": -1.45,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 78
+    },
+    {
+     "b": "neck",
+     "a": 86
+    },
+    {
+     "b": "armN",
+     "a": 350
+    },
+    {
+     "b": "foreN",
+     "a": 357
+    },
+    {
+     "b": "handN",
+     "a": 360
+    },
+    {
+     "b": "armF",
+     "a": 332
+    },
+    {
+     "b": "foreF",
+     "a": 352
+    },
+    {
+     "b": "handF",
+     "a": 356
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "castUp_windup",
+   "rx": 0.0,
+   "ry": -11.35,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 86
+    },
+    {
+     "b": "neck",
+     "a": 90
+    },
+    {
+     "b": "armN",
+     "a": 270
+    },
+    {
+     "b": "foreN",
+     "a": 250
+    },
+    {
+     "b": "handN",
+     "a": 240
+    },
+    {
+     "b": "armF",
+     "a": 285
+    },
+    {
+     "b": "foreF",
+     "a": 270
+    },
+    {
+     "b": "handF",
+     "a": 265
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "castUp_strike",
+   "rx": 0.0,
+   "ry": 9.73,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 94
+    },
+    {
+     "b": "neck",
+     "a": 94
+    },
+    {
+     "b": "armN",
+     "a": 452
+    },
+    {
+     "b": "foreN",
+     "a": 452
+    },
+    {
+     "b": "handN",
+     "a": 452
+    },
+    {
+     "b": "armF",
+     "a": 460
+    },
+    {
+     "b": "foreF",
+     "a": 96
+    },
+    {
+     "b": "handF",
+     "a": 95
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 262
+    },
+    {
+     "b": "shinN",
+     "a": 266
+    },
+    {
+     "b": "footN",
+     "a": 300
+    },
+    {
+     "b": "thighF",
+     "a": 282
+    },
+    {
+     "b": "shinF",
+     "a": 270
+    },
+    {
+     "b": "footF",
+     "a": 335
+    }
+   ]
+  },
+  {
+   "name": "castLow_windup",
+   "rx": 0.0,
+   "ry": -11.35,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 76
+    },
+    {
+     "b": "neck",
+     "a": 84
+    },
+    {
+     "b": "armN",
+     "a": 262
+    },
+    {
+     "b": "foreN",
+     "a": 255
+    },
+    {
+     "b": "handN",
+     "a": 250
+    },
+    {
+     "b": "armF",
+     "a": 285
+    },
+    {
+     "b": "foreF",
+     "a": 280
+    },
+    {
+     "b": "handF",
+     "a": 280
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "castLow_strike",
+   "rx": 8,
+   "ry": -12.18,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 64
+    },
+    {
+     "b": "neck",
+     "a": 78
+    },
+    {
+     "b": "armN",
+     "a": 308
+    },
+    {
+     "b": "foreN",
+     "a": 322
+    },
+    {
+     "b": "handN",
+     "a": 330
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 312
+    },
+    {
+     "b": "handF",
+     "a": 318
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "castNova_windup",
+   "rx": 0.0,
+   "ry": -1.98,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 94
+    },
+    {
+     "b": "neck",
+     "a": 94
+    },
+    {
+     "b": "armN",
+     "a": 100
+    },
+    {
+     "b": "foreN",
+     "a": 98
+    },
+    {
+     "b": "handN",
+     "a": 100
+    },
+    {
+     "b": "armF",
+     "a": 110
+    },
+    {
+     "b": "foreF",
+     "a": 105
+    },
+    {
+     "b": "handF",
+     "a": 105
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 250
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 266
+    },
+    {
+     "b": "footF",
+     "a": 350
+    }
+   ]
+  },
+  {
+   "name": "castNova_strike",
+   "rx": 0.0,
+   "ry": -12.4,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 62
+    },
+    {
+     "b": "neck",
+     "a": 78
+    },
+    {
+     "b": "armN",
+     "a": -88
+    },
+    {
+     "b": "foreN",
+     "a": -90
+    },
+    {
+     "b": "handN",
+     "a": -90
+    },
+    {
+     "b": "armF",
+     "a": 272
+    },
+    {
+     "b": "foreF",
+     "a": 270
+    },
+    {
+     "b": "handF",
+     "a": 268
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 297
+    },
+    {
+     "b": "shinN",
+     "a": 246
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 302
+    },
+    {
+     "b": "shinF",
+     "a": 243
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "idle_a",
+   "rx": 0.0,
+   "ry": 0.06,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 84.5
+    },
+    {
+     "b": "neck",
+     "a": 90
+    },
+    {
+     "b": "armN",
+     "a": 294
+    },
+    {
+     "b": "foreN",
+     "a": 318
+    },
+    {
+     "b": "handN",
+     "a": 338
+    },
+    {
+     "b": "armF",
+     "a": 280
+    },
+    {
+     "b": "foreF",
+     "a": 290
+    },
+    {
+     "b": "handF",
+     "a": 290
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 268
+    },
+    {
+     "b": "shinN",
+     "a": 268
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 268
+    },
+    {
+     "b": "shinF",
+     "a": 267
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "idle_b",
+   "rx": 0.0,
+   "ry": 0.09,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 83.0
+    },
+    {
+     "b": "neck",
+     "a": 91
+    },
+    {
+     "b": "armN",
+     "a": 292
+    },
+    {
+     "b": "foreN",
+     "a": 314
+    },
+    {
+     "b": "handN",
+     "a": 333
+    },
+    {
+     "b": "armF",
+     "a": 274
+    },
+    {
+     "b": "foreF",
+     "a": 286
+    },
+    {
+     "b": "handF",
+     "a": 288
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 268
+    },
+    {
+     "b": "shinN",
+     "a": 268
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 268
+    },
+    {
+     "b": "shinF",
+     "a": 267
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "walk_0",
+   "rx": 0.0,
+   "ry": -8.84,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 80
+    },
+    {
+     "b": "neck",
+     "a": 88
+    },
+    {
+     "b": "armN",
+     "a": 289.48
+    },
+    {
+     "b": "foreN",
+     "a": 314.32
+    },
+    {
+     "b": "handN",
+     "a": 336
+    },
+    {
+     "b": "armF",
+     "a": 294.8
+    },
+    {
+     "b": "foreF",
+     "a": 304.8
+    },
+    {
+     "b": "handF",
+     "a": 304.8
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 292
+    },
+    {
+     "b": "shinN",
+     "a": 288
+    },
+    {
+     "b": "footN",
+     "a": 318
+    },
+    {
+     "b": "thighF",
+     "a": 246
+    },
+    {
+     "b": "shinF",
+     "a": 236
+    },
+    {
+     "b": "footF",
+     "a": 335
+    }
+   ]
+  },
+  {
+   "name": "walk_1",
+   "rx": 0.0,
+   "ry": 0.04,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 80
+    },
+    {
+     "b": "neck",
+     "a": 88
+    },
+    {
+     "b": "armN",
+     "a": 291.79
+    },
+    {
+     "b": "foreN",
+     "a": 315.86
+    },
+    {
+     "b": "handN",
+     "a": 336
+    },
+    {
+     "b": "armF",
+     "a": 279.4
+    },
+    {
+     "b": "foreF",
+     "a": 289.4
+    },
+    {
+     "b": "handF",
+     "a": 289.4
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 270
+    },
+    {
+     "b": "shinN",
+     "a": 272
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 300
+    },
+    {
+     "b": "shinF",
+     "a": 238
+    },
+    {
+     "b": "footF",
+     "a": 330
+    }
+   ]
+  },
+  {
+   "name": "walk_2",
+   "rx": 0.0,
+   "ry": -10.51,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 80
+    },
+    {
+     "b": "neck",
+     "a": 88
+    },
+    {
+     "b": "armN",
+     "a": 294.31
+    },
+    {
+     "b": "foreN",
+     "a": 317.54
+    },
+    {
+     "b": "handN",
+     "a": 336
+    },
+    {
+     "b": "armF",
+     "a": 262.6
+    },
+    {
+     "b": "foreF",
+     "a": 272.6
+    },
+    {
+     "b": "handF",
+     "a": 272.6
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 246
+    },
+    {
+     "b": "shinN",
+     "a": 236
+    },
+    {
+     "b": "footN",
+     "a": 300
+    },
+    {
+     "b": "thighF",
+     "a": 292
+    },
+    {
+     "b": "shinF",
+     "a": 288
+    },
+    {
+     "b": "footF",
+     "a": 342
+    }
+   ]
+  },
+  {
+   "name": "walk_3",
+   "rx": 0.0,
+   "ry": -8.5,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 80
+    },
+    {
+     "b": "neck",
+     "a": 88
+    },
+    {
+     "b": "armN",
+     "a": 288.64
+    },
+    {
+     "b": "foreN",
+     "a": 313.76
+    },
+    {
+     "b": "handN",
+     "a": 336
+    },
+    {
+     "b": "armF",
+     "a": 300.4
+    },
+    {
+     "b": "foreF",
+     "a": 310.4
+    },
+    {
+     "b": "handF",
+     "a": 310.4
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 300
+    },
+    {
+     "b": "shinN",
+     "a": 238
+    },
+    {
+     "b": "footN",
+     "a": 330
+    },
+    {
+     "b": "thighF",
+     "a": 270
+    },
+    {
+     "b": "shinF",
+     "a": 272
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "hurt_peak",
+   "rx": -6,
+   "ry": -0.56,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 104
+    },
+    {
+     "b": "neck",
+     "a": 106
+    },
+    {
+     "b": "armN",
+     "a": 228
+    },
+    {
+     "b": "foreN",
+     "a": 205
+    },
+    {
+     "b": "handN",
+     "a": 195
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 315
+    },
+    {
+     "b": "handF",
+     "a": 320
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 252
+    },
+    {
+     "b": "shinN",
+     "a": 262
+    },
+    {
+     "b": "footN",
+     "a": 300
+    },
+    {
+     "b": "thighF",
+     "a": 286
+    },
+    {
+     "b": "shinF",
+     "a": 274
+    },
+    {
+     "b": "footF",
+     "a": 345
+    }
+   ]
+  },
+  {
+   "name": "stunned",
+   "rx": 0.0,
+   "ry": -0.06,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 88
+    },
+    {
+     "b": "neck",
+     "a": 76
+    },
+    {
+     "b": "armN",
+     "a": 268
+    },
+    {
+     "b": "foreN",
+     "a": 274
+    },
+    {
+     "b": "handN",
+     "a": 300
+    },
+    {
+     "b": "armF",
+     "a": 285
+    },
+    {
+     "b": "foreF",
+     "a": 290
+    },
+    {
+     "b": "handF",
+     "a": 290
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 268
+    },
+    {
+     "b": "shinN",
+     "a": 268
+    },
+    {
+     "b": "footN",
+     "a": 313
+    },
+    {
+     "b": "thighF",
+     "a": 268
+    },
+    {
+     "b": "shinF",
+     "a": 267
+    },
+    {
+     "b": "footF",
+     "a": 348
+    }
+   ]
+  },
+  {
+   "name": "death_a",
+   "rx": -10,
+   "ry": -0.65,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 108
+    },
+    {
+     "b": "neck",
+     "a": 112
+    },
+    {
+     "b": "armN",
+     "a": 215
+    },
+    {
+     "b": "foreN",
+     "a": 190
+    },
+    {
+     "b": "handN",
+     "a": 180
+    },
+    {
+     "b": "armF",
+     "a": 330
+    },
+    {
+     "b": "foreF",
+     "a": 345
+    },
+    {
+     "b": "handF",
+     "a": 350
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 258
+    },
+    {
+     "b": "shinN",
+     "a": 268
+    },
+    {
+     "b": "footN",
+     "a": 305
+    },
+    {
+     "b": "thighF",
+     "a": 282
+    },
+    {
+     "b": "shinF",
+     "a": 272
+    },
+    {
+     "b": "footF",
+     "a": 340
+    }
+   ]
+  },
+  {
+   "name": "death_b",
+   "rx": -26,
+   "ry": -4.68,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 140
+    },
+    {
+     "b": "neck",
+     "a": 146
+    },
+    {
+     "b": "armN",
+     "a": 190
+    },
+    {
+     "b": "foreN",
+     "a": 170
+    },
+    {
+     "b": "handN",
+     "a": 165
+    },
+    {
+     "b": "armF",
+     "a": 350
+    },
+    {
+     "b": "foreF",
+     "a": 10
+    },
+    {
+     "b": "handF",
+     "a": 20
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 300
+    },
+    {
+     "b": "shinN",
+     "a": 300
+    },
+    {
+     "b": "footN",
+     "a": 330
+    },
+    {
+     "b": "thighF",
+     "a": 315
+    },
+    {
+     "b": "shinF",
+     "a": 310
+    },
+    {
+     "b": "footF",
+     "a": 340
+    }
+   ]
+  },
+  {
+   "name": "death_end",
+   "rx": -44,
+   "ry": -88.81,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 180
+    },
+    {
+     "b": "neck",
+     "a": 184
+    },
+    {
+     "b": "armN",
+     "a": 355
+    },
+    {
+     "b": "foreN",
+     "a": 350
+    },
+    {
+     "b": "handN",
+     "a": 350
+    },
+    {
+     "b": "armF",
+     "a": 340
+    },
+    {
+     "b": "foreF",
+     "a": 345
+    },
+    {
+     "b": "handF",
+     "a": 345
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 356
+    },
+    {
+     "b": "shinN",
+     "a": 352
+    },
+    {
+     "b": "footN",
+     "a": 330
+    },
+    {
+     "b": "thighF",
+     "a": 350
+    },
+    {
+     "b": "shinF",
+     "a": 346
+    },
+    {
+     "b": "footF",
+     "a": 335
+    }
+   ]
+  }
+ ],
+ "clips": [
+  {
+   "name": "Idle",
+   "length": 1.6,
+   "loop": true,
+   "keys": [
+    {
+     "t": 0,
+     "pose": "idle_a"
+    },
+    {
+     "t": 0.8,
+     "pose": "idle_b"
+    },
+    {
+     "t": 1.6,
+     "pose": "idle_a"
+    }
+   ]
+  },
+  {
+   "name": "Walk",
+   "length": 0.6,
+   "loop": true,
+   "keys": [
+    {
+     "t": 0,
+     "pose": "walk_0"
+    },
+    {
+     "t": 0.15,
+     "pose": "walk_1"
+    },
+    {
+     "t": 0.3,
+     "pose": "walk_2"
+    },
+    {
+     "t": 0.45,
+     "pose": "walk_3"
+    },
+    {
+     "t": 0.6,
+     "pose": "walk_0"
+    }
+   ]
+  },
+  {
+   "name": "Hurt",
+   "length": 0.4,
+   "loop": false,
+   "keys": [
+    {
+     "t": 0,
+     "pose": "hurt_peak"
+    },
+    {
+     "t": 0.12,
+     "pose": "hurt_peak"
+    },
+    {
+     "t": 0.4,
+     "pose": "idle_a"
+    }
+   ]
+  },
+  {
+   "name": "Stunned",
+   "length": 1.0,
+   "loop": true,
+   "keys": [
+    {
+     "t": 0,
+     "pose": "stunned"
+    },
+    {
+     "t": 0.5,
+     "pose": "idle_b"
+    },
+    {
+     "t": 1.0,
+     "pose": "stunned"
+    }
+   ]
+  },
+  {
+   "name": "Death",
+   "length": 1.1,
+   "loop": false,
+   "keys": [
+    {
+     "t": 0,
+     "pose": "hurt_peak"
+    },
+    {
+     "t": 0.18,
+     "pose": "death_a"
+    },
+    {
+     "t": 0.5,
+     "pose": "death_b"
+    },
+    {
+     "t": 1.1,
+     "pose": "death_end"
+    }
+   ]
+  }
+ ],
+ "moves": [
+  {
+   "move": "SlashUp",
+   "windup": "slashUp_windup",
+   "strike": "slashUp_strike",
+   "trail": 1.0,
+   "lunge": 3,
+   "lean": 6,
+   "follow": 0.1
+  },
+  {
+   "move": "SlashDown",
+   "windup": "slashDown_windup",
+   "strike": "slashDown_strike",
+   "trail": 1.0,
+   "lunge": 3,
+   "lean": 7,
+   "follow": 0.12,
+   "swaps": [
+    {
+     "phase": "Active",
+     "t": 0.4,
+     "view": "side"
+    },
+    {
+     "phase": "Recovery",
+     "t": 0.0,
+     "view": "back"
+    },
+    {
+     "phase": "Recovery",
+     "t": 0.7,
+     "view": "front"
+    }
+   ]
+  },
+  {
+   "move": "Pierce",
+   "windup": "pierce_windup",
+   "strike": "pierce_strike",
+   "trail": 0.4,
+   "lunge": 6,
+   "lean": 8,
+   "follow": 0.06
+  },
+  {
+   "move": "SlashHorizontal",
+   "windup": "horizontal_windup",
+   "strike": "horizontal_strike",
+   "trail": 1.0,
+   "lunge": 3,
+   "lean": 5,
+   "follow": 0.12
+  },
+  {
+   "move": "Spin",
+   "windup": "spin_windup",
+   "strike": "spin_strike",
+   "trail": 1.4,
+   "lunge": 1,
+   "lean": 3,
+   "follow": 0.1
+  },
+  {
+   "move": "Overhead",
+   "windup": "overhead_windup",
+   "strike": "overhead_strike",
+   "trail": 1.3,
+   "lunge": 3,
+   "lean": 9,
+   "follow": 0.14
+  },
+  {
+   "move": "Uppercut",
+   "windup": "uppercut_windup",
+   "strike": "uppercut_strike",
+   "trail": 1.0,
+   "lunge": 3,
+   "lean": 6,
+   "follow": 0.12
+  },
+  {
+   "move": "Sweep",
+   "windup": "sweep_windup",
+   "strike": "sweep_strike",
+   "trail": 1.0,
+   "lunge": 3,
+   "lean": 6,
+   "follow": 0.12
+  },
+  {
+   "move": "FireBolt",
+   "windup": "castFwd_windup",
+   "strike": "castFwd_strike",
+   "trail": 0.3,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "IceShard",
+   "windup": "castFwd_windup",
+   "strike": "castFwd_strike",
+   "trail": 0.3,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "LightningBolt",
+   "windup": "castFwd_windup",
+   "strike": "castFwd_strike",
+   "trail": 0.3,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "FlamePillar",
+   "windup": "castUp_windup",
+   "strike": "castUp_strike",
+   "trail": 0.6,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "IceSpike",
+   "windup": "castUp_windup",
+   "strike": "castUp_strike",
+   "trail": 0.6,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "ThunderStrike",
+   "windup": "castUp_windup",
+   "strike": "castUp_strike",
+   "trail": 0.6,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "FireWave",
+   "windup": "castLow_windup",
+   "strike": "castLow_strike",
+   "trail": 0.8,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "FrostNova",
+   "windup": "castNova_windup",
+   "strike": "castNova_strike",
+   "trail": 0.6,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "StaticNova",
+   "windup": "castNova_windup",
+   "strike": "castNova_strike",
+   "trail": 0.6,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "BlazingSlash",
+   "windup": "slashDown_windup",
+   "strike": "slashDown_strike",
+   "trail": 1.2,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "FrozenSlash",
+   "windup": "slashDown_windup",
+   "strike": "slashDown_strike",
+   "trail": 1.2,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  },
+  {
+   "move": "ThunderSlash",
+   "windup": "slashDown_windup",
+   "strike": "slashDown_strike",
+   "trail": 1.2,
+   "lunge": 0.5,
+   "lean": 3,
+   "follow": 0.05
+  }
+ ]
+}

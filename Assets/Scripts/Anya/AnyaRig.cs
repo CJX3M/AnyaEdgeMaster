@@ -1,0 +1,653 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Anya's bone rig built at runtime from JSON (bones + sprite parts) and animated with poses.
+//  - walking / idle play looping clips
+//  - every sword move blends: previous pose -> windup (startup frames) -> strike (active frames) -> exit stance (recovery)
+//    so a move with bad affinity to the previous one visibly has farther to travel, and its longer startup shows it
+//  - hits, stun and death have their own clips
+// The sprite parts are white outlines tinted per part (tints live in the rig JSON), ready to be replaced with painted art.
+public class AnyaRig : MonoBehaviour
+{
+    public int sortingBase = 10;
+    public float walkSpeedReference = 6f; // movement speed at which the walk clip plays at normal speed
+
+    class PoseArr
+    {
+        public float[] a; public float rx, ry;
+        public PoseArr(int n) { a = new float[n]; }
+        public void Set(PoseArr o) { Array.Copy(o.a, a, a.Length); rx = o.rx; ry = o.ry; }
+        // By default every bone takes the SHORT way between two angles. With raw = true the numbers are blended as they are,
+        // so a swing can go the long way round (or spin): the strike poses are written with the sweep direction already in them.
+        public static void Lerp(PoseArr x, PoseArr y, float t, PoseArr o, bool raw = false)
+        {
+            for (int i = 0; i < o.a.Length; i++) o.a[i] = raw ? Mathf.Lerp(x.a[i], y.a[i], t) : x.a[i] + Mathf.DeltaAngle(x.a[i], y.a[i]) * t;
+            o.rx = Mathf.Lerp(x.rx, y.rx, t); o.ry = Mathf.Lerp(x.ry, y.ry, t);
+        }
+    }
+
+    RigFile rig;
+    AnimFile anim;
+    float unit;
+    Transform[] bones;
+    int[] parent;
+    Vector3[] setupPos;
+    float[] absRest;
+    readonly Dictionary<string, int> boneIndex = new Dictionary<string, int>();
+    readonly Dictionary<string, PoseArr> poses = new Dictionary<string, PoseArr>();
+    readonly Dictionary<string, ClipData> clips = new Dictionary<string, ClipData>();
+    readonly Dictionary<string, MoveAnimData> moves = new Dictionary<string, MoveAnimData>();
+    readonly Dictionary<string, string> stances = new Dictionary<string, string>();
+
+    PoseArr current, from, scratch, scratch2;
+    TrailRenderer trail;
+    CombatController combat;
+    Health health;
+    Rigidbody2D rb;
+    StatusEffects status;
+
+    // One drawn part: its renderer, the images it can show per view, and (for hair / skirt) a small pendulum simulation.
+    class PartRt
+    {
+        public string name, sprite;
+        public Transform tr, img;
+        public SpriteRenderer sr;
+        public float baseAngle;
+        public int baseOrder;
+        public readonly Dictionary<string, Sprite> views = new Dictionary<string, Sprite>();
+        public readonly Dictionary<string, int> orders = new Dictionary<string, int>();
+        public string view = "front";
+        // secondary motion
+        public bool secondary; public float k, c, maxAngle, len;
+        public Vector3 fp; public Vector3 x, v, lastRest; public bool simInit;
+    }
+    readonly List<PartRt> partList = new List<PartRt>();
+    SwapKey[] curSwaps; float curSwapV;
+    readonly Dictionary<SwapKey[], SwapKey[]> sortedSwaps = new Dictionary<SwapKey[], SwapKey[]>();
+    static readonly string[] ViewNames = { "side", "back" };
+
+    // sword smear (a fading crescent between the blade tip and a point on the blade)
+    struct SmearSample { public Vector3 tip, root; public float time; }
+    readonly List<SmearSample> smear = new List<SmearSample>();
+    Transform swordTip, swordRoot;
+    Mesh smearMesh; GameObject smearGo;
+    Color smearColor = new Color(0.9f, 0.95f, 1f);
+    float smearLife = 0.2f, lastActiveP;
+    float bladeRootFrac = 0.45f;
+    Vector3 bladePivot, bladeTipLocal;
+
+    CombatController.Phase lastPhase;
+    MoveData lastMove;
+    float idleTime, walkTime, hurtLeft, deathTime;
+    bool built;
+
+    const float HurtLength = 0.4f;
+
+    // ------------------------------------------------------------------ build
+
+    void Awake()
+    {
+        combat = GetComponent<CombatController>();
+        health = GetComponent<Health>();
+        rb = GetComponent<Rigidbody2D>();
+        status = GetComponent<StatusEffects>();
+
+        var rigAsset = Resources.Load<TextAsset>("Anya/anya_rig");
+        var animAsset = Resources.Load<TextAsset>("Anya/anya_anim");
+        if (rigAsset == null || animAsset == null)
+        {
+            Debug.LogError("AnyaRig: Resources/Anya/anya_rig.json or anya_anim.json is missing (run tools/anya/build_anya.py).");
+            enabled = false;
+            return;
+        }
+        rig = JsonUtility.FromJson<RigFile>(rigAsset.text);
+        anim = JsonUtility.FromJson<AnimFile>(animAsset.text);
+        unit = rig.unit;
+
+        BuildBones();
+        BuildParts();
+        BuildPoses();
+
+        foreach (var c in anim.clips) clips[c.name] = c;
+        foreach (var m in anim.moves) moves[m.move] = m;
+        foreach (var s in anim.stances) stances[s.stance] = s.pose;
+
+        int n = bones.Length;
+        current = new PoseArr(n); from = new PoseArr(n); scratch = new PoseArr(n); scratch2 = new PoseArr(n);
+        current.Set(poses["idle_a"]);
+        Apply(current);
+
+        if (health != null)
+        {
+            health.Damaged += _ => hurtLeft = HurtLength;
+            health.Died += () => deathTime = 0f;
+        }
+        built = true;
+    }
+
+    void BuildBones()
+    {
+        var root = new GameObject("AnyaRig").transform;
+        root.SetParent(transform, false);
+        root.localScale = Vector3.one * rig.rigScale;
+
+        int n = rig.bones.Length;
+        bones = new Transform[n]; parent = new int[n]; setupPos = new Vector3[n]; absRest = new float[n];
+        for (int i = 0; i < n; i++)
+        {
+            var b = rig.bones[i];
+            boneIndex[b.name] = i;
+            parent[i] = string.IsNullOrEmpty(b.parent) ? -1 : boneIndex[b.parent];
+            var go = new GameObject(b.name);
+            go.transform.SetParent(parent[i] < 0 ? root : bones[parent[i]], false);
+            setupPos[i] = new Vector3(b.x * unit, b.y * unit, 0f);
+            go.transform.localPosition = setupPos[i];
+            absRest[i] = (parent[i] < 0 ? 0f : absRest[parent[i]]) + b.angle;
+            bones[i] = go.transform;
+        }
+    }
+
+    void BuildParts()
+    {
+        foreach (var p in rig.parts)
+        {
+            var sprite = Resources.Load<Sprite>(p.sprite == "sword" ? "Anya/sword" : "Anya/Parts/" + p.sprite);
+            if (sprite == null) { Debug.LogWarning("AnyaRig: missing sprite " + p.sprite); continue; }
+
+            // The part sits at its pivot point; the image is offset so that the pivot lands on that point.
+            var go = new GameObject(p.name).transform;
+            go.SetParent(bones[boneIndex[p.bone]], false);
+            go.localPosition = new Vector3(p.x * unit, p.y * unit, 0f);
+            go.localRotation = Quaternion.Euler(0f, 0f, p.angle);
+            go.localScale = new Vector3(p.sx, p.sy, 1f);
+
+            float sw = p.w * unit, sh = p.h * unit;
+            var img = new GameObject("img").transform;
+            img.SetParent(go, false);
+            img.localPosition = new Vector3((0.5f - p.px) * sw, (0.5f - p.py) * sh, 0f);
+            var sr = img.gameObject.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = p.tint != null && p.tint.Length >= 3 ? new Color(p.tint[0], p.tint[1], p.tint[2], 1f) : Color.white;
+            sr.sortingOrder = sortingBase + p.order;
+
+            var rt = new PartRt { name = p.name, sprite = p.sprite, tr = go, img = img, sr = sr, baseAngle = p.angle, baseOrder = sr.sortingOrder };
+            rt.views["front"] = sprite;
+            if (p.sprite != "sword")
+                foreach (var vn in ViewNames)
+                {
+                    var alt = Resources.Load<Sprite>("Anya/Parts/" + p.sprite + "__" + vn);
+                    if (alt == null) continue;
+                    if (Mathf.Abs(alt.rect.width - sprite.rect.width) > 1f || Mathf.Abs(alt.rect.height - sprite.rect.height) > 1f)
+                        Debug.LogWarning("AnyaRig: " + p.sprite + "__" + vn + " is " + alt.rect.size + " but the front image is " + sprite.rect.size + ". Use the same canvas size and pivot so the part does not jump.");
+                    rt.views[vn] = alt;
+                }
+            if (rig.viewOrders != null)
+                foreach (var vo in rig.viewOrders) if (vo.part == p.name) rt.orders[vo.view] = sortingBase + vo.order;
+            SetupSecondary(rt, p, sw, sh);
+            partList.Add(rt);
+
+            if (p.name == rig.swordPart) BuildTrail(img, sw, sh, p);
+        }
+    }
+
+    void BuildTrail(Transform img, float sw, float sh, RigPartData p)
+    {
+        var tip = new GameObject("swordTip").transform;
+        tip.SetParent(img, false);
+        tip.localPosition = new Vector3(0.5f * sw * 0.98f, (p.py - 0.5f) * sh, 0f);
+
+        swordTip = tip;
+        swordRoot = new GameObject("swordRoot").transform;
+        swordRoot.SetParent(img, false);
+        bladePivot = new Vector3((p.px - 0.5f) * sw, (p.py - 0.5f) * sh, 0f);
+        bladeTipLocal = tip.localPosition;
+        SetBladeRoot(bladeRootFrac);
+        smearGo = new GameObject("AnyaSwordSmear");
+        smearMesh = new Mesh { name = "smear" };
+        smearMesh.MarkDynamic();
+        smearGo.AddComponent<MeshFilter>().sharedMesh = smearMesh;
+        var mr = smearGo.AddComponent<MeshRenderer>();
+        mr.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
+        mr.sortingOrder = sortingBase + p.order + 4;
+
+        trail = tip.gameObject.AddComponent<TrailRenderer>();
+        trail.time = 0.16f;
+        trail.minVertexDistance = 0.02f;
+        trail.widthMultiplier = 0.18f;
+        trail.numCapVertices = 2;
+        trail.emitting = false;
+        trail.sortingOrder = sortingBase + p.order + 5;
+        trail.material = new Material(Shader.Find("Sprites/Default"));
+        var curve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
+        trail.widthCurve = curve;
+        SetTrailColor(new Color(0.9f, 0.95f, 1f));
+    }
+
+    void SetTrailColor(Color c)
+    {
+        if (trail == null) return;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(c, 0f), new GradientColorKey(c, 1f) },
+                  new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+        trail.colorGradient = g;
+    }
+
+    void BuildPoses()
+    {
+        foreach (var p in anim.poses)
+        {
+            var pa = new PoseArr(bones.Length) { rx = p.rx, ry = p.ry };
+            Array.Copy(absRest, pa.a, pa.a.Length);
+            foreach (var b in p.bones) if (boneIndex.TryGetValue(b.b, out int i)) pa.a[i] = b.a;
+            poses[p.name] = pa;
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (smearGo != null) Destroy(smearGo);
+    }
+
+    // ------------------------------------------------------------------ pose -> transforms
+
+    void Apply(PoseArr p)
+    {
+        for (int i = 0; i < bones.Length; i++)
+        {
+            float local = p.a[i] - (parent[i] < 0 ? 0f : p.a[parent[i]]);
+            bones[i].localRotation = Quaternion.Euler(0f, 0f, local);
+        }
+        bones[0].localPosition = setupPos[0] + new Vector3(p.rx, p.ry, 0f) * unit;
+    }
+
+    public static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
+    public static float EaseOut(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t); }
+
+    // Evaluates a clip into 'o'. Looping clips wrap, one-shot clips hold their last key.
+    void EvalClip(string name, float time, PoseArr o)
+    {
+        var c = clips[name];
+        float t = c.loop ? Mathf.Repeat(time, c.length) : Mathf.Min(time, c.length);
+        var keys = c.keys;
+        int k = 0;
+        while (k < keys.Length - 2 && t >= keys[k + 1].t) k++;
+        var k0 = keys[k]; var k1 = keys[Mathf.Min(k + 1, keys.Length - 1)];
+        float span = k1.t - k0.t;
+        float f = span <= 0f ? 1f : Smooth((t - k0.t) / span);
+        PoseArr.Lerp(poses[k0.pose], poses[k1.pose], f, o);
+        curSwaps = c.swaps; curSwapV = t;
+    }
+
+    // ------------------------------------------------------------------ state
+
+    void Update()
+    {
+        if (!built || LabMode) return;
+        float dt = Time.deltaTime;
+        curSwaps = null; curSwapV = 0f;
+        if (health != null && health.Dead)
+        {
+            deathTime += dt;
+            EvalClip("Death", deathTime, scratch);
+            Smoothly(scratch, dt, 30f);
+            Apply(current);
+            SetTrail(false);
+            return;
+        }
+
+        if (hurtLeft > 0f)
+        {
+            hurtLeft -= dt;
+            EvalClip("Hurt", HurtLength - hurtLeft, scratch);
+            Smoothly(scratch, dt, 40f);
+            Apply(current);
+            SetTrail(false);
+            lastPhase = CombatController.Phase.Idle; lastMove = null;
+            return;
+        }
+
+        if (status != null && status.Stunned)
+        {
+            idleTime += dt;
+            EvalClip("Stunned", idleTime, scratch);
+            Smoothly(scratch, dt, 12f);
+            Apply(current);
+            SetTrail(false);
+            return;
+        }
+
+        if (combat != null && combat.Busy && combat.current != null)
+        {
+            CombatPose(dt);
+        }
+        else
+        {
+            lastPhase = CombatController.Phase.Idle; lastMove = null;
+            SetTrail(false);
+            float speed = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
+            if (speed > 0.3f)
+            {
+                walkTime += dt * Mathf.Clamp(speed / walkSpeedReference, 0.5f, 1.5f);
+                EvalClip("Walk", walkTime, scratch);
+            }
+            else
+            {
+                idleTime += dt;
+                EvalClip("Idle", idleTime, scratch);
+            }
+            Smoothly(scratch, dt, 14f);
+        }
+
+        Apply(current);
+    }
+
+    void Smoothly(PoseArr target, float dt, float rate)
+    {
+        PoseArr.Lerp(current, target, 1f - Mathf.Exp(-rate * dt), scratch2);
+        current.Set(scratch2);
+    }
+
+    void CombatPose(float dt)
+    {
+        var move = combat.current;
+        var phase = combat.phase;
+        moves.TryGetValue(move.name, out var ma);
+
+        // A new phase or move starts: remember the pose we are leaving, and set up the trail.
+        if (phase != lastPhase || move != lastMove)
+        {
+            if (phase == CombatController.Phase.Startup) from.Set(current);
+            if (move != lastMove)
+            {
+                float width = ma != null ? ma.trail : 1f;
+                trail?.Clear();
+                ClearSmear();
+                if (trail != null) trail.widthMultiplier = 0.18f * width;
+                smearColor = move.IsMagic ? move.vfxColor : new Color(0.9f, 0.95f, 1f);
+                SetTrailColor(smearColor);
+                SetBladeRoot(Mathf.Lerp(0.8f, 0.2f, Mathf.Clamp01(width / 1.4f)));
+            }
+            lastPhase = phase; lastMove = move;
+            lastActiveP = 0f;
+        }
+
+        GetMovePoses(move, out var windup, out var strike, out var exit);
+        float p = combat.PhaseProgress;
+
+        // The sword smear is sampled finer than the frame rate, so a 3-frame swing still draws a smooth arc.
+        if (phase == CombatController.Phase.Active && swordTip != null)
+        {
+            int n = Mathf.Clamp(Mathf.CeilToInt((p - lastActiveP) * 40f), 1, 10);
+            for (int k = 1; k <= n; k++)
+            {
+                float q = Mathf.Lerp(lastActiveP, p, k / (float)n);
+                EvalCombat(phase, q, windup, strike, exit, ma, scratch);
+                Apply(scratch);
+                AddSmear(Time.time - dt * (1f - k / (float)n));
+            }
+            lastActiveP = p;
+        }
+        else if (phase == CombatController.Phase.Recovery && p < 0.3f && swordTip != null)
+        {
+            EvalCombat(phase, p, windup, strike, exit, ma, scratch);
+            Apply(scratch);
+            AddSmear(Time.time);
+        }
+
+        EvalCombat(phase, p, windup, strike, exit, ma, current);
+        SetTrail(phase == CombatController.Phase.Active || (phase == CombatController.Phase.Recovery && p < 0.3f));
+
+        // Sprite swaps: position on the move's own timeline (Startup = 0..1, Active = 1..2, Recovery = 2..3).
+        if (ma != null && ma.swaps != null && ma.swaps.Length > 0)
+        {
+            curSwaps = ma.swaps;
+            curSwapV = (phase == CombatController.Phase.Startup ? 0 : phase == CombatController.Phase.Active ? 1 : 2) + p;
+        }
+    }
+
+    // The pose of a sword move at one moment: blend between the key poses plus the body feel
+    // (pull back, lunge, lean, follow-through) from the move's data.
+    void EvalCombat(CombatController.Phase phase, float p, PoseArr windup, PoseArr strike, PoseArr exit, MoveAnimData ma, PoseArr o)
+    {
+        float lunge = ma != null ? ma.lunge : 0f, lean = ma != null ? ma.lean : 0f, follow = ma != null ? ma.follow : 0f;
+        float shift, tilt; // forward body shift, torso lean (+ = back)
+        switch (phase)
+        {
+            case CombatController.Phase.Startup:
+                PoseArr.Lerp(from, windup, Smooth(p), o);                                  // wind-up (longer when affinity is poor)
+                shift = -lunge * 0.6f * Smooth(p); tilt = lean * 0.6f * Smooth(p); break;
+            case CombatController.Phase.Active:
+                PoseArr.Lerp(windup, strike, EaseOut(p), o, true);                          // the swing keeps its direction (cw / ccw / spin)
+                shift = Mathf.Lerp(-lunge * 0.6f, lunge, EaseOut(p)); tilt = Mathf.Lerp(lean * 0.6f, -lean, EaseOut(p)); break;
+            default:
+            {
+                // recovery: starts by carrying on past the strike a little, then settles into the exit stance
+                float r = Smooth(p) - follow * Mathf.Sin(Mathf.PI * Mathf.Min(p / 0.4f, 1f));
+                PoseArr.Lerp(strike, exit, r, o);
+                shift = lunge * (1f - Smooth(p)); tilt = -lean * (1f - Smooth(p)); break;
+            }
+        }
+        o.rx += shift;
+        o.a[0] += tilt; // spine and neck lean; the arms keep their own angles, so the sword path is untouched
+        int neck = boneIndex["neck"];
+        o.a[neck] += tilt * 0.5f;
+    }
+
+    void GetMovePoses(MoveData move, out PoseArr windup, out PoseArr strike, out PoseArr exit)
+    {
+        exit = poses[stances[move.exit.ToString()]];
+        if (moves.TryGetValue(move.name, out var ma) && poses.ContainsKey(ma.windup) && poses.ContainsKey(ma.strike))
+        {
+            windup = poses[ma.windup]; strike = poses[ma.strike];
+            return;
+        }
+        // Unknown move: wind up in its entry stance and strike into its exit stance.
+        windup = poses[stances[move.entry.ToString()]];
+        strike = exit;
+    }
+
+    void SetTrail(bool on) { if (trail != null) trail.emitting = on; }
+
+    // ------------------------------------------------------------------ sprite swaps (views)
+
+    SwapKey[] Sorted(SwapKey[] keys)
+    {
+        if (sortedSwaps.TryGetValue(keys, out var sorted)) return sorted;
+        sorted = (SwapKey[])keys.Clone();
+        Array.Sort(sorted, (a, b) => SwapTime(a).CompareTo(SwapTime(b)));
+        sortedSwaps[keys] = sorted;
+        return sorted;
+    }
+
+    static float SwapTime(SwapKey k)
+    {
+        if (string.IsNullOrEmpty(k.phase)) return k.t;                 // clips: seconds
+        int ph = k.phase == "Active" ? 1 : k.phase == "Recovery" ? 2 : 0; // moves: phase + progress
+        return ph + k.t;
+    }
+
+    // Shows, for every part, the image of the view the swap keys have reached (keys only matter up to 'v').
+    void ApplyViews()
+    {
+        foreach (var part in partList) part.view = "front";
+        if (curSwaps != null)
+            foreach (var key in Sorted(curSwaps))
+            {
+                if (SwapTime(key) > curSwapV) break;
+                foreach (var part in partList)
+                    if (key.only == null || key.only.Length == 0 || Array.IndexOf(key.only, part.name) >= 0 || Array.IndexOf(key.only, part.sprite) >= 0)
+                        part.view = key.view;
+            }
+        foreach (var part in partList)
+        {
+            if (!part.views.TryGetValue(part.view, out var spr)) spr = part.views["front"];   // no image for that view: keep the front one
+            if (part.sr.sprite != spr) part.sr.sprite = spr;
+            int order = part.orders.TryGetValue(part.view, out var o) ? o : part.baseOrder;
+            if (part.sr.sortingOrder != order) part.sr.sortingOrder = order;
+        }
+    }
+
+    // ------------------------------------------------------------------ secondary motion (hair, skirt)
+
+    // Hair and skirt parts hang from their pivot like a pendulum: the free end lags behind the body and springs back.
+    void SetupSecondary(PartRt rt, RigPartData p, float sw, float sh)
+    {
+        float k, c, max;
+        if (p.sprite == "_0002_Cabello") { k = 110f; c = 6f; max = 50f; }
+        else if (p.sprite == "_0011_Falta-abierta-trasero") { k = 160f; c = 8f; max = 40f; }
+        else if (p.sprite == "_0016_Falda-Abierta-2-derecha-" || p.sprite == "_0017_Falda-abierta-2-iqzuierda") { k = 220f; c = 10f; max = 35f; }
+        else return;
+        rt.secondary = true; rt.k = k; rt.c = c; rt.maxAngle = max;
+        // free end = bottom centre of the image, measured from the pivot
+        rt.fp = new Vector3((0.5f - p.px) * sw, (0.5f - p.py) * sh - 0.5f * sh, 0f);
+    }
+
+    void UpdateSecondary(float dt)
+    {
+        if (dt <= 0f) return;
+        dt = Mathf.Min(dt, 1f / 30f);
+        const int sub = 2;
+        float h = dt / sub;
+        foreach (var part in partList)
+        {
+            if (!part.secondary) continue;
+            part.tr.localRotation = Quaternion.Euler(0f, 0f, part.baseAngle);          // rest pose, then measure
+            Vector3 pivot = part.tr.position, rest = part.tr.TransformPoint(part.fp);
+            float len = (rest - pivot).magnitude;
+            if (len < 1e-4f) continue;
+            if (!part.simInit || (part.x - rest).magnitude > len * 2.5f) { part.x = rest; part.v = Vector3.zero; part.lastRest = rest; part.simInit = true; }
+            // Damp against the rest point's own velocity: walking at a steady speed leaves no offset, only accelerations lag.
+            Vector3 restVel = (rest - part.lastRest) / dt;
+            part.lastRest = rest;
+            for (int i = 0; i < sub; i++)
+            {
+                Vector3 a = (rest - part.x) * part.k + (restVel - part.v) * part.c;
+                part.v += a * h;
+                part.x += part.v * h;
+                Vector3 d = part.x - pivot;                                           // stay a fixed distance from the pivot
+                if (d.sqrMagnitude > 1e-8f) part.x = pivot + d.normalized * len;
+            }
+            float world = Vector2.SignedAngle(rest - pivot, part.x - pivot);
+            float mirror = Mathf.Sign(part.tr.lossyScale.x * part.tr.lossyScale.y);   // a flipped character turns rotations around
+            float local = Mathf.Clamp(world * mirror, -part.maxAngle, part.maxAngle);
+            part.tr.localRotation = Quaternion.Euler(0f, 0f, part.baseAngle + local);
+        }
+    }
+
+    // ------------------------------------------------------------------ sword smear
+
+    void SetBladeRoot(float frac)
+    {
+        bladeRootFrac = frac;
+        if (swordRoot != null) swordRoot.localPosition = Vector3.Lerp(bladePivot, bladeTipLocal, frac);
+    }
+
+    void ClearSmear() { smear.Clear(); if (smearMesh != null) smearMesh.Clear(); }
+
+    void AddSmear(float time)
+    {
+        var tip = swordTip.position; var root = swordRoot.position;
+        if (smear.Count > 0 && (smear[smear.Count - 1].tip - tip).sqrMagnitude < 1e-6f) return;
+        smear.Add(new SmearSample { tip = tip, root = root, time = time });
+    }
+
+    void UpdateSmearMesh()
+    {
+        if (smearMesh == null) return;
+        float now = Time.time;
+        smear.RemoveAll(sm => now - sm.time > smearLife);
+        if (smear.Count < 2) { if (smearMesh.vertexCount > 0) smearMesh.Clear(); return; }
+        int n = smear.Count;
+        var verts = new Vector3[n * 2]; var cols = new Color[n * 2]; var tris = new int[(n - 1) * 6];
+        for (int i = 0; i < n; i++)
+        {
+            var sm = smear[i];
+            float a = Mathf.Pow(1f - Mathf.Clamp01((now - sm.time) / smearLife), 1.6f);
+            verts[i * 2] = sm.tip; verts[i * 2 + 1] = sm.root;
+            cols[i * 2] = new Color(smearColor.r, smearColor.g, smearColor.b, 0.8f * a);
+            cols[i * 2 + 1] = new Color(smearColor.r, smearColor.g, smearColor.b, 0.05f * a);
+        }
+        for (int i = 0; i < n - 1; i++)
+        {
+            int t = i * 6, v = i * 2;
+            tris[t] = v; tris[t + 1] = v + 1; tris[t + 2] = v + 2; tris[t + 3] = v + 2; tris[t + 4] = v + 1; tris[t + 5] = v + 3;
+        }
+        smearMesh.Clear();
+        smearMesh.vertices = verts; smearMesh.colors = cols; smearMesh.triangles = tris;
+        smearMesh.RecalculateBounds();
+    }
+
+    // Everything that sits on top of the animated pose runs after Update.
+    void LateUpdate()
+    {
+        if (!built) return;
+        ApplyViews();
+        if (LabMode)
+        {
+            foreach (var part in partList) if (part.secondary) { part.tr.localRotation = Quaternion.Euler(0f, 0f, part.baseAngle); part.simInit = false; }
+            return;
+        }
+        UpdateSecondary(Time.deltaTime);
+        UpdateSmearMesh();
+    }
+
+    // ------------------------------------------------------------------ Move Lab API (used by MoveLab; the game does not call these)
+
+    public bool LabMode;                                        // when true the rig only shows what the lab tells it to
+    public string[] LabBones { get { var n = new string[bones.Length]; for (int i = 0; i < n.Length; i++) n[i] = rig.bones[i].name; return n; } }
+    public IEnumerable<string> LabPoseNames => poses.Keys;
+    public IEnumerable<string> LabMoveNames => moves.Keys;
+    public bool LabHasPose(string pose) => poses.ContainsKey(pose);
+    public string LabStancePose(string stance) => stances[stance];
+    public bool LabMoveAnim(string move, out string windup, out string strike)
+    {
+        windup = strike = null;
+        if (!moves.TryGetValue(move, out var m)) return false;
+        windup = m.windup; strike = m.strike;
+        return true;
+    }
+    public float LabGetAngle(string pose, int bone) => poses[pose].a[bone];
+    public void LabSetAngle(string pose, int bone, float value) { poses[pose].a[bone] = value; }
+    public Vector2 LabGetRoot(string pose) => new Vector2(poses[pose].rx, poses[pose].ry);
+    public void LabSetRoot(string pose, Vector2 v) { poses[pose].rx = v.x; poses[pose].ry = v.y; }
+
+    // Shows the blend of two poses (t = 0 is a, t = 1 is b).
+    public void LabShow(string a, string b, float t, bool raw = false)
+    {
+        PoseArr.Lerp(poses[a], poses[b], t, current, raw);
+        Apply(current);
+    }
+
+    public void LabTrail(bool on, Color color, float widthScale)
+    {
+        if (trail == null) return;
+        if (on && !trail.emitting) trail.Clear();
+        trail.widthMultiplier = 0.3f * widthScale;
+        SetTrailColor(color);
+        trail.emitting = on;
+    }
+
+    // Serialises every pose back into the animation JSON (same format the game reads).
+    public string LabExportJson()
+    {
+        foreach (var pd in anim.poses)
+        {
+            var pa = poses[pd.name];
+            pd.rx = pa.rx; pd.ry = pa.ry;
+            foreach (var b in pd.bones) b.a = pa.a[boneIndex[b.b]];
+        }
+        return JsonUtility.ToJson(anim, true);
+    }
+
+    // Replaces the poses with the ones in a JSON text (used to discard unsaved edits).
+    public void LabReload(string json)
+    {
+        anim = JsonUtility.FromJson<AnimFile>(json);
+        poses.Clear(); clips.Clear(); moves.Clear(); stances.Clear();
+        BuildPoses();
+        foreach (var c in anim.clips) clips[c.name] = c;
+        foreach (var m in anim.moves) moves[m.move] = m;
+        foreach (var st in anim.stances) stances[st.stance] = st.pose;
+    }
+}

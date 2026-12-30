@@ -1,0 +1,23 @@
+# Mira the merchant. Opens the shop with @shop when the conversation ends.
+Mira [happy] @right: Welcome, Anya! Fresh stock today.
+Anya [neutral] @left: I could use some supplies.
+? What would you like?
+- "Show me what you have." -> shop
+- "Just saying hello." -> chat
+- "Never mind." -> bye
+
+:shop
+Mira [happy]: Take your time.
+@shop health_potion_small health_potion mana_potion antidote burn_salve smelling_salts panacea
+@end
+
+:chat
+Mira [embarrassed]: Oh! Well... it's nice to see a friendly face. Business has been slow since the disappearances.
+Anya [sad]: I know. I'm trying to change that.
+Mira [surprised]: Really? Then be careful. I heard noises from the old chapel at night.
+@flag heard_chapel_rumor
+@end
+
+:bye
+Mira [neutral]: Come back any time.
+@end

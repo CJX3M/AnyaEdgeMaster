@@ -1,0 +1,649 @@
+{
+ "unit": 0.01,
+ "rigScale": 0.6,
+ "swordPart": "sword",
+ "bones": [
+  {
+   "name": "spine",
+   "parent": "",
+   "x": -3.246,
+   "y": 177.192,
+   "angle": 84.48,
+   "length": 62.13
+  },
+  {
+   "name": "neck",
+   "parent": "spine",
+   "x": 58.237,
+   "y": -1.651,
+   "angle": 5.52,
+   "length": 80.06
+  },
+  {
+   "name": "armN",
+   "parent": "spine",
+   "x": 38.919,
+   "y": 33.575,
+   "angle": 178.497,
+   "length": 44.18
+  },
+  {
+   "name": "foreN",
+   "parent": "armN",
+   "x": 47.169,
+   "y": 0.272,
+   "angle": 3.51,
+   "length": 34.01
+  },
+  {
+   "name": "handN",
+   "parent": "foreN",
+   "x": 35.955,
+   "y": 2.058,
+   "angle": 37.222,
+   "length": 25.81
+  },
+  {
+   "name": "armF",
+   "parent": "spine",
+   "x": 46.516,
+   "y": -22.051,
+   "angle": 193.351,
+   "length": 47.68
+  },
+  {
+   "name": "foreF",
+   "parent": "armF",
+   "x": 49.983,
+   "y": 1.636,
+   "angle": 10.139,
+   "length": 26.57
+  },
+  {
+   "name": "handF",
+   "parent": "foreF",
+   "x": 29.393,
+   "y": -1.016,
+   "angle": 0.184,
+   "length": 23.41
+  },
+  {
+   "name": "hips",
+   "parent": "spine",
+   "x": -20.828,
+   "y": -3.348,
+   "angle": 184.937,
+   "length": 46.01
+  },
+  {
+   "name": "thighN",
+   "parent": "hips",
+   "x": 7.694,
+   "y": -14.171,
+   "angle": 358.755,
+   "length": 66.0
+  },
+  {
+   "name": "shinN",
+   "parent": "thighN",
+   "x": 68.0,
+   "y": -1.0,
+   "angle": 0.0,
+   "length": 56.0
+  },
+  {
+   "name": "footN",
+   "parent": "shinN",
+   "x": 61.0,
+   "y": 2.0,
+   "angle": 45.0,
+   "length": 31.11
+  },
+  {
+   "name": "thighF",
+   "parent": "hips",
+   "x": 8.302,
+   "y": 13.823,
+   "angle": 358.755,
+   "length": 65.0
+  },
+  {
+   "name": "shinF",
+   "parent": "thighF",
+   "x": 73.0,
+   "y": 1.0,
+   "angle": 358.877,
+   "length": 51.01
+  },
+  {
+   "name": "footF",
+   "parent": "shinF",
+   "x": 52.01,
+   "y": 0.02,
+   "angle": 80.948,
+   "length": 39.62
+  }
+ ],
+ "parts": [
+  {
+   "name": "_0039_Brazo-Izquierdo",
+   "sprite": "_0039_Brazo-Izquierdo",
+   "bone": "foreF",
+   "order": 0,
+   "x": -14.04,
+   "y": -12.596,
+   "angle": 91.398,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": -0.0273,
+   "py": 1.005,
+   "w": 54,
+   "h": 99,
+   "tint": [
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "name": "_0038_Mano-Izquierda",
+   "sprite": "_0038_Mano-Izquierda",
+   "bone": "handF",
+   "order": 10,
+   "x": -11.352,
+   "y": -2.204,
+   "angle": 62.979,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.2676,
+   "py": 0.9344,
+   "w": 71,
+   "h": 61,
+   "tint": [
+    1.0,
+    0.87,
+    0.77
+   ]
+  },
+  {
+   "name": "_0040_AnteBrazo-Izquierdo",
+   "sprite": "_0040_AnteBrazo-Izquierdo",
+   "bone": "armF",
+   "order": 20,
+   "x": -3.606,
+   "y": 2.07,
+   "angle": 95.151,
+   "sx": -0.4001,
+   "sy": 0.4,
+   "px": 0.1875,
+   "py": 0.9569,
+   "w": 48,
+   "h": 116,
+   "tint": [
+    0.78,
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "name": "_0027_Abdomen",
+   "sprite": "_0027_Abdomen",
+   "bone": "spine",
+   "order": 30,
+   "x": -3.951,
+   "y": -1.797,
+   "angle": 276.32,
+   "sx": 0.4198,
+   "sy": 0.4,
+   "px": 0.4833,
+   "py": 0.5536,
+   "w": 120,
+   "h": 56,
+   "tint": [
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "name": "_0029_Cuerpo",
+   "sprite": "_0029_Cuerpo",
+   "bone": "spine",
+   "order": 40,
+   "x": 0.264,
+   "y": 1.551,
+   "angle": 273.349,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.5432,
+   "py": 0.0654,
+   "w": 162,
+   "h": 153,
+   "tint": [
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "name": "_0004_Cabeza",
+   "sprite": "_0004_Cabeza",
+   "bone": "neck",
+   "order": 50,
+   "x": -3.768,
+   "y": 3.051,
+   "angle": 270.068,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.503,
+   "py": 0.0223,
+   "w": 152,
+   "h": 163,
+   "tint": [
+    1.0,
+    0.87,
+    0.77
+   ]
+  },
+  {
+   "name": "_0003_Tiara",
+   "sprite": "_0003_Tiara",
+   "bone": "neck",
+   "order": 60,
+   "x": 39.488,
+   "y": 33.859,
+   "angle": 268.695,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.0,
+   "py": 1.0,
+   "w": 157,
+   "h": 34,
+   "tint": [
+    0.95,
+    0.8,
+    0.4
+   ]
+  },
+  {
+   "name": "_0002_Cabello",
+   "sprite": "_0002_Cabello",
+   "bone": "neck",
+   "order": 70,
+   "x": 63.946,
+   "y": 36.102,
+   "angle": 268.695,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.0,
+   "py": 1.0,
+   "w": 169,
+   "h": 186,
+   "tint": [
+    0.96,
+    0.62,
+    0.72
+   ]
+  },
+  {
+   "name": "_0033_Muslo-Izuiqerdo",
+   "sprite": "_0033_Muslo-Izuiqerdo",
+   "bone": "thighF",
+   "order": 80,
+   "x": 16.258,
+   "y": -4.631,
+   "angle": 89.113,
+   "sx": 0.4145,
+   "sy": 0.4264,
+   "px": 0.3382,
+   "py": 0.7468,
+   "w": 68,
+   "h": 158,
+   "tint": [
+    0.92,
+    0.8,
+    0.74
+   ]
+  },
+  {
+   "name": "_0032_Bota-Izquierda",
+   "sprite": "_0032_Bota-Izquierda",
+   "bone": "shinF",
+   "order": 90,
+   "x": -13.994,
+   "y": -1.707,
+   "angle": 90.236,
+   "sx": 0.4,
+   "sy": 0.4468,
+   "px": 0.4167,
+   "py": 0.9857,
+   "w": 72,
+   "h": 140,
+   "tint": [
+    0.55,
+    0.38,
+    0.3
+   ]
+  },
+  {
+   "name": "_0028_caderas",
+   "sprite": "_0028_caderas",
+   "bone": "hips",
+   "order": 100,
+   "x": -8.396,
+   "y": -1.841,
+   "angle": 88.546,
+   "sx": 0.4078,
+   "sy": 0.4,
+   "px": 0.5118,
+   "py": 0.9464,
+   "w": 127,
+   "h": 112,
+   "tint": [
+    0.6,
+    0.42,
+    0.34
+   ]
+  },
+  {
+   "name": "_0023_MusloDerecho",
+   "sprite": "_0023_MusloDerecho",
+   "bone": "thighN",
+   "order": 110,
+   "x": 9.204,
+   "y": -1.346,
+   "angle": 89.113,
+   "sx": 0.4406,
+   "sy": 0.4,
+   "px": 0.4706,
+   "py": 0.9012,
+   "w": 68,
+   "h": 162,
+   "tint": [
+    0.92,
+    0.8,
+    0.74
+   ]
+  },
+  {
+   "name": "_0022_Bota-Derecha",
+   "sprite": "_0022_Bota-Derecha",
+   "bone": "shinN",
+   "order": 120,
+   "x": -7.225,
+   "y": -2.664,
+   "angle": 89.113,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.3444,
+   "py": 0.9784,
+   "w": 90,
+   "h": 185,
+   "tint": [
+    0.55,
+    0.38,
+    0.3
+   ]
+  },
+  {
+   "name": "_0007_AnteBrazo-Derecho",
+   "sprite": "_0007_AnteBrazo-Derecho",
+   "bone": "armN",
+   "order": 130,
+   "x": 0.033,
+   "y": 4.565,
+   "angle": 91.285,
+   "sx": 0.4,
+   "sy": 0.4119,
+   "px": 0.7755,
+   "py": 0.8291,
+   "w": 49,
+   "h": 117,
+   "tint": [
+    0.78,
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "name": "_0006_Brazo-Derecho",
+   "sprite": "_0006_Brazo-Derecho",
+   "bone": "foreN",
+   "order": 140,
+   "x": -13.244,
+   "y": 0.655,
+   "angle": 92.048,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.5323,
+   "py": 0.964,
+   "w": 62,
+   "h": 111,
+   "tint": [
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "name": "_0005_Mano-derecha",
+   "sprite": "_0005_Mano-derecha",
+   "bone": "handN",
+   "order": 150,
+   "x": -9.987,
+   "y": 5.46,
+   "angle": 47.408,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.1553,
+   "py": 0.8429,
+   "w": 161,
+   "h": 70,
+   "tint": [
+    1.0,
+    0.87,
+    0.77
+   ]
+  },
+  {
+   "name": "_0031_Pie-Izquierdo",
+   "sprite": "_0031_Pie-Izquierdo",
+   "bone": "footF",
+   "order": 160,
+   "x": -2.623,
+   "y": 11.454,
+   "angle": 9.288,
+   "sx": 0.3293,
+   "sy": 0.4,
+   "px": 0.2197,
+   "py": 0.9844,
+   "w": 132,
+   "h": 64,
+   "tint": [
+    0.55,
+    0.38,
+    0.3
+   ]
+  },
+  {
+   "name": "_0020_Pie-Derecho",
+   "sprite": "_0020_Pie-Derecho",
+   "bone": "footN",
+   "order": 170,
+   "x": -9.333,
+   "y": 1.449,
+   "angle": 44.113,
+   "sx": 0.3604,
+   "sy": 0.3233,
+   "px": 0.181,
+   "py": 0.9765,
+   "w": 105,
+   "h": 85,
+   "tint": [
+    0.55,
+    0.38,
+    0.3
+   ]
+  },
+  {
+   "name": "skirtBack",
+   "sprite": "_0011_Falta-abierta-trasero",
+   "bone": "spine",
+   "order": 15,
+   "x": -35.39,
+   "y": 0.352,
+   "angle": -84.48,
+   "sx": 0.42,
+   "sy": 0.42,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 154,
+   "h": 150,
+   "tint": [
+    0.88,
+    0.5,
+    0.6
+   ]
+  },
+  {
+   "name": "chestArmor",
+   "sprite": "_0012_Armadura",
+   "bone": "spine",
+   "order": 85,
+   "x": 27.703,
+   "y": 2.431,
+   "angle": -84.48,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 145,
+   "h": 106,
+   "tint": [
+    0.78,
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "name": "belt",
+   "sprite": "_0015_cinturon",
+   "bone": "spine",
+   "order": 205,
+   "x": -6.043,
+   "y": -1.836,
+   "angle": -84.48,
+   "sx": 0.42,
+   "sy": 0.42,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 132,
+   "h": 14,
+   "tint": [
+    0.55,
+    0.38,
+    0.3
+   ]
+  },
+  {
+   "name": "skirtPanelF",
+   "sprite": "_0017_Falda-abierta-2-iqzuierda",
+   "bone": "thighF",
+   "order": 195,
+   "x": 5.688,
+   "y": 0.361,
+   "angle": -628.171,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 36,
+   "h": 144,
+   "tint": [
+    0.95,
+    0.6,
+    0.68
+   ]
+  },
+  {
+   "name": "skirtPanelN",
+   "sprite": "_0016_Falda-Abierta-2-derecha-",
+   "bone": "thighN",
+   "order": 235,
+   "x": 8.452,
+   "y": 4.437,
+   "angle": -628.171,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 111,
+   "h": 148,
+   "tint": [
+    0.95,
+    0.6,
+    0.68
+   ]
+  },
+  {
+   "name": "kneeF",
+   "sprite": "_0030_RodillraIzquierda",
+   "bone": "shinF",
+   "order": 185,
+   "x": -3.269,
+   "y": -0.66,
+   "angle": -987.048,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 59,
+   "h": 68,
+   "tint": [
+    0.78,
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "name": "kneeN",
+   "sprite": "_0021_RodilleraDerecha",
+   "bone": "shinN",
+   "order": 245,
+   "x": -2.353,
+   "y": 0.26,
+   "angle": -628.171,
+   "sx": 0.4,
+   "sy": 0.4,
+   "px": 0.5,
+   "py": 0.5,
+   "w": 64,
+   "h": 64,
+   "tint": [
+    0.78,
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "name": "sword",
+   "sprite": "sword",
+   "bone": "handN",
+   "order": 305,
+   "x": 1.109,
+   "y": -1.942,
+   "angle": 0.0,
+   "sx": 0.34,
+   "sy": 0.34,
+   "px": 0.226,
+   "py": 0.539,
+   "w": 420,
+   "h": 141,
+   "tint": [
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

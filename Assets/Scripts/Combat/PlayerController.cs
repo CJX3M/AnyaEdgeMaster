@@ -54,6 +54,8 @@ public class PlayerController : MonoBehaviour
             if (Mathf.Abs(input.move.x) > 0.1f) combat.facing = input.move.x > 0 ? 1 : -1;
             rb.linearVelocity = new Vector2(input.move.x * speed, rb.linearVelocity.y);
         }
+        else if (anya != null && anya.MoveStep(out float dx))
+            rb.linearVelocity = new Vector2(combat.facing * dx / Time.fixedDeltaTime, rb.linearVelocity.y);   // the feet decide how far she goes
         else rb.linearVelocity = new Vector2(rb.linearVelocity.x * 0.85f, rb.linearVelocity.y);
         var s0 = transform.localScale; transform.localScale = new Vector3(Mathf.Abs(s0.x) * combat.facing, s0.y, s0.z);
     }

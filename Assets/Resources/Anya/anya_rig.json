@@ -2,6 +2,8 @@
  "unit": 0.01,
  "rigScale": 0.6,
  "swordPart": "sword",
+ "swordTipX": 0.5,
+ "swordTipY": 0.0124,
  "baseView": "side",
  "faceNames": [
   "grito",

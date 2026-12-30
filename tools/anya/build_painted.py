@@ -254,7 +254,7 @@ def build_rig(sole_y):
     part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_puno_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
     views, orders, joints = build_views(bones, parts, absr)
-    return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", baseView="side", faceNames=FACES, viewNames=["front", "front34", "back34", "back"],
+    return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", swordTipX=.5, swordTipY=round(1 - 478 / 484, 5), baseView="side", faceNames=FACES, viewNames=["front", "front34", "back34", "back"],
                 bones=bones, parts=parts, views=views, viewOrders=orders, viewBones=joints)
 
 

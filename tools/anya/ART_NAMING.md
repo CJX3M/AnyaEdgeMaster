@@ -60,6 +60,26 @@ Imágenes: `cabeza__<cara>.png` (perfil) y `cabeza__front34__<cara>.png`, con el
 - `Hurt` y `Stunned` usan `dolor`. `Death` pasa de `dolor` a `desmayo` en el segundo 0.5.
 - Los valores se cambian en `CLIP_FACES` y `MOVE_FACES` de `build_painted.py`.
 
+## Ataques por keyframes (`keys` en `anya_anim.json`)
+
+Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strike`. Va de la pose en que estaba a cada keyframe y termina en la postura de salida del movimiento.
+
+```json
+"keys": [
+  {"phase":"Startup","t":0.9,"pose":"basico_1","view":"front34","face":"esfuerzo","plant":"footN"},
+  {"phase":"Active","t":0.45,"pose":"basico_2","view":"","face":"grito","ease":"in","plant":"footN"},
+  {"phase":"Recovery","t":0.1,"pose":"basico_3","view":"back34","plant":"footN","blade":0.55,"tip":"lejos","armBehind":true}
+]
+```
+
+- `view` y `face`: dibujo del cuerpo y expresión en ese keyframe (vista vacía = perfil). Cambian a mitad del camino.
+- `plant`: pie que no se mueve del suelo hasta llegar a ese keyframe (`footN` derecho, `footF` izquierdo). El personaje avanza lo que marque ese pie y **se queda donde termina**. Sustituye a `stepForward`.
+- `blade`: largo con que se ve la espada (1 = entera, 0.3 = casi de punta). `tip`: `cerca` si la punta viene hacia la cámara, `lejos` si se aleja. Las imágenes `espada__z_cerca` y `espada__z_lejos` las hace `turn_sword.py`.
+- `armBehind`: el brazo de la espada pasa por detrás del cuerpo.
+- `ease`: `in`, `out`, `linear` o vacío (suave).
+
+`python tools/anya/preview_attack.py tools/anya/borradores/ataque_sencillo.json salida` dibuja un ataque en PNG y GIF sin abrir Unity. Lo que está en `borradores/` no se usa en el juego.
+
 ## Retratos
 
 `Assets/Resources/Portraits/Anya/<emocion>.png`. Hay: `neutral`, `happy`, `sad`, `surprised`, `angry`, `determined`, `annoyed`, `joyful_tears`. Faltan `worried` y `embarrassed`; mientras tanto se muestra `neutral`.

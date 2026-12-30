@@ -34,6 +34,7 @@ public class RigFile
 {
     public float unit, rigScale;
     public string swordPart;
+    public float swordTipX, swordTipY;   // blade tip on the sword image, 0..1 from the bottom left
     public string baseView;       // the view drawn by the plain file names ("side" for the painted art); empty = "front"
     public string[] faceNames;    // expressions to look for
     public string[] viewNames;    // the other views to look for: <sprite>__<view>.png; empty = side, back
@@ -66,6 +67,24 @@ public class RigFile
 [Serializable] public class ClipData { public string name; public float length; public bool loop, linear; public float stride; public KeyData[] keys; public SwapKey[] swaps; public FaceKey[] faces; }
 [Serializable] public class StanceData { public string stance, pose; }
 
+// One keyframe of a sword move. A move with "keys" goes: pose it starts from -> key 1 -> key 2 ... -> exit stance of the move,
+// and then windup, strike, lunge, lean and follow are not used.
+//  phase, t - when the pose is reached: Startup | Active | Recovery and 0..1 inside it
+//  pose     - name of the pose
+//  view     - drawing of the body in this key (front34, back34...; empty = side). It changes halfway on the way to the key.
+//  face     - expression in this key (if no key has one, the move uses its faces or moveFaces)
+//  ease     - how it gets there: in (speeds up), out (brakes), linear; empty = soft at both ends
+//  raw      - turn every bone by the numbers as written instead of the short way round
+//  plant    - foot that stays on its spot on the way to this key (footN right, footF left): the character is moved so that
+//             it does not slide, and she stays where the move takes her. Replaces MoveData.stepForward.
+//  blade    - length the sword is seen with: 1 = whole, 0.3 = almost pointing at (or away from) the camera; 0 = 1
+//  tip      - "cerca" = the tip comes towards the camera (drawn bigger), "lejos" = it goes away (smaller)
+//  armBehind- the sword arm is drawn behind the body
+[Serializable] public class MoveKeyData
+{
+    public string phase, pose, view, face, ease, plant, tip; public float t, blade; public bool raw, armBehind;
+}
+
 // How one sword move is animated: pose at the end of the startup, pose at the end of the active frames.
 // The pose it recovers into is the move's exit stance (see MoveData).
 // Body feel (all optional, 0 = none):
@@ -74,7 +93,7 @@ public class RigFile
 //  follow - how much the swing overshoots the strike pose before settling (0.1 = 10 % of the way to the exit stance)
 //  swaps  - sprite swaps during the move (see SwapKey)
 //  faces  - expressions during the move (see FaceKey); empty = AnimFile.moveFaces
-[Serializable] public class MoveAnimData { public string move, windup, strike; public float trail, lunge, lean, follow; public SwapKey[] swaps; public FaceKey[] faces; }
+[Serializable] public class MoveAnimData { public string move, windup, strike; public float trail, lunge, lean, follow; public SwapKey[] swaps; public FaceKey[] faces; public MoveKeyData[] keys; }
 
 [Serializable]
 public class AnimFile

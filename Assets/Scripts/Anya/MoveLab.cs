@@ -26,6 +26,7 @@ public class MoveLab : MonoBehaviour
     bool playing = true, loop = true;
     float speed = 0.5f, frame, holdFrames;
     Edit edit = Edit.Playback;
+    int editKey;                 // which keyframe, when the move has keys and edit is Windup
     Vector2 scrollMoves, scrollBones;
     string toast; float toastUntil;
     bool dirty;
@@ -98,12 +99,16 @@ public class MoveLab : MonoBehaviour
     string FromPose => prev >= 0 ? rig.LabStancePose(entries[prev].exit.ToString()) : rig.LabHasPose("combat_idle_a") ? "combat_idle_a" : "idle_a";
     string ExitPose => rig.LabStancePose(Cur.exit.ToString());
 
+    MoveKeyData[] Keys => rig.LabKeys(Cur.name);   // null for moves made of windup + strike
+
     string PoseFor(Edit e)
     {
         rig.LabMoveAnim(Cur.name, out var windup, out var strike);
         switch (e)
         {
-            case Edit.Windup: return windup;
+            case Edit.Windup:
+                var keys = Keys;
+                return keys != null ? keys[Mathf.Clamp(editKey, 0, keys.Length - 1)].pose : windup;
             case Edit.Strike: return strike;
             case Edit.Exit: return ExitPose;
             default: return FromPose;
@@ -133,6 +138,7 @@ public class MoveLab : MonoBehaviour
 
         if (edit != Edit.Playback)
         {
+            if (edit == Edit.Windup && Keys != null) { rig.LabShowKey(Cur.name, Mathf.Clamp(editKey, 0, Keys.Length - 1)); return; }
             var pose = PoseFor(edit);
             rig.LabShow(pose, pose, 0f);
             return;
@@ -140,6 +146,13 @@ public class MoveLab : MonoBehaviour
 
         int s = StartupFrames, a = Cur.active;
         Color tc = Cur.data != null && Cur.data.IsMagic ? Cur.data.vfxColor : new Color(0.9f, 0.95f, 1f);
+        float pos = frame < s ? frame / Mathf.Max(1, s) : frame < s + a ? 1f + (frame - s) / Mathf.Max(1, a) : 2f + (frame - s - a) / Mathf.Max(1, Cur.recovery);
+        if (Keys != null)
+        {
+            rig.LabShowKeyed(Cur.name, FromPose, ExitPose, pos);
+            if (pos >= 1f && pos < 2.3f) rig.LabTrail(true, tc, 1f);
+            return;
+        }
         if (frame < s)
             rig.LabShow(FromPose, windup, AnyaRig.Smooth(frame / Mathf.Max(1, s)));
         else if (frame < s + a)
@@ -153,6 +166,7 @@ public class MoveLab : MonoBehaviour
             rig.LabShow(strike, ExitPose, AnyaRig.Smooth(p));
             if (p < 0.3f) rig.LabTrail(true, tc, 1f);
         }
+        rig.LabMoveTime(Cur.name, pos);
     }
 
     // ---------------------------------------------------------------- UI
@@ -234,15 +248,15 @@ public class MoveLab : MonoBehaviour
         // which drawing of Anya to look at (only the views that have images) and with which face
         if (viewNames == null)
         {
-            viewNames = rig.LabViewNames;
-            faceNames = new List<string>(rig.LabFaceNames); faceNames.Insert(0, "normal");
+            viewNames = rig.LabViewNames; viewNames.Insert(0, "auto");          // auto = what the game shows
+            faceNames = new List<string>(rig.LabFaceNames); faceNames.InsertRange(0, new[] { "auto", "normal" });
         }
         GUI.Label(new Rect(20, 488, 250, 22), "View:", label);
         int v = Choose(508, viewNames, viewNames.IndexOf(rig.LabView));
-        if (v >= 0) rig.LabView = viewNames[v];
+        if (v >= 0) rig.LabView = v == 0 ? "" : viewNames[v];
         GUI.Label(new Rect(20, 546, 250, 22), "Face:", label);
-        int f = Choose(566, faceNames, faceNames.IndexOf(rig.LabFace));
-        if (f >= 0) rig.LabFace = f == 0 ? "" : faceNames[f];
+        int f = Choose(566, faceNames, rig.LabFace == "" ? 1 : faceNames.IndexOf(rig.LabFace));
+        if (f >= 0) rig.LabFace = f == 0 ? null : f == 1 ? "" : faceNames[f];
     }
 
     // One row of buttons; returns the one clicked, or -1. 'on' below 0 lights the first.
@@ -267,13 +281,20 @@ public class MoveLab : MonoBehaviour
         Fill(new Rect(x, 10, 390, 600), new Color(0.05f, 0.06f, 0.12f, 0.88f));
         GUI.Label(new Rect(x + 10, 14, 360, 26), "POSE EDITOR", big);
 
-        string[] titles = { "Playback", "Windup", "Strike", "Exit stance", "From pose" };
-        int cur = (int)edit;
-        for (int i = 0; i < titles.Length; i++)
+        // a move made of keyframes has one tab per key instead of Windup and Strike
+        var titles = new List<string> { "Playback" }; var tabs = new List<Edit> { Edit.Playback };
+        int keyCount = Keys != null ? Keys.Length : 0;
+        for (int k = 0; k < keyCount; k++) { titles.Add("Key " + (k + 1)); tabs.Add(Edit.Windup); }
+        if (keyCount == 0) { titles.Add("Windup"); tabs.Add(Edit.Windup); titles.Add("Strike"); tabs.Add(Edit.Strike); }
+        else if (edit == Edit.Strike) edit = Edit.Windup;
+        titles.Add("Exit stance"); tabs.Add(Edit.Exit); titles.Add("From pose"); tabs.Add(Edit.From);
+        int cur = edit == Edit.Windup && keyCount > 0 ? 1 + Mathf.Clamp(editKey, 0, keyCount - 1) : tabs.IndexOf(edit);
+        float tabW = 380f / titles.Count;
+        for (int i = 0; i < titles.Count; i++)
         {
             var prevBg = GUI.backgroundColor;
             GUI.backgroundColor = cur == i ? new Color(1f, 0.85f, 0.3f) : new Color(0.6f, 0.65f, 0.85f);
-            if (GUI.Button(new Rect(x + 10 + i * 76f, 44f, 72f, 28f), titles[i], button)) { edit = (Edit)i; if (edit != Edit.Playback) playing = false; }
+            if (GUI.Button(new Rect(x + 6 + i * tabW, 44f, tabW - 4f, 28f), titles[i], button)) { edit = tabs[i]; editKey = i - 1; if (edit != Edit.Playback) playing = false; }
             GUI.backgroundColor = prevBg;
         }
 
@@ -297,7 +318,7 @@ public class MoveLab : MonoBehaviour
             string txt = GUILayout.TextField(Mathf.Round(na * 10f) / 10f + "", GUILayout.Width(56f));
             if (float.TryParse(txt, out float parsed)) na = parsed;
             GUILayout.EndHorizontal();
-            if (!Mathf.Approximately(na, a)) { rig.LabSetAngle(pose, i, na); dirty = true; }
+            if (!Mathf.Approximately(na, a)) { rig.LabSetAngle(pose, i, na); rig.LabPosesChanged(); dirty = true; }
         }
         var root = rig.LabGetRoot(pose);
         GUILayout.Space(6f);
@@ -308,7 +329,7 @@ public class MoveLab : MonoBehaviour
         GUILayout.Label("y", small, GUILayout.Width(12f));
         float ny = GUILayout.HorizontalSlider(root.y, -80f, 80f, GUILayout.Width(150f));
         GUILayout.EndHorizontal();
-        if (!Mathf.Approximately(nx, root.x) || !Mathf.Approximately(ny, root.y)) { rig.LabSetRoot(pose, new Vector2(nx, ny)); dirty = true; }
+        if (!Mathf.Approximately(nx, root.x) || !Mathf.Approximately(ny, root.y)) { rig.LabSetRoot(pose, new Vector2(nx, ny)); rig.LabPosesChanged(); dirty = true; }
         GUILayout.EndScrollView();
         GUILayout.EndArea();
 

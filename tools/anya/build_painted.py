@@ -247,7 +247,7 @@ def build_rig(sole_y):
     part("vaina_con_espada", "hips", -132 - H, mode="city", **sheath); part("vaina_vacia", "hips", -132 - H, mode="combat", **sheath)
     part("sobrefalda_lejos", "hips", -H, off=on("hips", (4, 0), H), spring=(170, 9, 22))
     for s, o in (("F", "lejos"), ("N", "cerca")):
-        part("pie_" + o, "foot" + s, -FLAT[s]); part("muslo_" + o, "thigh" + s); part("bota_" + o, "shin" + s)
+        part("pie_" + o, "foot" + s, -FLAT[s]); part("bota_" + o, "shin" + s); part("muslo_" + o, "thigh" + s)      # the leg always over the boot
         part("rodillera_" + o, "shin" + s, -270, off=on("shin", (6, 4), 270))
     part("falda", "hips", -H, off=on("hips", (1, -2), H), spring=(260, 13, 10))
     part("sobrefalda_cerca", "hips", -H, off=on("hips", (-1, 0), H), spring=(170, 9, 22))

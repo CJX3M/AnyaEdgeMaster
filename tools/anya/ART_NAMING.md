@@ -17,6 +17,7 @@ Las piezas están en `Assets/Resources/Anya/Parts/`. La vista base es **de perfi
 - Si tiene otro tamaño, se agrega su colocación en `views` de `anya_rig.json`: `{"part":"torso","view":"front34","x":0,"y":0,"angle":0,"sx":0.37,"sy":0.37,"px":0.5,"py":0.1,"w":120,"h":200}`.
 - Si en esa vista los hombros, el cuello o las caderas van en otro sitio, se indica en `viewBones`: `{"bone":"armN","view":"front34","x":48,"y":-20}`. Se aplica cuando el `torso` muestra esa vista.
 - `views`, `viewOrders` y `viewBones` los escribe `build_painted.py` desde sus tablas `VIEWS`, `VIEW_ORDER` y `VIEW_JOINTS`; los cambios se hacen ahí.
+- Las piernas (`muslo`) van siempre encima de las botas, y la rodillera encima de las dos.
 - El orden de dibujado por vista va en `viewOrders`: `{"part":"sword","view":"back34","order":10}`.
 
 ## Piezas

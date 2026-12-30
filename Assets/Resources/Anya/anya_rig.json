@@ -318,31 +318,10 @@
    "mode": ""
   },
   {
-   "name": "muslo_lejos",
-   "sprite": "muslo_lejos",
-   "bone": "thighF",
-   "order": 80,
-   "x": 0.0,
-   "y": 0.0,
-   "angle": 90.409,
-   "sx": 0.4371,
-   "sy": 0.4371,
-   "px": 0.49296,
-   "py": 0.88442,
-   "w": 71,
-   "h": 199,
-   "tint": [
-    0.89,
-    0.79,
-    0.8
-   ],
-   "mode": ""
-  },
-  {
    "name": "bota_lejos",
    "sprite": "bota_lejos",
    "bone": "shinF",
-   "order": 90,
+   "order": 80,
    "x": 0.0,
    "y": 0.0,
    "angle": 87.925,
@@ -352,6 +331,27 @@
    "py": 0.89937,
    "w": 75,
    "h": 159,
+   "tint": [
+    0.89,
+    0.79,
+    0.8
+   ],
+   "mode": ""
+  },
+  {
+   "name": "muslo_lejos",
+   "sprite": "muslo_lejos",
+   "bone": "thighF",
+   "order": 90,
+   "x": 0.0,
+   "y": 0.0,
+   "angle": 90.409,
+   "sx": 0.4371,
+   "sy": 0.4371,
+   "px": 0.49296,
+   "py": 0.88442,
+   "w": 71,
+   "h": 199,
    "tint": [
     0.89,
     0.79,
@@ -402,31 +402,10 @@
    "mode": ""
   },
   {
-   "name": "muslo_cerca",
-   "sprite": "muslo_cerca",
-   "bone": "thighN",
-   "order": 120,
-   "x": 0.0,
-   "y": 0.0,
-   "angle": 90.409,
-   "sx": 0.4371,
-   "sy": 0.4371,
-   "px": 0.53425,
-   "py": 0.88442,
-   "w": 73,
-   "h": 199,
-   "tint": [
-    1,
-    1,
-    1
-   ],
-   "mode": ""
-  },
-  {
    "name": "bota_cerca",
    "sprite": "bota_cerca",
    "bone": "shinN",
-   "order": 130,
+   "order": 120,
    "x": 0.0,
    "y": 0.0,
    "angle": 87.925,
@@ -436,6 +415,27 @@
    "py": 0.89937,
    "w": 75,
    "h": 159,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "mode": ""
+  },
+  {
+   "name": "muslo_cerca",
+   "sprite": "muslo_cerca",
+   "bone": "thighN",
+   "order": 130,
+   "x": 0.0,
+   "y": 0.0,
+   "angle": 90.409,
+   "sx": 0.4371,
+   "sy": 0.4371,
+   "px": 0.53425,
+   "py": 0.88442,
+   "w": 73,
+   "h": 199,
    "tint": [
     1,
     1,

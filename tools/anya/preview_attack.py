@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Draws an attack made of keyframes without opening Unity: a sheet with its keys and a GIF.
-   python tools/anya/preview_attack.py tools/anya/borradores/ataque_sencillo.json outdir
-The file holds {"frames": [startup, active, recovery], "exit": pose, "poses": [...], "keys": [...]}, keys as in MoveKeyData (AnyaData.cs).
-Same maths as AnyaRig (EvalKeyed, Travel)."""
+   python tools/anya/preview_attack.py tools/anya/ataques/ataque_sencillo.json outdir
+   python tools/anya/preview_attack.py tools/anya/ataques/ataque_sencillo.json --install      puts it in the game (anya_anim.json)
+The file holds {"move": name, "frames": [startup, active, recovery], "exit": pose, "poses": [...], "keys": [...]}, keys as in MoveKeyData
+(AnyaData.cs). Same maths as AnyaRig (EvalKeyed, Travel). --install overwrites what was changed in Move Lab for that attack."""
 import json
-import math
 import os
 import sys
 from PIL import Image, ImageDraw
@@ -21,12 +21,14 @@ class Attack:
         flat = lambda p: dict({b["b"]: b["a"] for b in p["bones"]}, rx=p.get("rx", 0), ry=p.get("ry", 0))
         self.poses = {p["name"]: flat(p) for p in an["poses"]}
         base = B.Rig(self.r["bones"], self.r["parts"]); ground = BP.sole(base, self.poses["combat_idle_a"])
+        self.own = []
         for p in src["poses"]:
-            q = dict(self.poses["combat_idle_a"], **{b["b"]: b["a"] for b in p["bones"]}, rx=p.get("rx", 0), ry=0)
-            q["ry"] = ground - BP.sole(base, q); self.poses[p["name"]] = q
+            q = dict(self.poses["combat_idle_a"], **p["bones"], rx=p.get("rx", 0), ry=0)
+            q["ry"] = ground - BP.sole(base, q) + p.get("lift", 0); self.poses[p["name"]] = q; self.own.append(p["name"])
         self.frames = src["frames"]
         ks = [dict(k, pos=PH[k["phase"]] + k["t"]) for k in src["keys"]]
-        self.k = [dict(pos=0, pose="combat_idle_a")] + ks + [dict(pos=3, pose=src["exit"], plant=ks[-1].get("plant"))]
+        self.k = [dict(pos=0, pose="combat_idle_a")] + ks
+        if ks[-1]["pos"] < 2.999: self.k.append(dict(pos=3, pose=src["exit"], plant=ks[-1].get("plant")))
         self.setup = {b["name"]: (b["x"], b["y"]) for b in self.r["bones"]}
         self.table = [0.0]; last = None
         for i in range(91):
@@ -50,34 +52,56 @@ class Attack:
         bones = [dict(o, x=ja[o["name"]][0] + (jb[o["name"]][0] - ja[o["name"]][0]) * f, y=ja[o["name"]][1] + (jb[o["name"]][1] - ja[o["name"]][1]) * f) for o in self.r["bones"]]
         return pose, bones, a, b, f
 
-    def draw(self, pos, size=(560, 400), x0=200):
-        pose, bones, a, b, f = self.mix(pos); near = a if f < .5 else b; view = near.get("view", "")
-        first = b is self.k[1]; face = (b if first else near).get("face", "")
-        _, parts = BP.in_view(self.r, view, face if view != "back34" else "")
-        blade = (a.get("blade") or 1) * (1 - f) + (b.get("blade") or 1) * f
-        out = []
-        for p in parts:
+    def travel(self, pos):
+        t = pos / 3 * 90; n = min(89, int(t)); return self.table[n] + (self.table[n + 1] - self.table[n]) * (t - n)
+
+    def frame(self, pos):
+        """pose, bones and parts to draw at one moment (0..3)"""
+        pose, bones, a, b, f = self.mix(pos)
+        near = a if pos < (a["pos"] + b["pos"]) / 2 else b            # drawings change halfway in time...
+        blend = a if f < .5 else b                                    # ...the sword drawing and arm order halfway in the movement
+        view = near.get("view") or "side"; head = near.get("headView") or view
+        face = (b if b is self.k[1] else near).get("face", "")
+        own = {v: {p["name"]: p for p in (BP.in_view(self.r, v)[1] if v != "side" else [dict(p) for p in self.r["parts"]])} for v in {view, head}}
+        blade = (a.get("blade") or 1) * (1 - f) + (b.get("blade") or 1) * f; out = []
+        for q in self.r["parts"]:
+            v = head if q["bone"] == "neck" else view; p = dict(own[v][q["name"]])
             if p["mode"] == "city": continue
-            if not view and p["name"] == "cabeza" and face: p["sprite"] = "cabeza__" + face
-            if near.get("armBehind") and p["bone"] in ("armN", "foreN", "handN"): p["order"] = 31 + min(8, max(0, (p["order"] - 230) // 10))
+            if p["name"] == "cabeza" and face and v != "back34": p["sprite"] += "__" + face
+            if blend.get("armBehind") and p["bone"] in ("armN", "foreN", "handN"): p["order"] = 31 + min(8, max(0, (p["order"] - 230) // 10))
+            if blend.get("headFront") and p["bone"] == "neck": p["order"] += 110
             if p["name"] == "sword":
                 p["sy"] *= blade
-                if near.get("tip"): p["sprite"] = "espada__z_" + near["tip"]
+                if blend.get("tip"): p["sprite"] = "espada__z_" + blend["tip"]
             out.append(p)
-        t = pos / 3 * 90; n = min(89, int(t)); go = self.table[n] + (self.table[n + 1] - self.table[n]) * (t - n)
+        return pose, bones, out
+
+    def draw(self, pos, size=(620, 400), x0=200):
+        pose, bones, parts = self.frame(pos)
         im = Image.new("RGBA", size, (205, 205, 215, 255)); d = ImageDraw.Draw(im); y = size[1] - 30
         d.line([0, y, size[0], y], fill=(150, 150, 160, 255)); d.line([x0, y, x0, y + 12], fill=(200, 60, 60, 255), width=3)
-        im.alpha_composite(B.render(B.Rig(bones, out), pose, size=size, origin=(int(x0 + go), y))); return im, go
+        im.alpha_composite(B.render(B.Rig(bones, parts), pose, size=size, origin=(int(x0 + self.travel(pos)), y))); return im
+
+
+def install(src, at):
+    f = D + "anya_anim.json"; an = json.load(open(f))
+    move = next(m for m in an["moves"] if m["move"] == src["move"])
+    an["poses"] = [p for p in an["poses"] if p["name"] not in at.own] + [
+        dict(name=n, rx=round(at.poses[n]["rx"], 2), ry=round(at.poses[n]["ry"], 2), bones=[dict(b=b, a=round(at.poses[n][b], 2)) for b in B.BONE_ORDER]) for n in at.own]
+    move["keys"] = src["keys"]; move.pop("swaps", None)
+    with open(f, "w") as o: json.dump(an, o, indent=1)
+    print("installed on", src["move"], "- its MoveData should use", src["frames"], "frames")
 
 
 if __name__ == "__main__":
-    src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True); name = os.path.splitext(os.path.basename(src))[0]
-    at = Attack(json.load(open(src)))
-    cells = [at.draw(k["pos"])[0] for k in at.k]; sh = Image.new("RGB", (560 * 3, 400 * ((len(cells) + 2) // 3)), (205, 205, 215))
+    src = json.load(open(sys.argv[1])); at = Attack(src)
+    if sys.argv[2] == "--install": install(src, at); sys.exit()
+    out = sys.argv[2]; os.makedirs(out, exist_ok=True); name = os.path.splitext(os.path.basename(sys.argv[1]))[0]
+    cells = [at.draw(k["pos"]) for k in at.k]; W, H = cells[0].size; sh = Image.new("RGB", (W * 3, H * ((len(cells) + 2) // 3)), (205, 205, 215))
     for i, c in enumerate(cells):
-        ImageDraw.Draw(c).text((8, 6), "inicio" if i == 0 else "salida" if i == len(cells) - 1 else "key %d" % i, fill=(0, 0, 0, 255)); sh.paste(c.convert("RGB"), (560 * (i % 3), 400 * (i // 3)))
+        ImageDraw.Draw(c).text((8, 6), "inicio" if i == 0 else "key %d" % i if i <= len(src["keys"]) else "salida", fill=(0, 0, 0, 255)); sh.paste(c.convert("RGB"), (W * (i % 3), H * (i // 3)))
     sh.save(os.path.join(out, name + ".png"))
     s, a, r = at.frames; seq = [i / s for i in range(s)] + [1 + i / a for i in range(a)] + [2 + i / r for i in range(r + 1)]
-    gif = [at.draw(p)[0].convert("RGB") for p in seq]
+    gif = [at.draw(p).convert("RGB") for p in seq]
     gif[0].save(os.path.join(out, name + ".gif"), save_all=True, append_images=gif[1:], duration=[400] + [60] * (len(gif) - 2) + [700], loop=0)
     print("ground covered (rig px):", round(at.table[-1], 1), "world units:", round(at.table[-1] * .006, 2))

@@ -69,10 +69,11 @@ public class RigFile
 [Serializable] public class StanceData { public string stance, pose; }
 
 // One keyframe of a sword move. A move with "keys" goes: pose it starts from -> key 1 -> key 2 ... -> exit stance of the move,
-// and then windup, strike, lunge, lean and follow are not used.
+// (a key at the very end, Recovery 1, takes the place of the exit stance), and then windup, strike, lunge, lean and follow are not used.
 //  phase, t - when the pose is reached: Startup | Active | Recovery and 0..1 inside it
 //  pose     - name of the pose
 //  view     - drawing of the body in this key (front34, back34...; empty = side). It changes halfway on the way to the key.
+//  headView - drawing of the head when it looks somewhere else than the body (e.g. side over a front34 body); empty = same as view
 //  face     - expression in this key (if no key has one, the move uses its faces or moveFaces)
 //  ease     - how it gets there: in (speeds up), out (brakes), linear; empty = soft at both ends
 //  raw      - turn every bone by the numbers as written instead of the short way round
@@ -81,9 +82,10 @@ public class RigFile
 //  blade    - length the sword is seen with: 1 = whole, 0.3 = almost pointing at (or away from) the camera; 0 = 1
 //  tip      - "cerca" = the tip comes towards the camera (drawn bigger), "lejos" = it goes away (smaller)
 //  armBehind- the sword arm is drawn behind the body
+//  headFront- the head is drawn in front of the sword arm
 [Serializable] public class MoveKeyData
 {
-    public string phase, pose, view, face, ease, plant, tip; public float t, blade; public bool raw, armBehind;
+    public string phase, pose, view, headView, face, ease, plant, tip; public float t, blade; public bool raw, armBehind, headFront;
 }
 
 // How one sword move is animated: pose at the end of the startup, pose at the end of the active frames.

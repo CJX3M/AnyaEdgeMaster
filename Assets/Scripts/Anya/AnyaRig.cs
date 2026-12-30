@@ -67,6 +67,7 @@ public class AnyaRig : MonoBehaviour
         public readonly Dictionary<string, Sprite> faces = new Dictionary<string, Sprite>();   // "view/face"
         public readonly Dictionary<string, int> orders = new Dictionary<string, int>();
         public string view = "", mode;
+        public bool head;                        // moves with the neck
         public bool swordArm;                    // sword, sword hand and its arm
         public Placement home;
         public readonly Dictionary<string, Placement> places = new Dictionary<string, Placement>();
@@ -200,6 +201,7 @@ public class AnyaRig : MonoBehaviour
 
             var rt = new PartRt { name = p.name, sprite = p.sprite, tr = go, img = img, sr = sr, baseAngle = p.angle, baseOrder = sr.sortingOrder };
             rt.mode = p.mode;
+            rt.head = p.bone == "neck";
             rt.swordArm = p.bone == "armN" || p.bone == "foreN" || p.bone == "handN";
             rt.home = Place(p.x, p.y, p.angle, p.sx, p.sy, p.px, p.py, p.w, p.h);
             rt.views[baseView] = sprite;
@@ -562,12 +564,24 @@ public class AnyaRig : MonoBehaviour
     readonly Dictionary<MoveAnimData, KeyedMove> keyedMoves = new Dictionary<MoveAnimData, KeyedMove>();
     PartRt swordRt;
     bool keyed, keyedShown;                                  // the pose of this frame comes from a keyed move / it changed joints or sword
-    float bladeLen = 1f; string bladeTip = ""; bool armBehind;
+    float bladeLen = 1f; string bladeTip = ""; bool armBehind, headFront;
     Vector3[] mixJoints, mixTravel;
     const int TravelSteps = 90;
 
     static bool IsKeyed(MoveAnimData ma) => ma != null && ma.keys != null && ma.keys.Length > 0;
     static float Blade(MoveKeyData k) => k.blade > 0f ? k.blade : 1f;
+
+    // Parts that turn with the head and with the body.
+    string[] headParts, bodyParts;
+    string[] HeadParts { get { SplitParts(); return headParts; } }
+    string[] BodyParts { get { SplitParts(); return bodyParts; } }
+    void SplitParts()
+    {
+        if (headParts != null) return;
+        var h = new List<string>(); var b = new List<string>();
+        foreach (var p in rig.parts) (p.bone == "neck" ? h : b).Add(p.name);
+        headParts = h.ToArray(); bodyParts = b.ToArray();
+    }
 
     KeyedMove Keyed(MoveAnimData ma)
     {
@@ -576,26 +590,30 @@ public class AnyaRig : MonoBehaviour
         foreach (var k in ma.keys)
             if (poses.ContainsKey(k.pose ?? "")) list.Add(k); else Debug.LogWarning("AnyaRig: " + ma.move + " uses the unknown pose " + k.pose);
         list.Sort((a, b) => KeyTime(a.phase, a.t).CompareTo(KeyTime(b.phase, b.t)));
-        int n = list.Count + 2;                              // plus the pose it starts from and the exit stance
+        bool ownEnd = list.Count > 0 && KeyTime(list[list.Count - 1].phase, list[list.Count - 1].t) > 2.999f;
+        int n = list.Count + (ownEnd ? 1 : 2);               // plus the pose it starts from and, if the keys do not reach the end, the exit stance
         km = new KeyedMove { keys = new MoveKeyData[n], pos = new float[n], pose = new PoseArr[n], joints = new Vector3[n][] };
         bool anyFace = false;
         for (int i = 0; i < n; i++)
         {
-            bool inner = i > 0 && i < n - 1;
+            bool inner = i > 0 && i <= list.Count;
             var k = inner ? list[i - 1] : new MoveKeyData();
-            if (i == n - 1 && list.Count > 0) k.plant = list[list.Count - 1].plant;    // she stands up over the same foot
+            if (!inner && i > 0 && list.Count > 0) k.plant = list[list.Count - 1].plant;    // she stands up over the same foot
             km.keys[i] = k; km.pos[i] = i == 0 ? 0f : inner ? KeyTime(k.phase, k.t) : 3f;
             if (inner) km.pose[i] = poses[k.pose];
             km.joints[i] = !string.IsNullOrEmpty(k.view) && viewPos.TryGetValue(k.view, out var j) ? j : setupPos;
             anyFace |= !string.IsNullOrEmpty(k.face); km.steps |= !string.IsNullOrEmpty(k.plant);
         }
-        km.swaps = new SwapKey[n - 1]; var faces = new FaceKey[n - 1];
+        var swaps = new List<SwapKey>(); var faces = new FaceKey[n - 1];
         for (int i = 1; i < n; i++)
         {
             float half = (km.pos[i - 1] + km.pos[i]) * 0.5f;
-            km.swaps[i - 1] = new SwapKey { t = half, view = string.IsNullOrEmpty(km.keys[i].view) ? baseView : km.keys[i].view };
+            string view = string.IsNullOrEmpty(km.keys[i].view) ? baseView : km.keys[i].view, head = km.keys[i].headView;
+            swaps.Add(new SwapKey { t = half, view = view, only = BodyParts });
+            swaps.Add(new SwapKey { t = half, view = string.IsNullOrEmpty(head) ? view : head, only = HeadParts });
             faces[i - 1] = new FaceKey { t = i == 1 ? 0f : half, face = km.keys[i].face };
         }
+        km.swaps = swaps.ToArray();
         if (anyFace) km.faces = faces;
         return keyedMoves[ma] = km;
     }
@@ -620,7 +638,7 @@ public class AnyaRig : MonoBehaviour
     void MixKeyed(KeyedMove km, float pos, PoseArr start, PoseArr exit, PoseArr o, ref Vector3[] joints, out int i, out float f)
     {
         i = Segment(km, pos, out f);
-        PoseArr.Lerp(i == 0 ? start : km.pose[i], i + 1 == km.pose.Length - 1 ? exit : km.pose[i + 1], f, o, km.keys[i + 1].raw);
+        PoseArr.Lerp(i == 0 ? start : km.pose[i], km.pose[i + 1] ?? exit, f, o, km.keys[i + 1].raw);
         if (joints == null) joints = new Vector3[bones.Length];
         for (int b = 0; b < joints.Length; b++) joints[b] = Vector3.Lerp(km.joints[i][b], km.joints[i + 1][b], f);
     }
@@ -632,11 +650,12 @@ public class AnyaRig : MonoBehaviour
         keyed = true;
         for (int q = 1; q < bones.Length; q++) bones[q].localPosition = mixJoints[q];    // the joints slide from one view to the next
         ShowBlade(Mathf.Lerp(Blade(a), Blade(b), f), near.tip, near.armBehind);
+        headFront = near.headFront;
     }
 
     void ShowBlade(float len, string tip, bool behind)
     {
-        bladeLen = len; bladeTip = tip; armBehind = behind;
+        bladeLen = len; bladeTip = tip; armBehind = behind; headFront = false;
         if (swordRt == null) return;
         var axis = bladeTipLocal - bladePivot; var s = swordRt.home.scale;
         if (Mathf.Abs(axis.y) > Mathf.Abs(axis.x)) s.y *= len; else s.x *= len;
@@ -757,6 +776,7 @@ public class AnyaRig : MonoBehaviour
             if (part == swordRt && !string.IsNullOrEmpty(bladeTip) && part.faces.TryGetValue(bladeTip, out var turned)) spr = turned;
             if (part.sr.sprite != spr) part.sr.sprite = spr;
             int order = part.orders.TryGetValue(part.view, out var o) ? o : part.baseOrder;
+            if (headFront && part.head) order += 110;
             if (armBehind && part.swordArm) order = Behind(part.baseOrder);
             if (part.sr.sortingOrder != order) part.sr.sortingOrder = order;
             bool show = string.IsNullOrEmpty(part.mode) || part.mode == (InCombat || LabMode ? "combat" : "city");
@@ -1055,13 +1075,16 @@ public class AnyaRig : MonoBehaviour
         EvalKeyed(km, pos, poses[start], poses[exit], current);
         Apply(current); SetSwaps(moves[move], pos); LabStep(Travel(km, poses[exit], pos));
     }
+    readonly SwapKey[] labKey = { new SwapKey(), new SwapKey() };
     public void LabShowKey(string move, int key)
     {
         var m = moves[move]; var k = m.keys[key];
         LabShow(k.pose, k.pose, 0f);
-        curSwapV = 0f; curSwaps = new[] { new SwapKey { view = string.IsNullOrEmpty(k.view) ? baseView : k.view } };
+        string view = string.IsNullOrEmpty(k.view) ? baseView : k.view;
+        curSwapV = 0f; labKey[0].view = view; labKey[1].view = string.IsNullOrEmpty(k.headView) ? view : k.headView;
+        labKey[0].only = BodyParts; labKey[1].only = HeadParts; curSwaps = labKey;
         curFaces = new[] { new FaceKey { face = k.face } };
-        ShowBlade(Blade(k), k.tip, k.armBehind);
+        ShowBlade(Blade(k), k.tip, k.armBehind); headFront = k.headFront;
     }
     // Editing a pose changes how far the keyed moves travel.
     public void LabPosesChanged() { foreach (var km in keyedMoves.Values) km.travel.Clear(); }

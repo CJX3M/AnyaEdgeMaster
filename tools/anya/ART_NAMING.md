@@ -72,13 +72,16 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 ]
 ```
 
+- `headView`: vista de la cabeza cuando no es la del cuerpo (por ejemplo, cabeza de perfil con torso 3/4).
 - `view` y `face`: dibujo del cuerpo y expresión en ese keyframe (vista vacía = perfil). Cambian a mitad del camino.
 - `plant`: pie que no se mueve del suelo hasta llegar a ese keyframe (`footN` derecho, `footF` izquierdo). El personaje avanza lo que marque ese pie y **se queda donde termina**. Sustituye a `stepForward`.
 - `blade`: largo con que se ve la espada (1 = entera, 0.3 = casi de punta). `tip`: `cerca` si la punta viene hacia la cámara, `lejos` si se aleja. Las imágenes `espada__z_cerca` y `espada__z_lejos` las hace `turn_sword.py`.
-- `armBehind`: el brazo de la espada pasa por detrás del cuerpo.
+- `armBehind`: el brazo de la espada pasa por detrás del cuerpo. `headFront`: la cabeza se dibuja delante de ese brazo.
+- `raw`: los huesos giran según los números tal cual, para que la espada dé la vuelta por el lado correcto.
+- Un keyframe en `Recovery` 1.0 sustituye a la postura de salida.
 - `ease`: `in`, `out`, `linear` o vacío (suave).
 
-`python tools/anya/preview_attack.py tools/anya/borradores/ataque_sencillo.json salida` dibuja un ataque en PNG y GIF sin abrir Unity. Lo que está en `borradores/` no se usa en el juego.
+`python tools/anya/preview_attack.py tools/anya/ataques/ataque_sencillo.json salida` dibuja un ataque en PNG y GIF sin abrir Unity. Con `--install` en lugar de `salida` lo pone en el juego, y sobrescribe lo que se haya cambiado de ese ataque en Move Lab.
 
 ## Ropa con física (`cloths` en `anya_rig.json`)
 

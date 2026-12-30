@@ -25,7 +25,7 @@ public static class TestSceneBuilder
 
         // name, entry, exit, startup, active, recovery, knockbackX, step, hitbox width
         var slashUp = Move("SlashUp", "Slash Up", Stance.Low, Stance.High, 5, 3, 9, 2f, 0.5f, 1.7f);
-        var slashDown = Move("SlashDown", "Slash Down", Stance.High, Stance.Low, 5, 3, 9, 2f, 0.5f, 1.7f);
+        var slashDown = Move("SlashDown", "Slash Down", Stance.High, Stance.Low, 16, 7, 22, 2f, 0.5f, 1.7f);
         var pierce = Move("Pierce", "Pierce", Stance.Low, Stance.Forward, 6, 3, 11, 3f, 0.9f, 2.2f);
         var horizontal = Move("SlashHorizontal", "Horizontal Slash", Stance.Mid, Stance.Mid, 5, 4, 9, 2.5f, 0.5f, 2.0f);
         var spin = Move("Spin", "Spin Slash", Stance.Mid, Stance.Mid, 8, 6, 14, 3f, 0.2f, 2.6f);
@@ -107,7 +107,7 @@ public static class TestSceneBuilder
         var health = player.AddComponent<Health>();
         var stats = player.AddComponent<CharacterStats>();
         var loadout = player.AddComponent<ComboLoadout>();
-        loadout.combo = new[] { slashUp, slashDown, pierce, horizontal, spin, overhead };
+        loadout.combo = new[] { slashDown, slashUp, pierce, horizontal, spin, overhead };
         loadout.strongUp = uppercut; loadout.strongDown = sweep; loadout.strongForward = overhead;
         // Moves can be assigned in the combo menu once the squire reaches their level.
         slashUp.requiredLevel = 1; slashDown.requiredLevel = 1; pierce.requiredLevel = 1;

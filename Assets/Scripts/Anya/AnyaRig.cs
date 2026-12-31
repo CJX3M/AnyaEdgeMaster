@@ -397,10 +397,12 @@ public class AnyaRig : MonoBehaviour
             SetTrail(false);
             float speed = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
             string clip = ModeClip(speed > 0.3f ? "Walk" : "Idle");
+            if (speed > RunFrom && clip == "CombatWalk" && clips.ContainsKey("CombatRun")) clip = "CombatRun";
             bool back = clipFrame != Time.frameCount - 1; clipFrame = Time.frameCount;     // back from a move, a hit...
             if (clip != shownClip || back)
             {
-                if (speed > 0.3f && (!walking || back)) walkTime = 0f;     // the walks begin with a foot already lifting
+                if (speed > 0.3f && (!walking || back || clip == "CombatRun")) walkTime = 0f;     // they begin with a foot already lifting
+                stopping = walking && !back && speed <= 0.3f; if (stopping) BeginStop(clip);
                 shownClip = clip; clipAge = 0f; walking = speed > 0.3f;
             }
             clipAge += dt;
@@ -416,6 +418,7 @@ public class AnyaRig : MonoBehaviour
                 idleTime += dt;
                 EvalClip(clip, idleTime, scratch);
             }
+            if (stopping && !walking && clipAge < StopTime) { StopStep(scratch, clipAge); Apply(current); return; }
             // Blend from what she was doing, then follow the clip exactly: if the pose always ran late, the feet would slide on landing.
             Smoothly(scratch, dt, 14f, Smooth(clipAge / 0.3f));
         }
@@ -444,6 +447,40 @@ public class AnyaRig : MonoBehaviour
     }
 
     string shownClip; float clipAge; int clipFrame = -1; bool walking;            // the walk or idle on show, and for how long
+
+    const float RunFrom = 2f;                     // on guard she runs from this speed on
+
+    // Stopping in the middle of a stride: she brings one foot home and then the other, instead of dragging both.
+    const float StopTime = 0.36f, StopFoot = 0.2f;
+    static readonly string[][] Legs = { new[] { "thighN", "shinN", "footN" }, new[] { "thighF", "shinF", "footF" } };
+    bool stopping; PoseArr stopFrom; readonly float[] stopLift = new float[2]; int stopFirst;
+
+    void BeginStop(string idle)
+    {
+        if (stopFrom == null) stopFrom = new PoseArr(bones.Length);
+        stopFrom.Set(current);
+        var home = poses[clips[idle].keys[0].pose];
+        for (int l = 0; l < 2; l++)
+        {
+            int foot = boneIndex[Legs[l][2]];
+            stopLift[l] = Mathf.Clamp01(Mathf.Abs(BoneX(foot, stopFrom, setupPos) - BoneX(foot, home, setupPos)) / 0.3f);
+        }
+        stopFirst = stopLift[0] >= stopLift[1] ? 0 : 1;
+    }
+
+    void StopStep(PoseArr target, float t)
+    {
+        PoseArr.Lerp(stopFrom, target, Smooth(t / StopTime), current);
+        for (int l = 0; l < 2; l++)
+        {
+            float p = Mathf.Clamp01((l == stopFirst ? t : t - (StopTime - StopFoot)) / StopFoot), lift = Mathf.Sin(Mathf.PI * p) * stopLift[l];
+            for (int k = 0; k < 3; k++)
+            {
+                int b = boneIndex[Legs[l][k]];
+                current.a[b] = stopFrom.a[b] + Mathf.DeltaAngle(stopFrom.a[b], target.a[b]) * Smooth(p) + lift * (k == 0 ? 20f : k == 1 ? -30f : -10f);
+            }
+        }
+    }
 
     string ModeClip(string clip) => InCombat && clips.ContainsKey("Combat" + clip) ? "Combat" + clip : clip;
 

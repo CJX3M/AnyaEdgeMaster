@@ -103,10 +103,12 @@ VIEWS = {"front34": {
     "cinturon": (.8, (81, 36), None, (-1, 1)),
     "sobrefalda_cerca": ((.8, .72), (3, 12), None, (-1, 3)),
     "sobrefalda_lejos": ((.8, .72), (122, 12), None, (-1, 3)),
+}, "palma": {      # not a view of the body: the palm of the sword hand, for when the blade points back
+    "mano_agarre_cerca": (.7, (43, 11), (26, 58), None),
 }}
 # joints that move when the TORSO shows that view: offset from the parent joint, reference px with y up
 VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (43, 108), "thighN": (-18, -38), "thighF": (17, -38)},
-               "back34": {"neck": (-8, 136), "armN": (31, 107), "armF": (-46, 106), "thighN": (15, -38), "thighF": (-19, -38)}}
+               "back34": {"neck": (-8, 136), "armN": (31, 107), "armF": (-46, 106), "thighN": (15, -38), "thighF": (-19, -38)}, "palma": {}}
 # draw order in that view: put these parts just after (in front of) another one
 VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos": ("torso", -1),    # arm and shoulder plate (one image) under the torso
                           "antebrazo_lejos": ("cinturon", 3),
@@ -114,7 +116,7 @@ VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos
               "back34": {"cabeza": ("torso", -5), "tiara": ("torso", -6), "sobrefalda_lejos": ("falda", 1), "sobrefalda_cerca": ("falda", 2),
                          # seen from behind, the kneepads are on the far side of the legs and the left arm crosses over the back
                          "rodillera_cerca": ("pie_cerca", -5), "rodillera_lejos": ("pie_lejos", -5), "brazo_lejos": ("cinturon", 1),
-                         "hombrera": ("cinturon", 2), "mano_abierta_lejos": ("cinturon", 3), "mano_puno_lejos": ("cinturon", 3), "antebrazo_lejos": ("cinturon", 4)}}
+                         "hombrera": ("cinturon", 2), "mano_abierta_lejos": ("cinturon", 3), "mano_puno_lejos": ("cinturon", 3), "antebrazo_lejos": ("cinturon", 4)}, "palma": {}}
 
 
 def seg(n):
@@ -202,6 +204,28 @@ def combat_walk(f):
     for k, v in dict(y=3 + 7 * low(0), torso=5 + 2 * low(.03), head=-2.5 * low(.09), an=5 * low(.07) + 4 * turn, fn=6 * low(.11) + 4 * turn, sw=8 * low(.15), af=-4 * low(.07) + 4 * turn, ff=6 * low(.11),
                      hf=7 * low(.15)).items(): d[k] += v
     return d
+
+
+RUN_A, RUN_T = 116, .23     # half of what a foot covers on the ground, and share of the cycle it is there: in between she flies
+
+
+def combat_run(f):
+    """near foot lands at f = .25, far foot at .75. Contact, weight down (+.07), push off (+.2), and in the air the legs cross.
+    The sword trails behind; the free arm does the work of both."""
+    A, T, c = RUN_A, RUN_T, -16
+
+    def foot(o):
+        g = (f - o) % 1
+        if g < T:
+            u = g / T; e = max(0, (u - .45) / .55)
+            return c + A - 2 * A * u, 26 * e * e, -8 * max(0, 1 - u / .3) + 42 * e * e
+        u = (g - T) / (1 - T); m = u * u * (3 - 2 * u); back = .55 * (1 - T) / T * u * (1 - u) * (1 - 2 * u) * (1 - .7 * math.sin(math.pi * u))
+        fold = math.sin(math.pi * u ** .72)
+        return c - A + 2 * A * (m - back * .35), 26 * (1 - u) ** 3 + 92 * fold ** 1.3, 42 * (1 - u) ** 2 + 38 * fold * (1 - u) - 8 * u * u
+    s, turn = S(f), S(f, 1, -.03); low = lambda late: math.cos(4 * math.pi * (f - .33 - late))
+    return dict(y=33 + 14 * low(0), torso=-71 + 3 * low(.03), head=-9 - 3 * low(.08), an=126 + 13 * s, fn=104 + 16 * S(f, 1, -.07), sw=-184 - 7 * low(.12) + 4 * S(f, 1, -.12),
+                af=86 - 52 * s, ff=2 - 50 * S(f, 1, -.05), hf=-4 - 52 * S(f, 1, -.08), F=foot(.75), N=foot(.25),
+                off=dict(armN=(-6 * turn if turn < 0 else -3 * turn, -2 * low(.05)), armF=(11 * turn, -2 * low(.05)), neck=(1.5 * low(.06), -2 * low(.07)), thighN=(7 * turn, 0), thighF=(-7 * turn, 0)))
 
 
 def to_pose(q):
@@ -310,7 +334,7 @@ def build_rig(sole_y):
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
     part("hombrera", "spine")
     views, orders, joints = build_views(bones, parts, absr)
-    return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", swordTipX=.5, swordTipY=round(1 - 478 / 484, 5), baseView="side", faceNames=FACES, viewNames=["front", "front34", "back34", "back"],
+    return dict(unit=B.UNIT, rigScale=B.RIG_SCALE, swordPart="sword", swordTipX=.5, swordTipY=round(1 - 478 / 484, 5), baseView="side", faceNames=FACES, viewNames=["front", "front34", "back34", "back"] + [v for v in VIEWS if v not in ("front34", "back34")],
                 bones=bones, parts=parts, views=views, viewOrders=orders, viewBones=joints, cloths=CLOTHS)
 
 
@@ -379,7 +403,7 @@ def build_anim(rig, old):
     N = 16
     for i in range(N):
         f = i / N
-        for n, motion in dict(city_walk=city_walk, combat_walk=combat_walk, city_idle=city_idle, combat_idle=combat_idle).items(): poses["%s_%02d" % (n, i)] = to_pose(motion(f))
+        for n, motion in dict(city_walk=city_walk, combat_walk=combat_walk, combat_run=combat_run, city_idle=city_idle, combat_idle=combat_idle).items(): poses["%s_%02d" % (n, i)] = to_pose(motion(f))
 
     def cycle(name, prefix, length, stride=0.0):
         return dict(name=name, length=length, loop=True, linear=True, stride=round(stride, 4),
@@ -390,10 +414,12 @@ def build_anim(rig, old):
         for k in c["keys"]:
             if k["pose"] in ("idle_a", "idle_b"): k["pose"] = "combat_" + k["pose"]
     clips = [cycle("Idle", "city_idle", 4.4), cycle("Walk", "city_walk", .96, 2 * CITY_A / CITY_T * K * B.UNIT * B.RIG_SCALE),
-             cycle("CombatIdle", "combat_idle", 1.5), cycle("CombatWalk", "combat_walk", .8)] + keep
+             cycle("CombatIdle", "combat_idle", 1.5), cycle("CombatWalk", "combat_walk", .8),
+             cycle("CombatRun", "combat_run", .48, 2 * RUN_A / RUN_T * K * B.UNIT * B.RIG_SCALE)] + keep
     side = GUARD_KEY["sideParts"]; neck = [p["name"] for p in rig.parts if p["bone"] == "neck"]
     for c in clips:
-        if c["name"].startswith("Combat"):
+        if c["name"] == "CombatRun": c["swaps"] = [dict(t=0, view="palma", only=["mano_agarre_cerca"])]
+        elif c["name"].startswith("Combat"):
             c["swaps"] = [dict(t=0, view=GUARD_KEY["view"], only=[p["name"] for p in rig.parts if p["name"] not in side + neck]), dict(t=0, view=GUARD_KEY["headView"], only=neck + side)]
     for c in clips:
         if c["name"] in CLIP_FACES: c["faces"] = [dict(t=t, face=f) for t, f in CLIP_FACES[c["name"]]]
@@ -417,7 +443,7 @@ def main():
     if "--preview" in sys.argv:
         out = sys.argv[sys.argv.index("--preview") + 1]; B.PREVIEW = out
         city = B.Rig(r["bones"], [p for p in r["parts"] if p["mode"] != "combat"]); fight = B.Rig(r["bones"], [p for p in r["parts"] if p["mode"] != "city"])
-        for view in VIEWS:
+        for view in ("front34", "back34"):
             vb, vp = in_view(r, view)
             B.sheet(B.Rig(vb, [p for p in vp if p["mode"] != "combat"]), poses, ["idle_a"] + ["city_walk_%02d" % i for i in range(0, 16, 4)], view + "_city.png", cols=5)
             B.sheet(B.Rig(vb, [p for p in vp if p["mode"] != "city"]), poses, ["combat_idle_a", "slashDown_windup", "slashDown_strike", "stance_Low", "pierce_strike"], view + "_combat.png", cols=5)

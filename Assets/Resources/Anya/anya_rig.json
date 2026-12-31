@@ -15,7 +15,8 @@
   "front",
   "front34",
   "back34",
-  "back"
+  "back",
+  "palma"
  ],
  "bones": [
   {
@@ -1382,6 +1383,19 @@
    "py": 0.9542,
    "w": 127,
    "h": 262
+  },
+  {
+   "part": "mano_agarre_cerca",
+   "view": "palma",
+   "x": 28.149,
+   "y": 0.0,
+   "angle": 95.885,
+   "sx": 0.329,
+   "sy": 0.329,
+   "px": 0.68254,
+   "py": 0.86747,
+   "w": 63,
+   "h": 83
   }
  ],
  "viewOrders": [

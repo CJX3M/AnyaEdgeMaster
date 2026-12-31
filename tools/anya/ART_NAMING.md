@@ -38,7 +38,7 @@ Para verlas en Unity: `Squire > Build Move Lab` y los botones `View` y `Face`.
 
 La velocidad en ciudad es `cityMoveSpeed` en `PlayerController` (1.5; en combate se usa `moveSpeed`). El paso se acelera o frena solo para que los pies no patinen, gracias a `stride` del clip `Walk`.
 
-Cada pieza de `anya_rig.json` puede llevar `"mode": "city"` o `"combat"` (vacío = siempre visible). `AnyaRig` entra en combate cuando hay un enemigo vivo a menos de `combatRange`, al atacar o al recibir un golpe, y vuelve al modo ciudad `combatLinger` segundos después. Clips: `Idle` y `Walk` en ciudad, `CombatIdle` y `CombatWalk` en combate.
+Cada pieza de `anya_rig.json` puede llevar `"mode": "city"` o `"combat"` (vacío = siempre visible). `AnyaRig` entra en combate cuando hay un enemigo vivo a menos de `combatRange`, al atacar o al recibir un golpe, y vuelve al modo ciudad `combatLinger` segundos después. Clips: `Idle` y `Walk` en ciudad, `CombatIdle` y `CombatWalk` en combate. Con más de 2 de velocidad se usa `CombatRun` (función `combat_run` de `build_painted.py`), cuyo ritmo sigue la velocidad real por su `stride`.
 
 ## Cambio de vista en una animación (`swaps` en `anya_anim.json`)
 

@@ -26,9 +26,11 @@ public class SpecialKits : MonoBehaviour
         Apply();
     }
 
-    public void Cycle()
+    public void Cycle() => Select((index + 1) % kits.Length);
+
+    public void Select(int kit)
     {
-        index = (index + 1) % kits.Length;
+        index = Mathf.Clamp(kit, 0, kits.Length - 1);
         Apply();
     }
 

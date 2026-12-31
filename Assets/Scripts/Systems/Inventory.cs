@@ -32,15 +32,25 @@ public class Inventory : MonoBehaviour
         status = GetComponent<StatusEffects>();
         if (counts.Count == 0)
         {
-            Add("health_potion_small", 3);
-            Add("mana_potion", 1);
-            Add("antidote", 2);
-            Add("burn_salve", 1);
-            quickSlots[0] = "health_potion_small";
-            quickSlots[1] = "mana_potion";
-            quickSlots[2] = "antidote";
-            quickSlots[3] = "burn_salve";
+            StartWith(StartItems, gold);
         }
+    }
+
+    // What a new game begins with.
+    public static readonly Dictionary<string, int> StartItems = new Dictionary<string, int>
+    {
+        { "health_potion_small", 3 }, { "mana_potion", 1 }, { "antidote", 2 }, { "burn_salve", 1 }
+    };
+
+    // Replaces the whole pack; the first consumables go to the quick slots.
+    public void StartWith(Dictionary<string, int> items, int startGold)
+    {
+        counts.Clear();
+        gold = Mathf.Max(0, startGold);
+        foreach (var kv in items) Add(kv.Key, kv.Value);
+        var usable = items.Keys.Where(id => Count(id) > 0 && ItemDatabase.Get(id).type == ItemType.Consumable).ToList();
+        for (int i = 0; i < QuickSlotCount; i++) quickSlots[i] = i < usable.Count ? usable[i] : null;
+        Changed?.Invoke();
     }
 
     public int Count(string id) => counts.TryGetValue(id, out var n) ? n : 0;

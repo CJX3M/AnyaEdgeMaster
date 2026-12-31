@@ -12,10 +12,13 @@ public static class GameState
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Reset()
     {
-        locks = 0;
-        flags.Clear();
-        Time.timeScale = 1f;
+        ClearLocks();
+        ClearFlags();
     }
+
+    // For a new scene: whoever held a lock is gone with the old one.
+    public static void ClearLocks() { locks = 0; Time.timeScale = 1f; }
+    public static void ClearFlags() => flags.Clear();
 
     public static void Push() { locks++; Time.timeScale = 0f; }
 

@@ -117,6 +117,8 @@ public class GameMenu : MonoBehaviour
             }
             GUI.Label(new Rect(panel.xMax - 330f, panel.y + 18f, 310f, 30f), "Gold: " + inventory.gold + "      Esc: close", label);
 
+            if (GUI.Button(new Rect(panel.xMax - 490f, panel.y + 14f, 140f, 36f), "Title screen", button)) { CloseAll(); GameLaunch.ToTitle(); return; }
+
             if (tab == 0) DrawStatus(panel);
             else if (tab == 1) DrawCombo(panel);
             else DrawItems(panel);

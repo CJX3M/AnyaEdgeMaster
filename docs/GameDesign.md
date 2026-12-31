@@ -5,6 +5,12 @@
 ## Fantasy
 A young squire of the realm guard uncovers a plot to resurrect an ancient evil using the souls of maidens. Side-scrolling beat 'em up with RPG growth.
 
+## Title, Loading and Debug Start
+- The game opens on `Title.unity` (New Game, Debug Start, Quit). New Game starts in the city at level 1. The pause menu goes back to it.
+- **Debug Start** picks the stage, level, weapon, armor, sword combo, element and spells, enemies and items. The level unlocks combo slots, weapons, armor and any move or spell by its `requiredLevel`. Choices are remembered.
+- **Stages** are listed in `Scripts/Start/Stages.cs`. All four run in `Arena.unity`; forest uses its painted background, and city, cave and crypt are placeholders drawn in code. When a stage gets its own Unity scene, change its `scene` there and add it to the build settings.
+- Both `Title` and `Arena` must be in the build, Title first.
+
 ## World & Traversal
 - All 2D. Cities, woods, caves, castles are **scenes made of streets/lanes**.
 - Walk left/right along a street; **Up/Down at an intersection or door** moves to another street or enters/exits a building. No overworld map.

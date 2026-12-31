@@ -27,7 +27,7 @@ public class DebugHud : MonoBehaviour
         if (k.hKey.wasPressedThisFrame) Heal();
         if (k.f1Key.wasPressedThisFrame) stats.AddXp(50);
         if (k.f4Key.wasPressedThisFrame) LevelUp();
-        if (k.f3Key.wasPressedThisFrame && playerHealth.Dead) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        if (k.f3Key.wasPressedThisFrame && playerHealth.Dead) GameLaunch.Restart();
         DamagePopups.Prune();
     }
 
@@ -158,7 +158,12 @@ public class DebugHud : MonoBehaviour
         var log = string.Join("\n", CombatLog.Lines);
         GUI.Label(new Rect(10, H - 290, 700, 120), log, small);
 
-        if (playerHealth.Dead) Text(new Rect(W * 0.5f - 200, H * 0.4f, 400, 60), "DEFEATED - press F3", popup, new Color(1f, 0.4f, 0.4f));
+        if (playerHealth.Dead && !LoadingScreen.Busy)
+        {
+            Text(new Rect(W * 0.5f - 200, H * 0.4f, 400, 60), "DEFEATED", popup, new Color(1f, 0.4f, 0.4f));
+            if (GUI.Button(new Rect(W * 0.5f - 165, H * 0.4f + 64, 160, 40), "Try again (F3)")) GameLaunch.Restart();
+            if (GUI.Button(new Rect(W * 0.5f + 5, H * 0.4f + 64, 160, 40), "Title screen")) GameLaunch.ToTitle();
+        }
 
         DrawWorld(s);
     }

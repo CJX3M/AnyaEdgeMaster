@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Test tool: respawns the enemy group on demand (or automatically once everyone is dead), with a level that scales them.
@@ -23,6 +24,26 @@ public class EnemySpawner : MonoBehaviour
     {
         foreach (var e in FindObjectsByType<EnemyAI>(FindObjectsSortMode.None)) Destroy(e.gameObject);
         foreach (var entry in entries) Spawn(entry);
+    }
+
+    // Replaces the group: how many of each prefab (by name). Two of every three come from the right.
+    public void SetGroup(Dictionary<string, int> counts, int level)
+    {
+        var group = new List<Entry>();
+        float right = 6f, left = -9f;
+        foreach (var kv in counts)
+        {
+            var known = System.Array.Find(entries, e => e.prefab != null && e.prefab.name == kv.Key);
+            if (known == null) { if (kv.Value > 0) Debug.LogWarning("EnemySpawner: there is no enemy called " + kv.Key); continue; }
+            for (int i = 0; i < kv.Value; i++)
+            {
+                bool fromLeft = group.Count % 3 == 2;
+                group.Add(new Entry { prefab = known.prefab, offset = fromLeft ? left : right });
+                if (fromLeft) left -= 3f; else right += 3f;
+            }
+        }
+        entries = group.ToArray();
+        enemyLevel = Mathf.Clamp(level, 1, 30);
     }
 
     public void ChangeLevel(int delta) => enemyLevel = Mathf.Clamp(enemyLevel + delta, 1, 30);

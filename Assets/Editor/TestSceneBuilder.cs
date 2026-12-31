@@ -157,6 +157,14 @@ public static class TestSceneBuilder
         MakeNpc("Orin", "captain", -6f, new Color(0.7f, 0.3f, 0.3f), sprite, false);
 
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Arena.unity");
+
+        // The debug menu of the title screen offers the same moves and spells the player has here.
+        const string catalogPath = "Assets/Resources/StartCatalog.asset";
+        var catalog = AssetDatabase.LoadAssetAtPath<StartCatalog>(catalogPath);
+        if (catalog == null) { catalog = ScriptableObject.CreateInstance<StartCatalog>(); AssetDatabase.CreateAsset(catalog, catalogPath); }
+        catalog.swordMoves = loadout.knownMoves; catalog.kits = kits.kits;
+        EditorUtility.SetDirty(catalog);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Scenes/Title.unity", true), new EditorBuildSettingsScene("Assets/Scenes/Arena.unity", true) };
         AssetDatabase.SaveAssets();
         Debug.Log("Squire test scene built: Assets/Scenes/Arena.unity");
     }

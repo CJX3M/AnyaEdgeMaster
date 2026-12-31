@@ -48,6 +48,15 @@ public class CharacterStats : MonoBehaviour, IDefender
         Changed?.Invoke();
     }
 
+    // Begins the game at this level, with every point still to be assigned.
+    public void StartAt(int newLevel)
+    {
+        level = Mathf.Max(1, newLevel); xp = 0;
+        unspentPoints = PointsPerLevel * level;
+        LeveledUp?.Invoke(level);
+        Changed?.Invoke();
+    }
+
     public void SetWeaponDice(int dice)
     {
         weaponDice = Mathf.Clamp(dice, 1, MaxWeaponDice);

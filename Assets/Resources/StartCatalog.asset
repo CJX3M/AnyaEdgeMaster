@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85e881c6470f4c5d96ea7efaf16f9c1b, type: 3}
+  m_Name: StartCatalog
+  m_EditorClassIdentifier: 
+  swordMoves:
+  - {fileID: 11400000, guid: dd0512e3b2498b04ebe11056aac7a6ec, type: 2}
+  - {fileID: 11400000, guid: bbf3e0971fcda6f44ad34a661a33e69a, type: 2}
+  - {fileID: 11400000, guid: 295921ba6683e184d9639fd950993704, type: 2}
+  kits:
+  - element: 0
+    neutral: {fileID: 11400000, guid: d06a45c8d812bdd49a9b879b095bfb8b, type: 2}
+    up: {fileID: 11400000, guid: 52b09f03ef56ac946b346e0db3c26499, type: 2}
+    down: {fileID: 11400000, guid: 4150a8a874f37f849810df21c7deb92e, type: 2}
+    forward: {fileID: 11400000, guid: c5ca29cee6d9aa046b0d51008e5c17b3, type: 2}
+  - element: 1
+    neutral: {fileID: 11400000, guid: cf411a5483831d8408f62f235a6992be, type: 2}
+    up: {fileID: 11400000, guid: 1ca332a6502530147b1213ab5260cb79, type: 2}
+    down: {fileID: 11400000, guid: ec3c682943927e94ca3b45f264ca2d25, type: 2}
+    forward: {fileID: 11400000, guid: aeb5990b89501ba4aa5ab7c6e6a921e7, type: 2}
+  - element: 2
+    neutral: {fileID: 11400000, guid: 68f1a262e86237b4e965ec7b4bc921ed, type: 2}
+    up: {fileID: 11400000, guid: b50057afbb81be14c9f0f017c229a7b4, type: 2}
+    down: {fileID: 11400000, guid: 2801f462e2271814685a358e70d93fa1, type: 2}
+    forward: {fileID: 11400000, guid: b76202898165c3e4d811c6127f7549db, type: 2}

@@ -103,7 +103,9 @@ VIEWS = {"front34": {
     "cinturon": (.8, (81, 36), None, (-1, 1)),
     "sobrefalda_cerca": ((.8, .72), (3, 12), None, (-1, 3)),
     "sobrefalda_lejos": ((.8, .72), (122, 12), None, (-1, 3)),
-}, "palma": {      # not a view of the body: the palm of the sword hand, for when the blade points back
+}, "palma": {      # not a view of the body: the sword arm turned over (mirrored, palm showing), for when the blade points back
+    "brazo_cerca": (.8, (70, 20), (19, 146), None),
+    "antebrazo_cerca": (.86, (59, 31), (34, 96), None),
     "mano_agarre_cerca": (.7, (43, 11), (26, 58), None),
 }, "conjuro": {    # the left hand open, seen from the thumb side: fingers up = palm forward, fingers forward = palm down
     "mano_puno_lejos": (.7, (18, 9), (30, 70), None),
@@ -452,7 +454,7 @@ def build_anim(rig, old):
              cycle("CombatRun", "combat_run", .48, 2 * RUN_A / RUN_T * K * B.UNIT * B.RIG_SCALE)] + keep
     side = GUARD_KEY["sideParts"]; neck = [p["name"] for p in rig.parts if p["bone"] == "neck"]
     for c in clips:
-        if c["name"] == "CombatRun": c["swaps"] = [dict(t=0, view="palma", only=["mano_agarre_cerca"])]
+        if c["name"] == "CombatRun": c["swaps"] = [dict(t=0, view="palma", only=["mano_agarre_cerca", "brazo_cerca", "antebrazo_cerca"])]
         elif c["name"].startswith("Combat"):
             c["swaps"] = [dict(t=0, view=GUARD_KEY["view"], only=[p["name"] for p in rig.parts if p["name"] not in side + neck]), dict(t=0, view=GUARD_KEY["headView"], only=neck + side)]
     for c in clips:

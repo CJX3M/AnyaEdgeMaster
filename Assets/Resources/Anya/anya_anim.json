@@ -9911,7 +9911,9 @@
      "t": 0,
      "view": "palma",
      "only": [
-      "mano_agarre_cerca"
+      "mano_agarre_cerca",
+      "brazo_cerca",
+      "antebrazo_cerca"
      ]
     }
    ]

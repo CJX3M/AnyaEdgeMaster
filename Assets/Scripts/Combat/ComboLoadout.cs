@@ -14,8 +14,8 @@ public class ComboLoadout : MonoBehaviour
         for (int i = 0; i < unlockedSlots; i++)
         {
             var m = combo[i]; if (m == null) break;
-            total += m.TotalFrames;
-            if (i + 1 < unlockedSlots) total += m.TransitionPenalty(combo[i + 1]);
+            var next = i + 1 < unlockedSlots ? combo[i + 1] : null;
+            total += next != null ? m.ChainedFrames + m.TransitionPenalty(next) : m.TotalFrames;
         }
         return total;
     }

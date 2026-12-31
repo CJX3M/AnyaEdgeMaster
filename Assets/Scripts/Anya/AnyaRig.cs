@@ -506,7 +506,7 @@ public class AnyaRig : MonoBehaviour
         curSwaps = ma != null ? ma.swaps : null;
         curFaces = ma != null && ma.faces != null && ma.faces.Length > 0 ? ma.faces : anim.moveFaces;
         if (!IsKeyed(ma)) return;
-        var km = Keyed(ma);
+        var km = Keyed(ma, LabMode ? null : ChainKey());
         if (curSwaps == null || curSwaps.Length == 0) curSwaps = km.swaps;
         if (km.faces != null) curFaces = km.faces;
     }
@@ -515,7 +515,7 @@ public class AnyaRig : MonoBehaviour
     // (pull back, lunge, lean, follow-through) from the move's data.
     void EvalCombat(CombatController.Phase phase, float p, PoseArr windup, PoseArr strike, PoseArr exit, MoveAnimData ma, PoseArr o)
     {
-        if (IsKeyed(ma)) { EvalKeyed(Keyed(ma), PhaseStart(phase) + p, from, exit, o); return; }
+        if (IsKeyed(ma)) { EvalKeyed(Keyed(ma, ChainKey()), PhaseStart(phase) + p, from, exit, o); return; }
         float lunge = ma != null ? ma.lunge : 0f, lean = ma != null ? ma.lean : 0f, follow = ma != null ? ma.follow : 0f;
         float shift, tilt; // forward body shift, torso lean (+ = back)
         switch (phase)
@@ -558,10 +558,11 @@ public class AnyaRig : MonoBehaviour
     class KeyedMove
     {
         public MoveKeyData[] keys; public float[] pos; public PoseArr[] pose; public Vector3[][] joints;
-        public SwapKey[] swaps; public FaceKey[] faces; public bool steps;
+        public SwapKey[] swaps; public FaceKey[] faces; public bool steps; public PoseArr start;   // start: only when it follows another hit
         public readonly Dictionary<PoseArr, float[]> travel = new Dictionary<PoseArr, float[]>();   // per exit stance
     }
     readonly Dictionary<MoveAnimData, KeyedMove> keyedMoves = new Dictionary<MoveAnimData, KeyedMove>();
+    readonly Dictionary<(MoveAnimData, MoveKeyData), KeyedMove> chainedMoves = new Dictionary<(MoveAnimData, MoveKeyData), KeyedMove>();   // same, starting from a key of another move
     PartRt swordRt;
     bool keyed, keyedShown;                                  // the pose of this frame comes from a keyed move / it changed joints or sword
     float bladeLen = 1f; string bladeTip = ""; bool armBehind, headFront;
@@ -594,9 +595,21 @@ public class AnyaRig : MonoBehaviour
         if (some) swaps.Add(new SwapKey { t = t, view = baseView, only = Array.FindAll(BodyParts, p => Array.IndexOf(k.sideParts, p) >= 0) });
     }
 
-    KeyedMove Keyed(MoveAnimData ma)
+    // The key of the previous hit that the current move starts from (see MoveData.chainFrame); null = it starts from a stance.
+    MoveKeyData ChainKey()
     {
-        if (keyedMoves.TryGetValue(ma, out var km)) return km;
+        var prev = combat != null ? combat.chainedFrom : null;
+        if (prev == null || !moves.TryGetValue(prev.name, out var ma) || !IsKeyed(ma)) return null;
+        var km = Keyed(ma); float pos = 2f + prev.chainFrame / (float)Mathf.Max(1, prev.recoveryFrames); MoveKeyData key = null;
+        for (int i = 1; i < km.keys.Length && km.pos[i] <= pos + 0.001f; i++) if (km.pose[i] != null) key = km.keys[i];
+        return key;
+    }
+
+    // entry: the key of another move this one starts from, so the drawing, joints and sword of that key do not jump.
+    KeyedMove Keyed(MoveAnimData ma, MoveKeyData entry = null)
+    {
+        KeyedMove km;
+        if (entry == null ? keyedMoves.TryGetValue(ma, out km) : chainedMoves.TryGetValue((ma, entry), out km)) return km;
         var list = new List<MoveKeyData>();
         foreach (var k in ma.keys)
             if (poses.ContainsKey(k.pose ?? "")) list.Add(k); else Debug.LogWarning("AnyaRig: " + ma.move + " uses the unknown pose " + k.pose);
@@ -608,14 +621,15 @@ public class AnyaRig : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             bool inner = i > 0 && i <= list.Count;
-            var k = inner ? list[i - 1] : new MoveKeyData();
+            var k = inner ? list[i - 1] : i == 0 && entry != null ? entry : new MoveKeyData();
             if (!inner && i > 0 && list.Count > 0) k.plant = list[list.Count - 1].plant;    // she stands up over the same foot
             km.keys[i] = k; km.pos[i] = i == 0 ? 0f : inner ? KeyTime(k.phase, k.t) : 3f;
             if (inner) km.pose[i] = poses[k.pose];
             km.joints[i] = !string.IsNullOrEmpty(k.view) && viewPos.TryGetValue(k.view, out var j) ? j : setupPos;
-            anyFace |= !string.IsNullOrEmpty(k.face); km.steps |= !string.IsNullOrEmpty(k.plant);
+            if (i > 0 || entry == null) { anyFace |= !string.IsNullOrEmpty(k.face); km.steps |= !string.IsNullOrEmpty(k.plant); }
         }
         var swaps = new List<SwapKey>(); var faces = new FaceKey[n - 1];
+        if (entry != null) AddViews(swaps, entry, 0f);
         for (int i = 1; i < n; i++)
         {
             float half = (km.pos[i - 1] + km.pos[i]) * 0.5f;
@@ -624,7 +638,9 @@ public class AnyaRig : MonoBehaviour
         }
         km.swaps = swaps.ToArray();
         if (anyFace) km.faces = faces;
-        return keyedMoves[ma] = km;
+        km.start = entry != null ? poses[entry.pose] : null;
+        if (entry == null) keyedMoves[ma] = km; else chainedMoves[(ma, entry)] = km;
+        return km;
     }
 
     // Segment of the move at 'pos' and how far it is into it, already eased.
@@ -678,7 +694,7 @@ public class AnyaRig : MonoBehaviour
         if (!km.travel.TryGetValue(exit, out var table))
         {
             table = new float[TravelSteps + 1];
-            var start = poses[poses.ContainsKey("combat_idle_a") ? "combat_idle_a" : "idle_a"]; var p = new PoseArr(bones.Length);
+            var start = km.start ?? poses[poses.ContainsKey("combat_idle_a") ? "combat_idle_a" : "idle_a"]; var p = new PoseArr(bones.Length);
             int lastFoot = -1; float lastX = 0f;
             for (int k = 0; k <= TravelSteps; k++)
             {
@@ -718,7 +734,7 @@ public class AnyaRig : MonoBehaviour
     {
         dx = 0f;
         if (!built || combat == null || combat.current == null || !moves.TryGetValue(combat.current.name, out var ma) || !IsKeyed(ma)) { stepMove = null; return false; }
-        var km = Keyed(ma);
+        var km = Keyed(ma, ChainKey());
         if (!km.steps) { stepMove = null; return false; }
         float pos = PhaseStart(combat.phase) + combat.PhaseProgress;
         if (stepMove != combat.current || pos < stepPos) stepDone = 0f;
@@ -1095,7 +1111,7 @@ public class AnyaRig : MonoBehaviour
         ShowBlade(Blade(k), k.tip, k.armBehind); headFront = k.headFront;
     }
     // Editing a pose changes how far the keyed moves travel.
-    public void LabPosesChanged() { foreach (var km in keyedMoves.Values) km.travel.Clear(); }
+    public void LabPosesChanged() { foreach (var km in keyedMoves.Values) km.travel.Clear(); foreach (var km in chainedMoves.Values) km.travel.Clear(); }
 
     public void LabTrail(bool on, Color color, float widthScale)
     {
@@ -1122,7 +1138,7 @@ public class AnyaRig : MonoBehaviour
     public void LabReload(string json)
     {
         anim = JsonUtility.FromJson<AnimFile>(json);
-        poses.Clear(); clips.Clear(); moves.Clear(); stances.Clear(); keyedMoves.Clear();
+        poses.Clear(); clips.Clear(); moves.Clear(); stances.Clear(); keyedMoves.Clear(); chainedMoves.Clear();
         BuildPoses();
         foreach (var c in anim.clips) clips[c.name] = c;
         foreach (var m in anim.moves) moves[m.move] = m;

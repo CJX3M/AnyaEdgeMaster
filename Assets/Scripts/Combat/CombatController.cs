@@ -17,6 +17,7 @@ public class CombatController : MonoBehaviour
 
     public Phase phase { get; private set; } = Phase.Idle;
     public MoveData current { get; private set; }
+    public MoveData chainedFrom { get; private set; }     // the move that 'current' cut short at its chainFrame; null = it started on its own
     public int ComboIndex => comboIndex;
     public bool Busy => phase != Phase.Idle;
     public int facing = 1;
@@ -29,7 +30,7 @@ public class CombatController : MonoBehaviour
     Rigidbody2D rb;
     int frame, phaseLength, comboIndex, idleFrames;
     int bufferedSpecial;
-    // One queued attack at most. It waits for the current move to finish, and is only accepted
+    // One queued attack at most. It waits for the current move to finish (or to reach its chainFrame), and is only accepted
     // while the running move can be followed by another combo hit (chainOpen).
     bool queuedAttack, chainOpen;
     Vector2 queuedDir, heldDir;
@@ -85,8 +86,14 @@ public class CombatController : MonoBehaviour
         }
         else if (phase == Phase.Recovery)
         {
-            // Magic can still cancel the recovery; a queued attack only starts once the move has fully finished.
+            // Magic can still cancel the recovery; a queued attack starts at the chainFrame of the move, or once it has fully finished.
             if (TryStartSpecial()) return;
+            if (chainOpen && current.chainFrame >= 0 && frame >= current.chainFrame)
+            {
+                var from = current;
+                if (queuedAttack && TryStartAttack(true)) { chainedFrom = from; return; }
+                DropQueue(); ResetCombo(); // too late for the next hit: she recovers and the combo starts over
+            }
             if (frame >= phaseLength)
             {
                 // The affinity penalty is added as extra startup of the chained move.
@@ -148,7 +155,7 @@ public class CombatController : MonoBehaviour
 
     void Begin(MoveData m, int penalty)
     {
-        current = m;
+        current = m; chainedFrom = null;
         SetPhase(Phase.Startup, m.startupFrames + penalty);
         if (animator && !string.IsNullOrEmpty(m.animTrigger)) animator.SetTrigger(m.animTrigger);
         float stepSpeed = m.stepForward * 60f / Mathf.Max(1, m.TotalFrames);

@@ -36,6 +36,7 @@ public static class TestSceneBuilder
         // Affinity: smooth chains with no transition penalty.
         slashUp.goodFollowUps = new[] { slashDown, uppercut };
         slashDown.goodFollowUps = new[] { pierce, horizontal };
+        slashDown.chainFrame = 6;   // the next hit comes out of the end of the swing (see AnyaRig.ChainKey)
         pierce.goodFollowUps = new[] { horizontal, slashUp };
         horizontal.goodFollowUps = new[] { spin, slashUp };
         spin.goodFollowUps = new[] { overhead, sweep };
@@ -107,14 +108,15 @@ public static class TestSceneBuilder
         var health = player.AddComponent<Health>();
         var stats = player.AddComponent<CharacterStats>();
         var loadout = player.AddComponent<ComboLoadout>();
-        loadout.combo = new[] { slashDown, slashUp, pierce, horizontal, spin, overhead };
-        loadout.strongUp = uppercut; loadout.strongDown = sweep; loadout.strongForward = overhead;
+        // Only the moves that have their final animation. The rest come back here one by one: slashUp, pierce, horizontal, spin, overhead in the
+        // combo; uppercut, sweep and overhead as strongUp, strongDown and strongForward; and all of them in knownMoves.
+        loadout.combo = new MoveData[ComboLoadout.MaxSlots]; loadout.combo[0] = slashDown;
         // Moves can be assigned in the combo menu once the squire reaches their level.
         slashUp.requiredLevel = 1; slashDown.requiredLevel = 1; pierce.requiredLevel = 1;
         horizontal.requiredLevel = 2; uppercut.requiredLevel = 3; spin.requiredLevel = 4;
         overhead.requiredLevel = 5; sweep.requiredLevel = 6;
         foreach (var km in new[] { slashUp, slashDown, pierce, horizontal, uppercut, spin, overhead, sweep }) EditorUtility.SetDirty(km);
-        loadout.knownMoves = new[] { slashUp, slashDown, pierce, horizontal, uppercut, spin, overhead, sweep };
+        loadout.knownMoves = new[] { slashDown };
         var combat = player.AddComponent<CombatController>();
         player.AddComponent<PlayerController>();
         var kits = player.AddComponent<SpecialKits>();

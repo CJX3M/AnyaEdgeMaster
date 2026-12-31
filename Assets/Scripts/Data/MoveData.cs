@@ -14,6 +14,8 @@ public class MoveData : ScriptableObject
     public int startupFrames = 4;
     public int activeFrames = 3;
     public int recoveryFrames = 8;
+    [Tooltip("Recovery frame at which the next hit of the combo takes over, if it was asked for by then; otherwise she recovers and the combo is over. -1 = the next hit waits for the whole recovery")]
+    public int chainFrame = -1;
     [Header("Hit")]
     public Vector2 knockback = new Vector2(3f, 0f);
     public Vector2 hitboxOffset = new Vector2(1f, 0.8f);
@@ -44,6 +46,7 @@ public class MoveData : ScriptableObject
 
     public bool IsMagic => mpCost > 0f;
     public int TotalFrames => startupFrames + activeFrames + recoveryFrames;
+    public int ChainedFrames => chainFrame >= 0 ? startupFrames + activeFrames + Mathf.Min(chainFrame, recoveryFrames) : TotalFrames;   // when another hit follows
 
     // Extra startup frames when chaining this move into next.
     public int TransitionPenalty(MoveData next)

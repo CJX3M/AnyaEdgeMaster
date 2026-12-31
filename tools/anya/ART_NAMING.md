@@ -23,13 +23,13 @@ Las piezas están en `Assets/Resources/Anya/Parts/`. La vista base es **de perfi
 
 ## Piezas
 
-`cabeza` (sin pelo), `cabello_frente`, `cabello_atras`, `tiara`, `torso`, `cinturon`, `falda`, `sobrefalda_cerca`, `sobrefalda_lejos`, `espada`, `vaina_con_espada`, `vaina_vacia`, y con `_cerca` y `_lejos`: `brazo` (hombro a codo), `antebrazo`, `mano_abierta`, `mano_puno`, `muslo`, `rodillera`, `bota` (rodilla a tobillo), `pie`.
+`cabeza` (sin pelo), `cabello_frente`, `cabello_atras`, `tiara`, `torso`, `cinturon`, `falda`, `sobrefalda_cerca`, `sobrefalda_lejos`, `espada`, `vaina_con_espada`, `vaina_vacia`, y con `_cerca` y `_lejos`: `brazo` (hombro a codo), `antebrazo`, `mano_abierta`, `muslo`, `rodillera`, `bota` (rodilla a tobillo), `pie`. Además, `mano_agarre_cerca` (la mano derecha con la espada) y `mano_puno_lejos` (el puño izquierdo).
 
 ## Qué vistas hay ya
 
 - Perfil: completa.
 - 3/4 de frente (`__front34`): completa, salvo puños, espada, vaina y el brazo derecho (`brazo_cerca`), que usan la imagen de perfil. La hombrera va pintada dentro de `brazo_lejos__front34`.
-- 3/4 de espaldas (`__back34`): completa. La hombrera va pintada dentro de `torso__back34`; brazos, manos y espada usan la imagen de perfil, y `cabello_frente__back34` es una imagen vacía porque el flequillo no se ve por detrás.
+- 3/4 de espaldas (`__back34`): completa. La hombrera va pintada dentro de `torso__back34`; el antebrazo, el brazo derecho y la espada usan la imagen de perfil, y `cabello_frente__back34` es una imagen vacía porque el flequillo no se ve por detrás.
 - Frente y espalda rectas: todavía no están en el juego.
 
 Para verlas en Unity: `Squire > Build Move Lab` y los botones `View` y `Face`.

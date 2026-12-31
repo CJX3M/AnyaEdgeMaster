@@ -30,10 +30,10 @@ IMG = {
     "brazo_lejos": (0.8, (21, 20), (66, 147)),
     "antebrazo_cerca": (0.86, (20, 31), (45, 96)),
     "antebrazo_lejos": (0.86, (20, 33), (46, 95)),
-    "mano_puno_cerca": (0.78, (22, 10), (22, 61)),
-    "mano_puno_lejos": (0.78, (18, 12), (22, 62)),
-    "mano_abierta_cerca": (0.8, (17, 8), (37, 57)),
-    "mano_abierta_lejos": (0.8, (11, 9), (31, 58)),
+    "mano_agarre_cerca": (.7, (28, 8), (30, 57)),
+    "mano_puno_lejos": (.7, (20, 10), (37, 54)),
+    "mano_abierta_cerca": (.7, (19, 11), (46, 70)),
+    "mano_abierta_lejos": (.7, (17, 13), (45, 71)),
     "muslo_cerca": (0.93, (39, 23), (38, 163)),
     "muslo_lejos": (0.93, (35, 23), (34, 163)),
     "bota_cerca": (0.82, (42, 16), (47, 154)),
@@ -61,9 +61,11 @@ VIEWS = {"front34": {
     "cabello_atras": (.9, (80, 20), None, (-1, 122)),
     "tiara": (.78, (45, 50), None, (3, 115)),
     "antebrazo_cerca": (.86, (20, 30), (47, 95), None),
-    "mano_abierta_cerca": (.8, (17, 8), (35, 59), None),
+    "mano_abierta_cerca": (.7, (28, 8), (28, 70), None),
+    "mano_agarre_cerca": (.7, (28, 8), (30, 57), None),
+    "mano_puno_lejos": (.7, (19, 8), (26, 55), None),
     "antebrazo_lejos": (.86, (20, 32), (45, 96), None),
-    "mano_abierta_lejos": (.8, (11, 10), (30, 56), None),
+    "mano_abierta_lejos": (.7, (34, 8), (34, 69), None),
     "brazo_lejos": (.8, (26, 31), (71, 157), None),
     "muslo_cerca": (.93, (38, 26), (34, 166), None),
     "muslo_lejos": (.93, (36, 25), (36, 165), None),
@@ -85,6 +87,10 @@ VIEWS = {"front34": {
     "cabello_atras": (.93, (80, 20), None, (0, 119)),
     "tiara": (.78, (45, 50), None, (1, 113)),
     "brazo_lejos": (.8, (68, 21), (23, 147), None),
+    "mano_abierta_cerca": (.7, (52, 11), (28, 69), None),
+    "mano_abierta_lejos": (.7, (17, 13), (45, 71), None),
+    "mano_agarre_cerca": (.7, (31, 9), (24, 57), None),
+    "mano_puno_lejos": (.7, (31, 8), (29, 55), None),
     "muslo_cerca": (.93, (35, 26), (37, 166), None),
     "muslo_lejos": (.93, (36, 26), (38, 166), None),
     "bota_cerca": (.84, (40, 17), (41, 152), None),
@@ -218,7 +224,7 @@ def build_rig(sole_y):
     bone("neck", "spine", (-3, 137), 100)
     bone("armN", "spine", (-19, 117), seg("brazo_cerca"))
     bone("foreN", "armN", None, wrist, at=(seg("brazo_cerca"), 0))
-    bone("handN", "foreN", None, 30, at=(wrist + 26 * math.cos(fist), 26 * math.sin(fist)))   # the grip of the sword
+    bone("handN", "foreN", None, 30, at=(wrist + 32 * math.cos(fist), 32 * math.sin(fist)))   # the grip of the sword
     bone("armF", "spine", (6, 117), seg("brazo_lejos"))
     bone("foreF", "armF", None, seg("antebrazo_lejos"), at=(seg("brazo_lejos"), 0))
     bone("handF", "foreF", None, 30, at=(seg("antebrazo_lejos"), 0))
@@ -262,7 +268,7 @@ def build_rig(sole_y):
     part("cabello_atras", "neck", -90, off=on("neck", ((HAIR_PIVOT[0] - p[0]) * s, (p[1] - HAIR_PIVOT[1]) * s), 90), spring=(150, 9, 9), pivot=HAIR_PIVOT)
     part("cabello_frente", "neck", -90); part("tiara", "neck", -90)
     part("sword", "handN", sprite="espada", mode="combat")
-    part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_puno_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
+    part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_agarre_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
     part("hombrera", "spine")
     views, orders, joints = build_views(bones, parts, absr)

@@ -84,10 +84,11 @@ public class RigFile
 //  tip      - "cerca" = the tip comes towards the camera (drawn bigger), "lejos" = it goes away (smaller)
 //  armBehind- the sword arm is drawn behind the body
 //  headFront- the head is drawn in front of the sword arm
+//  leftHand - drawing of the left hand in this key (e.g. "conjuro", the open hand that casts); empty = the one of the view
 //  sideParts- parts of the body that keep the side drawing in this key, whatever its view (e.g. the leg that points forward)
 [Serializable] public class MoveKeyData
 {
-    public string phase, pose, view, headView, face, ease, plant, tip; public float t, blade; public bool raw, armBehind, headFront; public string[] sideParts;
+    public string phase, pose, view, headView, face, ease, plant, tip, leftHand; public float t, blade; public bool raw, armBehind, headFront; public string[] sideParts;
 }
 
 // How one sword move is animated: pose at the end of the startup, pose at the end of the active frames.
@@ -97,8 +98,9 @@ public class RigFile
 //  lean   - degrees the torso leans back in the windup and forward on the strike
 //  follow - how much the swing overshoots the strike pose before settling (0.1 = 10 % of the way to the exit stance)
 //  swaps  - sprite swaps during the move (see SwapKey)
+//  castBone - hand that casts (handF = left): the power gathers in it, its projectile leaves from it and the sword draws no arc; empty = none
 //  faces  - expressions during the move (see FaceKey); empty = AnimFile.moveFaces
-[Serializable] public class MoveAnimData { public string move, windup, strike; public float trail, lunge, lean, follow; public SwapKey[] swaps; public FaceKey[] faces; public MoveKeyData[] keys; }
+[Serializable] public class MoveAnimData { public string move, windup, strike, castBone; public float trail, lunge, lean, follow; public SwapKey[] swaps; public FaceKey[] faces; public MoveKeyData[] keys; }
 
 [Serializable]
 public class AnimFile

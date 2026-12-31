@@ -520,7 +520,8 @@ public class AnyaRig : MonoBehaviour
         float p = combat.PhaseProgress;
 
         // The sword smear is sampled finer than the frame rate, so a 3-frame swing still draws a smooth arc.
-        if (phase == CombatController.Phase.Active && swordTip != null)
+        bool casts = ma != null && !string.IsNullOrEmpty(ma.castBone);
+        if (phase == CombatController.Phase.Active && swordTip != null && !casts)
         {
             int n = Mathf.Clamp(Mathf.CeilToInt((p - lastActiveP) * 40f), 1, 10);
             slideShoulders = true;                                   // no step in the arc where the drawing changes
@@ -533,7 +534,7 @@ public class AnyaRig : MonoBehaviour
             }
             slideShoulders = false; lastActiveP = p;
         }
-        else if (phase == CombatController.Phase.Recovery && p < 0.3f && swordTip != null)
+        else if (phase == CombatController.Phase.Recovery && p < 0.3f && swordTip != null && !casts)
         {
             EvalCombat(phase, p, windup, strike, exit, ma, scratch);
             Apply(scratch);
@@ -541,6 +542,11 @@ public class AnyaRig : MonoBehaviour
         }
 
         EvalCombat(phase, p, windup, strike, exit, ma, current);
+        if (casts && phase == CombatController.Phase.Startup && Time.time >= nextGather)
+        {
+            nextGather = Time.time + 0.02f; Apply(current);
+            HitFx.Gather(Palm(boneIndex[ma.castBone]), move.vfxColor, p);
+        }
         // The trail takes one point per frame, which draws corners in a fast swing: moves made of keys only leave the smear.
         SetTrail(!IsKeyed(ma) && (phase == CombatController.Phase.Active || (phase == CombatController.Phase.Recovery && p < 0.3f)));
 
@@ -646,15 +652,18 @@ public class AnyaRig : MonoBehaviour
         headParts = h.ToArray(); bodyParts = b.ToArray();
     }
 
-    // The drawings one key asks for: body, head and the parts that stay in side view. No part is in two of the lists.
+    const string LeftHand = "mano_puno_lejos";
+
+    // The drawings one key asks for: body, head, the parts that stay in side view and the left hand. No part is in two of the lists.
     void AddViews(List<SwapKey> swaps, MoveKeyData k, float t)
     {
         string view = string.IsNullOrEmpty(k.view) ? baseView : k.view;
-        bool some = k.sideParts != null && k.sideParts.Length > 0;
-        var body = some ? Array.FindAll(BodyParts, p => Array.IndexOf(k.sideParts, p) < 0) : BodyParts;
+        bool some = k.sideParts != null && k.sideParts.Length > 0, hand = !string.IsNullOrEmpty(k.leftHand);
+        var body = some || hand ? Array.FindAll(BodyParts, p => !(some && Array.IndexOf(k.sideParts, p) >= 0) && !(hand && p == LeftHand)) : BodyParts;
+        if (hand) swaps.Add(new SwapKey { t = t, view = k.leftHand, only = new[] { LeftHand } });
         swaps.Add(new SwapKey { t = t, view = view, only = body });
         swaps.Add(new SwapKey { t = t, view = string.IsNullOrEmpty(k.headView) ? view : k.headView, only = HeadParts });
-        if (some) swaps.Add(new SwapKey { t = t, view = baseView, only = Array.FindAll(BodyParts, p => Array.IndexOf(k.sideParts, p) >= 0) });
+        if (some) swaps.Add(new SwapKey { t = t, view = baseView, only = Array.FindAll(BodyParts, p => Array.IndexOf(k.sideParts, p) >= 0 && !(hand && p == LeftHand)) });
     }
 
     // The combat stance as a key: what she looks like before the first key and after the last one.
@@ -796,6 +805,20 @@ public class AnyaRig : MonoBehaviour
             x += j.x * Mathf.Cos(r) - j.y * Mathf.Sin(r);
         }
         return x + setupPos[0].x + p.rx * unit;
+    }
+
+    float nextGather;
+    Vector3 Palm(int hand) => bones[hand].TransformPoint(new Vector3(0.24f, -0.1f, 0f));   // just in front of the open hand
+
+    // Where the magic being cast comes out: the palm of the hand at the start of the active frames. False = the move is not cast with a hand.
+    public bool CastPoint(out Vector3 point)
+    {
+        point = Vector3.zero;
+        if (!built || combat == null || combat.current == null || !moves.TryGetValue(combat.current.name, out var ma) || !IsKeyed(ma)
+            || string.IsNullOrEmpty(ma.castBone) || !boneIndex.TryGetValue(ma.castBone, out int hand)) return false;
+        EvalKeyed(Keyed(ma, ChainKey()), 1f, from, poses[stances[combat.current.exit.ToString()]], scratch);
+        Apply(scratch); point = Palm(hand);                  // the next Update puts her back in the pose of the frame
+        return true;
     }
 
     MoveData stepMove; float stepPos, stepDone;
@@ -1125,7 +1148,8 @@ public class AnyaRig : MonoBehaviour
         get
         {
             var l = new List<string> { baseView };
-            foreach (var p in partList) foreach (var v in p.views.Keys) if (!l.Contains(v)) l.Add(v);
+            var torso = partList.Find(q => q.name == "torso");      // other images are of a single part (a hand)
+            if (torso != null) foreach (var v in torso.views.Keys) if (!l.Contains(v)) l.Add(v);
             return l;
         }
     }

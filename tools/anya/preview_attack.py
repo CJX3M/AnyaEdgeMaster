@@ -65,6 +65,7 @@ class Attack:
         blade = (a.get("blade") or 1) * (1 - f) + (b.get("blade") or 1) * f; out = []
         for q in self.r["parts"]:
             v = head if q["bone"] == "neck" else "side" if q["name"] in near.get("sideParts", ()) else view; p = dict(own[v][q["name"]])
+            if q["name"] == "mano_puno_lejos" and near.get("leftHand"): p = {x["name"]: x for x in BP.in_view(self.r, near["leftHand"])[1]}[q["name"]]
             if p["mode"] == "city": continue
             if p["name"] == "cabeza" and face and v != "back34": p["sprite"] += "__" + face
             if near.get("armBehind") and p["bone"] in ("armN", "foreN", "handN"): p["order"] = 31 + min(8, max(0, (p["order"] - 230) // 10))

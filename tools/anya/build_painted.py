@@ -105,10 +105,12 @@ VIEWS = {"front34": {
     "sobrefalda_lejos": ((.8, .72), (122, 12), None, (-1, 3)),
 }, "palma": {      # not a view of the body: the palm of the sword hand, for when the blade points back
     "mano_agarre_cerca": (.7, (43, 11), (26, 58), None),
+}, "conjuro": {    # the left hand open, seen from the thumb side: fingers up = palm forward, fingers forward = palm down
+    "mano_puno_lejos": (.7, (18, 9), (30, 70), None),
 }}
 # joints that move when the TORSO shows that view: offset from the parent joint, reference px with y up
 VIEW_JOINTS = {"front34": {"neck": (5, 139), "armN": (-42, 110), "armF": (43, 108), "thighN": (-18, -38), "thighF": (17, -38)},
-               "back34": {"neck": (-8, 136), "armN": (31, 107), "armF": (-46, 106), "thighN": (15, -38), "thighF": (-19, -38)}, "palma": {}}
+               "back34": {"neck": (-8, 136), "armN": (31, 107), "armF": (-46, 106), "thighN": (15, -38), "thighF": (-19, -38)}, "palma": {}, "conjuro": {}}
 # draw order in that view: put these parts just after (in front of) another one
 VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos": ("torso", -1),    # arm and shoulder plate (one image) under the torso
                           "antebrazo_lejos": ("cinturon", 3),
@@ -116,7 +118,8 @@ VIEW_ORDER = {"front34": {"cabello_atras": ("sobrefalda_cerca", 1), "brazo_lejos
               "back34": {"cabeza": ("torso", -5), "tiara": ("torso", -6), "sobrefalda_lejos": ("falda", 1), "sobrefalda_cerca": ("falda", 2),
                          # seen from behind, the kneepads are on the far side of the legs and the left arm crosses over the back
                          "rodillera_cerca": ("pie_cerca", -5), "rodillera_lejos": ("pie_lejos", -5), "brazo_lejos": ("cinturon", 1),
-                         "hombrera": ("cinturon", 2), "mano_abierta_lejos": ("cinturon", 3), "mano_puno_lejos": ("cinturon", 3), "antebrazo_lejos": ("cinturon", 4)}, "palma": {}}
+                         "hombrera": ("cinturon", 2), "mano_abierta_lejos": ("cinturon", 3), "mano_puno_lejos": ("cinturon", 3), "antebrazo_lejos": ("cinturon", 4)}, "palma": {},
+              "conjuro": {"mano_puno_lejos": ("cinturon", 2)}}
 
 
 def seg(n):
@@ -226,6 +229,31 @@ def combat_run(f):
     return dict(y=33 + 14 * low(0), torso=-71 + 3 * low(.03), head=-9 - 3 * low(.08), an=126 + 13 * s, fn=104 + 16 * S(f, 1, -.07), sw=-184 - 7 * low(.12) + 4 * S(f, 1, -.12),
                 af=86 - 52 * s, ff=2 - 50 * S(f, 1, -.05), hf=-4 - 52 * S(f, 1, -.08), F=foot(.75), N=foot(.25),
                 off=dict(armN=(-6 * turn if turn < 0 else -3 * turn, -2 * low(.05)), armF=(11 * turn, -2 * low(.05)), neck=(1.5 * low(.06), -2 * low(.07)), thighN=(7 * turn, 0), thighF=(-7 * turn, 0)))
+
+
+# ---- magic: the LEFT hand casts it and the sword hand stays low. Only the fire and ice slashes are done with the sword (SWORD_MAGIC).
+# Two poses per gesture, as changes to the guard: gather (the hand closes on the power) and release (open hand, where the effect comes out).
+# The feet do not move, the body does: x = weight forward, y = crouch.
+LOW_SWORD = dict(an=122, fn=70, sw=28)
+MAGIC = {
+    "empuje": (dict(LOW_SWORD, x=-14, y=36, torso=-94, head=-3, af=118, ff=-28, hf=-60), dict(LOW_SWORD, x=22, y=34, torso=-77, head=3, an=132, fn=84, af=6, ff=-6, hf=-78)),
+    "alzar": (dict(LOW_SWORD, x=2, y=52, torso=-78, head=8, af=82, ff=38, hf=20), dict(LOW_SWORD, x=6, y=14, torso=-95, head=-8, an=128, fn=88, af=-38, ff=-66, hf=-92)),
+    "barrer": (dict(LOW_SWORD, x=-10, y=42, torso=-88, head=2, af=130, ff=62, hf=30), dict(LOW_SWORD, x=20, y=74, torso=-62, head=10, an=138, fn=95, af=60, ff=34, hf=-44)),
+    "suelo": (dict(LOW_SWORD, x=-4, y=16, torso=-95, head=-4, af=-30, ff=-84, hf=-95), dict(LOW_SWORD, x=16, y=84, torso=-56, head=14, an=138, fn=100, af=62, ff=62, hf=8)),
+}
+MAGIC_MOVES = dict(FireBolt="empuje", IceShard="empuje", LightningBolt="empuje", ThunderSlash="empuje", FlamePillar="alzar", IceSpike="alzar", ThunderStrike="alzar",
+                   FireWave="barrer", FrostNova="suelo", StaticNova="suelo")
+SWORD_MAGIC = ("BlazingSlash", "FrozenSlash")       # the swing of the basic attack
+
+
+def magic_pose(q): return to_pose({**GUARD, "F": (GUARD_F, 0, 0), "N": (GUARD_N, 0, 0), **q})
+
+
+def magic_keys(g):
+    k = lambda phase, t, pose, face, hand="", **o: dict(GUARD_KEY, phase=phase, t=t, pose=pose, face=face, leftHand=hand, **o)
+    a, b = "magia_%s_a" % g, "magia_%s_b" % g
+    return [k("Startup", .6, a, "esfuerzo"), k("Startup", 1, b, "grito", "conjuro", ease="in"), k("Active", 1, b, "grito", "conjuro"),
+            k("Recovery", .3, b, "esfuerzo", "conjuro"), k("Recovery", 1, "combat_idle_a", "")]
 
 
 def to_pose(q):
@@ -374,7 +402,7 @@ def in_view(r, view, face=""):
 # ------------------------------------------------------------------ poses
 LIFT = {"uppercut_strike": 12, "castUp_strike": 6, "death_b": 22}      # poses that are off the ground on purpose
 HIPS = {"death_a": 278, "death_b": 305, "death_end": 354}                # the skirt follows the body when she falls
-REBUILT = ("idle_", "walk_", "city_", "combat_")
+REBUILT = ("idle_", "walk_", "city_", "combat_", "magia_")
 
 
 def sole(rig, pose, everything=False):
@@ -404,6 +432,12 @@ def build_anim(rig, old):
     for i in range(N):
         f = i / N
         for n, motion in dict(city_walk=city_walk, combat_walk=combat_walk, combat_run=combat_run, city_idle=city_idle, combat_idle=combat_idle).items(): poses["%s_%02d" % (n, i)] = to_pose(motion(f))
+
+    for g, (a, b) in MAGIC.items(): poses["magia_%s_a" % g], poses["magia_%s_b" % g] = magic_pose(a), magic_pose(b)
+    basic = next((m for m in old["moves"] if m["move"] == "SlashDown"), {}).get("keys") or []
+    for m in old["moves"]:
+        if m["move"] in MAGIC_MOVES: m["keys"] = magic_keys(MAGIC_MOVES[m["move"]]); m["castBone"] = "handF"
+        elif m["move"] in SWORD_MAGIC and basic: m["keys"] = [dict(k) for k in basic]; m.pop("castBone", None)
 
     def cycle(name, prefix, length, stride=0.0):
         return dict(name=name, length=length, loop=True, linear=True, stride=round(stride, 4),

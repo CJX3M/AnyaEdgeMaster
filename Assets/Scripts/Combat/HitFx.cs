@@ -102,6 +102,26 @@ public class HitFx : MonoBehaviour
         CameraFollow.Shake(0.15f, 0.18f);
     }
 
+    // Power gathering in the hand that casts (k = 0..1, how charged it is): a glow that grows and sparks drawn to it.
+    public static void Gather(Vector3 hand, Color color, float k)
+    {
+        float s = Mathf.Lerp(0.08f, 0.24f, k);
+        Particle(hand, Vector2.zero, new Color(color.r, color.g, color.b, 0.6f), new Vector2(s, s), new Vector2(s * 0.4f, s * 0.4f), 0.08f, 0f, 400f);
+        Vector2 d = Random.insideUnitCircle.normalized * Random.Range(0.35f, 0.6f);
+        Particle(hand + (Vector3)d, -d / 0.16f, color, new Vector2(0.09f, 0.09f), new Vector2(0.03f, 0.03f), 0.16f, 0f, 0f);
+    }
+
+    // The hand lets it go.
+    public static void Release(Vector3 hand, Color color)
+    {
+        Particle(hand, Vector2.zero, Color.white, new Vector2(0.3f, 0.3f), Vector2.zero, 0.12f, 0f, 300f);
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i / 8f * Mathf.PI * 2f;
+            Particle(hand, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 2.6f, color, new Vector2(0.13f, 0.13f), Vector2.zero, 0.2f, 0f, 300f);
+        }
+    }
+
     public static void Trail(Vector3 pos, Color color)
     {
         float s = Random.Range(0.1f, 0.22f);
@@ -112,7 +132,7 @@ public class HitFx : MonoBehaviour
     static void Particle(Vector3 pos, Vector2 vel, Color color, Vector2 s0, Vector2 s1, float life, float gravity, float spin)
     {
         var go = new GameObject("fx");
-        go.transform.position = pos;
+        go.transform.position = pos; go.transform.localScale = new Vector3(s0.x, s0.y, 1f);     // or it would be a 1 x 1 square until its first Update
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = Square; sr.color = color; sr.sortingOrder = 500;
         var p = go.AddComponent<FxParticle>();

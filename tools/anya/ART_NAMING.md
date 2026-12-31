@@ -114,3 +114,10 @@ Si se quita una pieza de `cloths`, vuelve a balancearse rígida como antes.
 ## Regenerar
 
 `python tools/anya/build_painted.py` rehace el esqueleto y los clips de ciudad y combate, y conserva las poses de ataque editadas en Move Lab. No ejecutar `build_anya.py`: es el del boceto anterior y sobrescribiría estos datos.
+
+## Magias
+
+Las magias se lanzan con la mano izquierda; solo `BlazingSlash` y `FrozenSlash` (slash de fuego y de hielo) usan la espada, con los keyframes del ataque sencillo. Los gestos están en `MAGIC` y `MAGIC_MOVES` de `build_painted.py` (se regeneran con el script, no se guardan desde Move Lab): `empuje`, `alzar`, `barrer` y `suelo`, cada uno con una pose de carga y otra de soltar.
+
+- `leftHand` en un keyframe cambia el dibujo de la mano izquierda (`"conjuro"` = `mano_puno_lejos__conjuro.png`, la mano abierta).
+- `castBone` en el movimiento (`"handF"`) es la mano de donde sale el efecto: ahí se junta la energía y de ahí nace el proyectil. Los pilares y las novas conservan su zona de golpe.

@@ -16,7 +16,8 @@
   "front34",
   "back34",
   "back",
-  "palma"
+  "palma",
+  "conjuro"
  ],
  "bones": [
   {
@@ -1396,6 +1397,19 @@
    "py": 0.86747,
    "w": 63,
    "h": 83
+  },
+  {
+   "part": "mano_puno_lejos",
+   "view": "conjuro",
+   "x": 0.0,
+   "y": 0.0,
+   "angle": 78.871,
+   "sx": 0.329,
+   "sy": 0.329,
+   "px": 0.34615,
+   "py": 0.91176,
+   "w": 52,
+   "h": 102
   }
  ],
  "viewOrders": [
@@ -1478,6 +1492,11 @@
    "part": "antebrazo_lejos",
    "view": "back34",
    "order": 194
+  },
+  {
+   "part": "mano_puno_lejos",
+   "view": "conjuro",
+   "order": 192
   }
  ],
  "viewBones": [

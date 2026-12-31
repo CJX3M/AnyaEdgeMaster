@@ -28,6 +28,7 @@ public class CombatController : MonoBehaviour
     CharacterStats stats;
     Health self;
     Rigidbody2D rb;
+    AnyaRig rig;
     int frame, phaseLength, comboIndex, idleFrames;
     int bufferedSpecial;
     // One queued attack at most. It waits for the current move to finish (or to reach its chainFrame), and is only accepted
@@ -40,7 +41,7 @@ public class CombatController : MonoBehaviour
     void Awake()
     {
         loadout = GetComponent<ComboLoadout>(); stats = GetComponent<CharacterStats>();
-        self = GetComponent<Health>(); rb = GetComponent<Rigidbody2D>();
+        self = GetComponent<Health>(); rb = GetComponent<Rigidbody2D>(); rig = GetComponent<AnyaRig>();
         mp = stats.MaxMp;
     }
 
@@ -174,9 +175,13 @@ public class CombatController : MonoBehaviour
         if (move.vfx == SpecialVfx.Pillar) HitFx.Pillar(new Vector3(center.x, transform.position.y, 0f), move.vfxColor, move.hitboxSize.y);
         else if (move.vfx == SpecialVfx.Nova) HitFx.Nova(transform.position + Vector3.up, move.vfxColor, move.hitboxSize.x * 0.5f);
 
+        // Magic cast with the hand comes out of it; the sword slashes and everything else use the offset of the move.
+        Vector2 origin = center;
+        if (move.IsMagic && rig != null && rig.CastPoint(out var palm)) { origin = palm; HitFx.Release(palm, move.vfxColor); }
+
         if (move.projectilePrefab)
         {
-            var go = Instantiate(move.projectilePrefab, center, Quaternion.identity);
+            var go = Instantiate(move.projectilePrefab, origin, Quaternion.identity);
             var proj = go.GetComponent<Projectile>();
             if (proj) proj.Launch(dir, self.team, h => { ResolveAttack(h, move, dir, firstOfCombo); return true; });
             if (!move.weaponBased) return; // imbued sword skills also swing the blade

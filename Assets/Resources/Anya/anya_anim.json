@@ -8564,6 +8564,542 @@
    ]
   },
   {
+   "name": "magia_empuje_a",
+   "rx": -6.58,
+   "ry": -16.92,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 94
+    },
+    {
+     "b": "neck",
+     "a": 95.4
+    },
+    {
+     "b": "armN",
+     "a": 238
+    },
+    {
+     "b": "foreN",
+     "a": 290
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 242
+    },
+    {
+     "b": "foreF",
+     "a": 28
+    },
+    {
+     "b": "handF",
+     "a": 60
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 288.04
+    },
+    {
+     "b": "shinN",
+     "a": 227.62
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 313.33
+    },
+    {
+     "b": "shinF",
+     "a": 275.4
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
+   "name": "magia_empuje_b",
+   "rx": 10.34,
+   "ry": -15.98,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 77
+    },
+    {
+     "b": "neck",
+     "a": 82.6
+    },
+    {
+     "b": "armN",
+     "a": 228
+    },
+    {
+     "b": "foreN",
+     "a": 276
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 354
+    },
+    {
+     "b": "foreF",
+     "a": 6
+    },
+    {
+     "b": "handF",
+     "a": 78
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 273.79
+    },
+    {
+     "b": "shinN",
+     "a": 224.61
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 311.01
+    },
+    {
+     "b": "shinF",
+     "a": 259.09
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
+   "name": "magia_alzar_a",
+   "rx": 0.94,
+   "ry": -24.44,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 78
+    },
+    {
+     "b": "neck",
+     "a": 78.0
+    },
+    {
+     "b": "armN",
+     "a": 238
+    },
+    {
+     "b": "foreN",
+     "a": 290
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 278
+    },
+    {
+     "b": "foreF",
+     "a": 322
+    },
+    {
+     "b": "handF",
+     "a": 340
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 287.48
+    },
+    {
+     "b": "shinN",
+     "a": 216.43
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 322.21
+    },
+    {
+     "b": "shinF",
+     "a": 260.4
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
+   "name": "magia_alzar_b",
+   "rx": 2.82,
+   "ry": -6.58,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 95
+    },
+    {
+     "b": "neck",
+     "a": 100.8
+    },
+    {
+     "b": "armN",
+     "a": 232
+    },
+    {
+     "b": "foreN",
+     "a": 272
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 38
+    },
+    {
+     "b": "foreF",
+     "a": 66
+    },
+    {
+     "b": "handF",
+     "a": 92
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 269.35
+    },
+    {
+     "b": "shinN",
+     "a": 241.22
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 292.65
+    },
+    {
+     "b": "shinF",
+     "a": 285.29
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
+   "name": "magia_barrer_a",
+   "rx": -4.7,
+   "ry": -19.74,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 88
+    },
+    {
+     "b": "neck",
+     "a": 88.0
+    },
+    {
+     "b": "armN",
+     "a": 238
+    },
+    {
+     "b": "foreN",
+     "a": 290
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 230
+    },
+    {
+     "b": "foreF",
+     "a": 298
+    },
+    {
+     "b": "handF",
+     "a": 330
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 288.78
+    },
+    {
+     "b": "shinN",
+     "a": 223.66
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 317.36
+    },
+    {
+     "b": "shinF",
+     "a": 270.11
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
+   "name": "magia_barrer_b",
+   "rx": 9.4,
+   "ry": -34.78,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 62
+    },
+    {
+     "b": "neck",
+     "a": 69.6
+    },
+    {
+     "b": "armN",
+     "a": 222
+    },
+    {
+     "b": "foreN",
+     "a": 265
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 300
+    },
+    {
+     "b": "foreF",
+     "a": 326
+    },
+    {
+     "b": "handF",
+     "a": 44
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 285.32
+    },
+    {
+     "b": "shinN",
+     "a": 202.79
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 329.51
+    },
+    {
+     "b": "shinF",
+     "a": 245.92
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
+   "name": "magia_suelo_a",
+   "rx": -1.88,
+   "ry": -7.52,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 95
+    },
+    {
+     "b": "neck",
+     "a": 96.8
+    },
+    {
+     "b": "armN",
+     "a": 238
+    },
+    {
+     "b": "foreN",
+     "a": 290
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 30
+    },
+    {
+     "b": "foreF",
+     "a": 84
+    },
+    {
+     "b": "handF",
+     "a": 95
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 274.94
+    },
+    {
+     "b": "shinN",
+     "a": 239.65
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 295.01
+    },
+    {
+     "b": "shinF",
+     "a": 287.71
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
+   "name": "magia_suelo_b",
+   "rx": 7.52,
+   "ry": -39.48,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 56
+    },
+    {
+     "b": "neck",
+     "a": 63.2
+    },
+    {
+     "b": "armN",
+     "a": 222
+    },
+    {
+     "b": "foreN",
+     "a": 260
+    },
+    {
+     "b": "handN",
+     "a": 332
+    },
+    {
+     "b": "armF",
+     "a": 298
+    },
+    {
+     "b": "foreF",
+     "a": 298
+    },
+    {
+     "b": "handF",
+     "a": 352
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 288.52
+    },
+    {
+     "b": "shinN",
+     "a": 198.53
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 334.26
+    },
+    {
+     "b": "shinF",
+     "a": 245.32
+    },
+    {
+     "b": "footF",
+     "a": 348.0
+    }
+   ]
+  },
+  {
    "name": "sencillo_1",
    "rx": 0,
    "ry": -26.61,
@@ -9633,7 +10169,86 @@
    "trail": 0.3,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_empuje_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_empuje_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "IceShard",
@@ -9642,7 +10257,86 @@
    "trail": 0.3,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_empuje_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_empuje_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "LightningBolt",
@@ -9651,7 +10345,86 @@
    "trail": 0.3,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_empuje_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_empuje_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "FlamePillar",
@@ -9660,7 +10433,86 @@
    "trail": 0.6,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_alzar_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_alzar_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_alzar_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_alzar_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "IceSpike",
@@ -9669,7 +10521,86 @@
    "trail": 0.6,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_alzar_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_alzar_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_alzar_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_alzar_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "ThunderStrike",
@@ -9678,7 +10609,86 @@
    "trail": 0.6,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_alzar_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_alzar_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_alzar_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_alzar_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "FireWave",
@@ -9687,7 +10697,86 @@
    "trail": 0.8,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_barrer_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_barrer_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_barrer_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_barrer_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "FrostNova",
@@ -9696,7 +10785,86 @@
    "trail": 0.6,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_suelo_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_suelo_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_suelo_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_suelo_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "StaticNova",
@@ -9705,7 +10873,86 @@
    "trail": 0.6,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_suelo_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_suelo_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_suelo_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_suelo_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   },
   {
    "move": "BlazingSlash",
@@ -9714,7 +10961,96 @@
    "trail": 1.2,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "phase": "Startup",
+     "t": 0.3,
+     "pose": "sencillo_1",
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "face": "",
+     "plant": "footN"
+    },
+    {
+     "phase": "Startup",
+     "t": 0.75,
+     "pose": "sencillo_2",
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "face": "esfuerzo",
+     "plant": "footN"
+    },
+    {
+     "phase": "Active",
+     "t": 0.143,
+     "pose": "sencillo_3",
+     "view": "side",
+     "face": "grito",
+     "ease": "in",
+     "plant": "footF"
+    },
+    {
+     "phase": "Active",
+     "t": 1.0,
+     "pose": "sencillo_4",
+     "view": "back34",
+     "face": "grito",
+     "ease": "out",
+     "plant": "footF",
+     "blade": 0.85,
+     "tip": "lejos",
+     "armBehind": true,
+     "raw": true
+    },
+    {
+     "phase": "Recovery",
+     "t": 0.28,
+     "pose": "sencillo_4",
+     "view": "back34",
+     "face": "esfuerzo",
+     "plant": "footN",
+     "blade": 0.85,
+     "tip": "lejos",
+     "armBehind": true
+    },
+    {
+     "phase": "Recovery",
+     "t": 0.62,
+     "pose": "sencillo_paso",
+     "view": "side",
+     "face": "",
+     "plant": "footN",
+     "raw": true
+    },
+    {
+     "phase": "Recovery",
+     "t": 1.0,
+     "pose": "combat_idle_a",
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "face": "",
+     "plant": "footN"
+    }
+   ]
   },
   {
    "move": "FrozenSlash",
@@ -9723,7 +11059,96 @@
    "trail": 1.2,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "phase": "Startup",
+     "t": 0.3,
+     "pose": "sencillo_1",
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "face": "",
+     "plant": "footN"
+    },
+    {
+     "phase": "Startup",
+     "t": 0.75,
+     "pose": "sencillo_2",
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "face": "esfuerzo",
+     "plant": "footN"
+    },
+    {
+     "phase": "Active",
+     "t": 0.143,
+     "pose": "sencillo_3",
+     "view": "side",
+     "face": "grito",
+     "ease": "in",
+     "plant": "footF"
+    },
+    {
+     "phase": "Active",
+     "t": 1.0,
+     "pose": "sencillo_4",
+     "view": "back34",
+     "face": "grito",
+     "ease": "out",
+     "plant": "footF",
+     "blade": 0.85,
+     "tip": "lejos",
+     "armBehind": true,
+     "raw": true
+    },
+    {
+     "phase": "Recovery",
+     "t": 0.28,
+     "pose": "sencillo_4",
+     "view": "back34",
+     "face": "esfuerzo",
+     "plant": "footN",
+     "blade": 0.85,
+     "tip": "lejos",
+     "armBehind": true
+    },
+    {
+     "phase": "Recovery",
+     "t": 0.62,
+     "pose": "sencillo_paso",
+     "view": "side",
+     "face": "",
+     "plant": "footN",
+     "raw": true
+    },
+    {
+     "phase": "Recovery",
+     "t": 1.0,
+     "pose": "combat_idle_a",
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "face": "",
+     "plant": "footN"
+    }
+   ]
   },
   {
    "move": "ThunderSlash",
@@ -9732,7 +11157,86 @@
    "trail": 1.2,
    "lunge": 0.5,
    "lean": 3,
-   "follow": 0.05
+   "follow": 0.05,
+   "keys": [
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 0.6,
+     "pose": "magia_empuje_a",
+     "face": "esfuerzo",
+     "leftHand": ""
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Startup",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro",
+     "ease": "in"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Active",
+     "t": 1,
+     "pose": "magia_empuje_b",
+     "face": "grito",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 0.3,
+     "pose": "magia_empuje_b",
+     "face": "esfuerzo",
+     "leftHand": "conjuro"
+    },
+    {
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "phase": "Recovery",
+     "t": 1,
+     "pose": "combat_idle_a",
+     "face": "",
+     "leftHand": ""
+    }
+   ],
+   "castBone": "handF"
   }
  ],
  "moveFaces": [

@@ -18,17 +18,16 @@ EASE = {"in": lambda f: f * f, "out": lambda f: 1 - (1 - f) ** 2, "linear": lamb
 class Attack:
     def __init__(self, src):
         self.r = json.load(open(D + "anya_rig.json")); an = json.load(open(D + "anya_anim.json"))
-        flat = lambda p: dict({b["b"]: b["a"] for b in p["bones"]}, rx=p.get("rx", 0), ry=p.get("ry", 0))
-        self.poses = {p["name"]: flat(p) for p in an["poses"]}
+        self.poses = {p["name"]: BP.read_pose(p) for p in an["poses"]}
         base = B.Rig(self.r["bones"], self.r["parts"]); ground = BP.sole(base, self.poses["combat_idle_a"])
         self.own = []
         for p in src["poses"]:
-            q = dict(self.poses["combat_idle_a"], **p["bones"], rx=p.get("rx", 0), ry=0)
+            q = dict({n: a for n, a in self.poses["combat_idle_a"].items() if "." not in n}, **p["bones"]); q["rx"], q["ry"] = p.get("rx", 0), 0
             q["ry"] = ground - BP.sole(base, q) + p.get("lift", 0); self.poses[p["name"]] = q; self.own.append(p["name"])
         self.frames = src["frames"]
         ks = [dict(k, pos=PH[k["phase"]] + k["t"]) for k in src["keys"]]
-        self.k = [dict(pos=0, pose="combat_idle_a")] + ks
-        if ks[-1]["pos"] < 2.999: self.k.append(dict(pos=3, pose=src["exit"], plant=ks[-1].get("plant")))
+        guard = an.get("guard", {}); self.k = [dict(guard, pos=0, pose="combat_idle_a")] + ks
+        if ks[-1]["pos"] < 2.999: self.k.append(dict(guard, pos=3, pose=src["exit"], plant=ks[-1].get("plant")))
         self.setup = {b["name"]: (b["x"], b["y"]) for b in self.r["bones"]}
         self.table = [0.0]; last = None
         for i in range(91):
@@ -46,8 +45,7 @@ class Attack:
         a, b = self.k[i], self.k[i + 1]; f = min(1, max(0, (pos - a["pos"]) / max(1e-6, b["pos"] - a["pos"])))
         f = EASE.get(b.get("ease"), lambda f: f * f * (3 - 2 * f))(f)
         p, q = self.poses[a["pose"]], self.poses[b["pose"]]
-        turn = (lambda d: d) if b.get("raw") else (lambda d: (d + 180) % 360 - 180)
-        pose = {n: p[n] + (q[n] - p[n] if n in ("rx", "ry") else turn(q[n] - p[n])) * f for n in p}
+        pose = BP.blend(p, q, f, b.get("raw"))
         ja, jb = self.joints(a.get("view")), self.joints(b.get("view"))
         half = pos < (a["pos"] + b["pos"]) / 2; slide = lambda o, k: (ja if half else jb)[o["name"]][k] if o["parent"] == "spine" and o["name"] != "hips" else ja[o["name"]][k] + (jb[o["name"]][k] - ja[o["name"]][k]) * f
         bones = [dict(o, x=slide(o, 0), y=slide(o, 1)) for o in self.r["bones"]]     # shoulders and neck jump with the torso drawing
@@ -87,8 +85,9 @@ class Attack:
 def install(src, at):
     f = D + "anya_anim.json"; an = json.load(open(f))
     move = next(m for m in an["moves"] if m["move"] == src["move"])
-    an["poses"] = [p for p in an["poses"] if p["name"] not in at.own] + [
-        dict(name=n, rx=round(at.poses[n]["rx"], 2), ry=round(at.poses[n]["ry"], 2), bones=[dict(b=b, a=round(at.poses[n][b], 2)) for b in B.BONE_ORDER]) for n in at.own]
+    stale = {k["pose"] for k in move.get("keys", [])} - {k["pose"] for m in an["moves"] if m is not move for k in m.get("keys") or []} - {p["name"] for p in an["poses"] if p["name"].startswith(BP.REBUILT)}
+    an["poses"] = [p for p in an["poses"] if p["name"] not in at.own and p["name"] not in stale] + [
+        BP.pose_json(n, at.poses[n]) for n in at.own]
     move["keys"] = src["keys"]; move.pop("swaps", None)
     with open(f, "w") as o: json.dump(an, o, indent=1)
     print("installed on", src["move"], "- its MoveData should use", src["frames"], "frames")

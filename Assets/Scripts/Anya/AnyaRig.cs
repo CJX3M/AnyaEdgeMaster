@@ -21,14 +21,15 @@ public class AnyaRig : MonoBehaviour
 
     class PoseArr
     {
-        public float[] a; public float rx, ry;
-        public PoseArr(int n) { a = new float[n]; }
-        public void Set(PoseArr o) { Array.Copy(o.a, a, a.Length); rx = o.rx; ry = o.ry; }
+        public float[] a; public Vector2[] off; public float rx, ry;       // off: how far each joint is from its place
+        public PoseArr(int n) { a = new float[n]; off = new Vector2[n]; }
+        public void Set(PoseArr o) { Array.Copy(o.a, a, a.Length); Array.Copy(o.off, off, off.Length); rx = o.rx; ry = o.ry; }
         // By default every bone takes the SHORT way between two angles. With raw = true the numbers are blended as they are,
         // so a swing can go the long way round (or spin): the strike poses are written with the sweep direction already in them.
         public static void Lerp(PoseArr x, PoseArr y, float t, PoseArr o, bool raw = false)
         {
             for (int i = 0; i < o.a.Length; i++) o.a[i] = raw ? Mathf.Lerp(x.a[i], y.a[i], t) : x.a[i] + Mathf.DeltaAngle(x.a[i], y.a[i]) * t;
+            for (int i = 0; i < o.off.Length; i++) o.off[i] = Vector2.Lerp(x.off[i], y.off[i], t);
             o.rx = Mathf.Lerp(x.rx, y.rx, t); o.ry = Mathf.Lerp(x.ry, y.ry, t);
         }
     }
@@ -40,7 +41,6 @@ public class AnyaRig : MonoBehaviour
     int[] parent;
     Vector3[] setupPos;
     readonly Dictionary<string, Vector3[]> viewPos = new Dictionary<string, Vector3[]>();   // joint positions of the views that move them
-    Vector3[] jointPos;      // the ones in use now
     float[] absRest;
     readonly Dictionary<string, int> boneIndex = new Dictionary<string, int>();
     readonly Dictionary<string, PoseArr> poses = new Dictionary<string, PoseArr>();
@@ -166,7 +166,6 @@ public class AnyaRig : MonoBehaviour
             absRest[i] = (parent[i] < 0 ? 0f : absRest[parent[i]]) + b.angle;
             bones[i] = go.transform;
         }
-        jointPos = setupPos;
         if (rig.viewBones != null)
             foreach (var vb in rig.viewBones)
             {
@@ -306,7 +305,7 @@ public class AnyaRig : MonoBehaviour
         {
             var pa = new PoseArr(bones.Length) { rx = p.rx, ry = p.ry };
             Array.Copy(absRest, pa.a, pa.a.Length);
-            foreach (var b in p.bones) if (boneIndex.TryGetValue(b.b, out int i)) pa.a[i] = b.a;
+            foreach (var b in p.bones) if (boneIndex.TryGetValue(b.b, out int i)) { pa.a[i] = b.a; pa.off[i] = new Vector2(b.x, b.y); }
             poses[p.name] = pa;
         }
     }
@@ -447,6 +446,7 @@ public class AnyaRig : MonoBehaviour
     {
         var move = combat.current;
         var phase = combat.phase;
+        idleTime = walkTime = 0f;                            // afterwards the guard starts from the pose in which the moves end
         moves.TryGetValue(move.name, out var ma);
 
         // A new phase or move starts: remember the pose we are leaving, and set up the trail.
@@ -597,6 +597,9 @@ public class AnyaRig : MonoBehaviour
         if (some) swaps.Add(new SwapKey { t = t, view = baseView, only = Array.FindAll(BodyParts, p => Array.IndexOf(k.sideParts, p) >= 0) });
     }
 
+    // The combat stance as a key: what she looks like before the first key and after the last one.
+    MoveKeyData Guard() => anim.guard == null ? new MoveKeyData() : new MoveKeyData { view = anim.guard.view, headView = anim.guard.headView, sideParts = anim.guard.sideParts };
+
     // The key of the previous hit that the current move starts from (see MoveData.chainFrame); null = it starts from a stance.
     MoveKeyData ChainKey()
     {
@@ -623,7 +626,7 @@ public class AnyaRig : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             bool inner = i > 0 && i <= list.Count;
-            var k = inner ? list[i - 1] : i == 0 && entry != null ? entry : new MoveKeyData();
+            var k = inner ? list[i - 1] : i == 0 && entry != null ? entry : Guard();
             if (!inner && i > 0 && list.Count > 0) k.plant = list[list.Count - 1].plant;    // she stands up over the same foot
             km.keys[i] = k; km.pos[i] = i == 0 ? 0f : inner ? KeyTime(k.phase, k.t) : 3f;
             if (inner) km.pose[i] = poses[k.pose];
@@ -631,7 +634,7 @@ public class AnyaRig : MonoBehaviour
             if (i > 0 || entry == null) { anyFace |= !string.IsNullOrEmpty(k.face); km.steps |= !string.IsNullOrEmpty(k.plant); }
         }
         var swaps = new List<SwapKey>(); var faces = new FaceKey[n - 1];
-        if (entry != null) AddViews(swaps, entry, 0f);
+        AddViews(swaps, km.keys[0], 0f);
         for (int i = 1; i < n; i++)
         {
             float half = Half(km, i - 1);
@@ -679,7 +682,7 @@ public class AnyaRig : MonoBehaviour
         MixKeyed(km, pos, start, exit, o, ref mixJoints, out int i, out float f);
         var a = km.keys[i]; var b = km.keys[i + 1]; var near = f < 0.5f ? a : b;
         keyed = true;
-        for (int q = 1; q < bones.Length; q++) bones[q].localPosition = mixJoints[q];
+        for (int q = 1; q < bones.Length; q++) bones[q].localPosition = mixJoints[q] + (Vector3)(o.off[q] * unit);
         var drawn = pos < Half(km, i) ? a : b;                    // what goes in front changes together with the drawing
         ShowBlade(Mathf.Lerp(Blade(a), Blade(b), f), near.tip, drawn.armBehind);
         headFront = drawn.headFront;
@@ -729,7 +732,8 @@ public class AnyaRig : MonoBehaviour
         for (int b = bone; parent[b] >= 0; b = parent[b])
         {
             float r = p.a[parent[b]] * Mathf.Deg2Rad;
-            x += joints[b].x * Mathf.Cos(r) - joints[b].y * Mathf.Sin(r);
+            var j = (Vector2)joints[b] + p.off[b] * unit;
+            x += j.x * Mathf.Cos(r) - j.y * Mathf.Sin(r);
         }
         return x + setupPos[0].x + p.rx * unit;
     }
@@ -834,7 +838,7 @@ public class AnyaRig : MonoBehaviour
     // Shoulders, neck and hips follow the view of the torso.
     void ApplyJoints()
     {
-        if (keyed) { jointPos = null; keyedShown = true; }
+        if (keyed) keyedShown = true;
         else if (keyedShown) { keyedShown = false; ShowBlade(1f, "", false); }
         if (swordRt != null && smearRenderer != null)
         {
@@ -844,9 +848,7 @@ public class AnyaRig : MonoBehaviour
         if (keyed) return;                                   // EvalKeyed already placed them
         var torso = partList.Find(q => q.name == "torso");
         if (torso == null || !torso.views.ContainsKey(torso.view) || !viewPos.TryGetValue(torso.view, out var pos)) pos = setupPos;
-        if (pos == jointPos) return;
-        jointPos = pos;
-        for (int i = 1; i < bones.Length; i++) bones[i].localPosition = pos[i];
+        for (int i = 1; i < bones.Length; i++) bones[i].localPosition = pos[i] + (Vector3)(current.off[i] * unit);
     }
 
     // ------------------------------------------------------------------ secondary motion (hair, skirt)

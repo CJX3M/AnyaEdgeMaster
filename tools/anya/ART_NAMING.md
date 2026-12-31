@@ -84,6 +84,10 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 - Un keyframe en `Recovery` 1.0 sustituye a la postura de salida.
 - `ease`: `in`, `out`, `linear` o vacío (suave).
 
+**Guardia:** `guard` en `anya_anim.json` (`GUARD_KEY` en `build_painted.py`) dice con qué vista se dibuja la postura de combate. Los ataques con keyframes salen de ella y terminan en `combat_idle_a`, la pose en que empieza la espera.
+
+**Peso del cuerpo:** las caminatas y las esperas salen de `city_walk`, `city_idle`, `combat_walk` y `combat_idle` en `build_painted.py`. `off` mueve hombros, cuello y caderas de su sitio (en el JSON, `x` e `y` de cada hueso), para que el torso gire en contra de la cadera. Lo que cuelga de otra pieza llega un poco después.
+
 **Combo:** `chainFrame` en el `MoveData` del ataque es el frame de la recuperación en que entra el siguiente golpe, si ya se pidió (en SlashDown, el 6: el final del golpe, vista `back34`). El siguiente ataque arranca con la pose, la vista y la espada de ese keyframe. Si no se pidió a tiempo, Anya termina la recuperación y el combo vuelve a empezar. Con -1 el siguiente golpe espera a que acabe la recuperación.
 
 Por ahora el combo de la escena Arena solo tiene SlashDown. Los demás ataques de espada siguen en `Assets/Data/Moves`; se vuelven a poner en `ComboLoadout` cuando tengan su animación.

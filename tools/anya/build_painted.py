@@ -140,9 +140,13 @@ def leg(hx, y, foot):
 
 
 CITY_A, CITY_T = 90, .56    # half step (reference px) and share of the cycle each foot is on the ground
+# "off" of a motion: how far a joint leaves its place, (forward, up) in reference px. Shoulders and hips turning against each other are
+# drawn this way: in a side view a turn of the chest is one shoulder going forward and the other one back.
 
 
 def city_walk(f):
+    """near foot lands at f = .25 and far foot at .75; weight down just after that, body highest when the legs cross. Everything that
+    hangs from something else (neck, forearm, hand) arrives a little later than what carries it."""
     A, T = CITY_A, CITY_T
 
     def foot(o, c):
@@ -152,50 +156,83 @@ def city_walk(f):
             return c + A - 2 * A * u, 12 * e * e, -11 * max(0, 1 - u / .18) + 20 * e * e
         u = (g - T) / (1 - T); m = u * u * (3 - 2 * u)
         return c - A + 2 * A * m, 12 * (1 - u) ** 2 + 20 * math.sin(math.pi * u), 20 * (1 - m) - 11 * m
-    s = S(f)
-    return dict(y=13 - 5 * math.cos(4 * math.pi * f), torso=-85, head=-1, an=98 + 17 * s, fn=78 + 13 * s, af=92 - 21 * s, ff=70 - 23 * s, hf=74 - 23 * s,
-                sw=60, F=foot(.75, 8), N=foot(.25, -4))
+    s, turn = S(f), S(f, 1, -.03); low = lambda late: -math.cos(4 * math.pi * (f - .04 - late))      # low: 1 = weight down
+    tilt = 2.5 * math.cos(2 * math.pi * (f - .53))                                                  # the hip over the standing leg is higher
+    return dict(y=18 + 11 * low(0), torso=-85 + 2.6 * low(.03), head=-1 - 3 * low(.08),
+                an=97 + 24 * s, fn=70 + 24 * S(f, 1, -.07), af=92 - 26 * s, ff=66 - 31 * S(f, 1, -.07), hf=70 - 38 * S(f, 1, -.13), sw=60,
+                F=foot(.75, 8), N=foot(.25, -4),
+                off=dict(armN=(-6 * turn if turn < 0 else -2 * turn, -2 * low(.05)), armF=(10 * turn, -2 * low(.05)), neck=(1.5 * low(.06), -1.5 * low(.07)), thighN=(6 * turn, tilt), thighF=(-6 * turn, -tilt)))
 
 
 def city_idle(f):
-    b = S(f)
-    return dict(y=1 + b, torso=-88 + .6 * b, head=-.5 * b, an=99 + b, fn=80 + 1.5 * b, af=92, ff=74, hf=78, sw=60, F=(10, 0, 0), N=(-8, 0, 0))
+    """calm breathing, with the weight resting a little more on one leg and then on the other"""
+    b, l, w = S(f, 2), S(f, 2, -.09), S(f)
+    return dict(y=2 + .8 * b, x=3 * w, torso=-88 + .7 * b - .7 * w, head=-.8 * l + 1.2 * S(f, 1, -.1), an=99 + 1.5 * l, fn=80 + 2.5 * S(f, 2, -.16), af=92 + l, ff=74 + 2 * S(f, 2, -.16), hf=78 + 3 * S(f, 2, -.22),
+                sw=60, F=(10, 0, 0), N=(-8, 0, 0), off=dict(armN=(0, 1.6 * l), armF=(0, 1.6 * l), neck=(0, 1.1 * l)))
 
 
-GUARD = dict(torso=-79, head=-5, an=78, fn=6, sw=-48, af=72, ff=-62, hf=-50)
+# On guard she shows the 3/4 front of Carlos's sketch, the same pose in which the basic attack ends (sencillo_5).
+GUARD_KEY = dict(view="front34", headView="side", sideParts=["muslo_lejos", "rodillera_lejos", "bota_lejos", "pie_lejos"])
+GUARD = dict(torso=-88, head=0, an=110, fn=37, sw=-50, af=51, ff=-18, hf=-25, y=27, hipN=-18, hipF=17)
+GUARD_N, GUARD_F = -68, 103     # where the feet stand
 
 
 def combat_idle(f):
-    b, l = S(f), S(f, 1, -.12)
-    d = dict(GUARD, y=25 + 2.5 * b, F=(66, 0, 0), N=(-58, 0, 0))
-    for k, v in dict(torso=1.2 * b, head=-.8 * b, an=2 * l, fn=3 * l, sw=3 * l, af=2 * l, ff=3 * l, hf=3 * l).items(): d[k] += v
+    """light on her feet: she sinks and rises, the shoulders breathe and the sword follows late"""
+    b, l, h, w = S(f), S(f, 1, -.1), S(f, 1, -.2), S(f, 1, .25)
+    d = dict(GUARD, x=2.5 * w, F=(GUARD_F, 0, 0), N=(GUARD_N, 0, 0), off=dict(armN=(0, -2 * l), armF=(0, -2 * l), neck=(0, -1.2 * l)))
+    for k, v in dict(y=4 * b, torso=1.3 * b, head=-1.5 * l, an=2 * l, fn=4 * l, sw=5 * h, af=-2 * l, ff=4 * l, hf=5 * h).items(): d[k] += v
     return d
 
 
 def combat_walk(f):
-    A, air = 40, .42
+    """guard steps: front foot, then back foot, sinking on each landing"""
+    A, air = 56, .42
 
     def foot(x, o):
         g = (f - o) % 1
         if g < air:
             u = g / air; e = u * u * (3 - 2 * u)
-            return x - A / 2 + A * e, 13 * math.sin(math.pi * u), -9 * math.sin(math.pi * u) * math.cos(math.pi * u)
+            return x - A / 2 + A * e, 15 * math.sin(math.pi * u), -10 * math.sin(math.pi * u) * math.cos(math.pi * u)
         return x + A / 2 - A * (g - air) / (1 - air), 0, 0
-    l, w = S(f, 2, -.08), S(f)
-    d = dict(GUARD, y=25 - 3 * S(f, 2, .05), x=3 * w, F=foot(66, 0), N=foot(-58, .5))
-    for k, v in dict(torso=1.5 * w, head=-w, an=3 * l, fn=3 * l, sw=3 * l, af=3 * l, ff=3 * l, hf=3 * l).items(): d[k] += v
+    low = lambda late: math.cos(4 * math.pi * (f - .48 - late)); w, turn = S(f), S(f, 1, -.05)
+    d = dict(GUARD, x=4 * w, F=foot(GUARD_F, 0), N=foot(GUARD_N, .5),
+             off=dict(armN=(-5 * turn, -2 * low(.06)), armF=(5 * turn, -2 * low(.06)), neck=(1.5 * low(.05), -1.5 * low(.08)), thighN=(-4 * turn, 0), thighF=(4 * turn, 0)))
+    for k, v in dict(y=3 + 7 * low(0), torso=5 + 2 * low(.03), head=-2.5 * low(.09), an=5 * low(.07) + 4 * turn, fn=6 * low(.11) + 4 * turn, sw=8 * low(.15), af=-4 * low(.07) + 4 * turn, ff=6 * low(.11),
+                     hf=7 * low(.15)).items(): d[k] += v
     return d
 
 
 def to_pose(q):
     """motion parameters -> absolute bone angles of the JSON"""
-    tN, sN, pN = leg(-4 + q.get("x", 0), q["y"], q["N"]); tF, sF, pF = leg(8 + q.get("x", 0), q["y"], q["F"])
+    off = q.get("off", {}); hip = lambda b, x: (x + q.get("x", 0) + off.get(b, (0, 0))[0], q["y"] - off.get(b, (0, 0))[1])
+    tN, sN, pN = leg(*hip("thighN", q.get("hipN", -4)), q["N"]); tF, sF, pF = leg(*hip("thighF", q.get("hipF", 8)), q["F"])
     lean = q["torso"] + 88
     a = dict(spine=-q["torso"], neck=90 - (lean * .4 + q["head"]), armN=-q["an"], foreN=-q["fn"], handN=-q["sw"], armF=-q["af"], foreF=-q["ff"], handF=-q["hf"],
              hips=269.42, thighN=-tN, shinN=-sN, footN=FLAT["N"] - pN, thighF=-tF, shinF=-sF, footF=FLAT["F"] - pF)
     p = {b: v % 360 for b, v in a.items()}
     p["rx"] = q.get("x", 0) * K; p["ry"] = -q["y"] * K
+    for b, (x, y) in off.items(): p[b + ".x"], p[b + ".y"] = B.rot(x * K, y * K, -a["hips" if b.startswith("thigh") else "spine"])
     return p
+
+
+def blend(p, q, f, raw=False):
+    """pose between two poses; raw = turn by the numbers as written instead of the short way"""
+    o = {}
+    for n in p.keys() | q.keys():
+        a, b = p.get(n, 0), q.get(n, 0); d = b - a
+        o[n] = a + (d if raw or n in ("rx", "ry") or n[-2:] in (".x", ".y") else (d + 180) % 360 - 180) * f
+    return o
+
+
+def pose_json(n, p):
+    bones = [dict(b=b, a=round(p[b], 2), **{k: round(p[b + "." + k], 3) for k in "xy" if abs(p.get(b + "." + k, 0)) > 5e-4}) for b in B.BONE_ORDER]
+    return dict(name=n, rx=round(p["rx"], 2), ry=round(p["ry"], 2), bones=bones)
+
+
+def read_pose(p):
+    q = {b["b"]: b["a"] for b in p["bones"]}; q.update({b["b"] + "." + k: b[k] for b in p["bones"] for k in "xy" if b.get(k)})
+    q["rx"], q["ry"] = p.get("rx", 0), p.get("ry", 0); return q
 
 
 # ------------------------------------------------------------------ rig
@@ -268,7 +305,7 @@ def build_rig(sole_y):
     part("cabello_atras", "neck", -90, off=on("neck", ((HAIR_PIVOT[0] - p[0]) * s, (p[1] - HAIR_PIVOT[1]) * s), 90), spring=(150, 9, 9), pivot=HAIR_PIVOT)
     part("cabello_frente", "neck", -90); part("tiara", "neck", -90)
     part("sword", "handN", sprite="espada", mode="combat")
-    part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city"); part("mano_agarre_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
+    part("mano_abierta_cerca", "foreN", -2, off=(wrist, 0), mode="city", spring=(420, 24, 14)); part("mano_agarre_cerca", "foreN", -14, off=(wrist, 0), mode="combat")
     part("brazo_cerca", "armN"); part("antebrazo_cerca", "foreN")
     part("hombrera", "spine")
     views, orders, joints = build_views(bones, parts, absr)
@@ -331,36 +368,39 @@ def build_anim(rig, old):
     poses = {}
     for p in old["poses"]:
         if p["name"].startswith(REBUILT): continue
-        q = {b["b"]: b["a"] for b in p["bones"]}; q["rx"] = p["rx"]; q["ry"] = 0
+        q = read_pose(p); q["ry"] = 0
         q["hips"] = HIPS.get(p["name"], q["hips"])
         q["ry"] = ground - sole(rig, q, p["name"] == "death_end") + LIFT.get(p["name"], 0)
         poses[p["name"]] = q
-    # breathing: only the two extremes, the game eases between them
-    poses["idle_a"], poses["idle_b"] = to_pose(city_idle(.25)), to_pose(city_idle(.75))
-    poses["combat_idle_a"], poses["combat_idle_b"] = to_pose(combat_idle(.25)), to_pose(combat_idle(.75))
+    # the two extremes of the breathing; other clips and moves start from or end in them
+    poses["idle_a"], poses["idle_b"] = to_pose(city_idle(0)), to_pose(city_idle(.5))
+    poses["combat_idle_a"], poses["combat_idle_b"] = to_pose(combat_idle(0)), to_pose(combat_idle(.5))
     N = 16
     for i in range(N):
-        poses["city_walk_%02d" % i] = to_pose(city_walk(i / N)); poses["combat_walk_%02d" % i] = to_pose(combat_walk(i / N))
+        f = i / N
+        for n, motion in dict(city_walk=city_walk, combat_walk=combat_walk, city_idle=city_idle, combat_idle=combat_idle).items(): poses["%s_%02d" % (n, i)] = to_pose(motion(f))
 
     def cycle(name, prefix, length, stride=0.0):
         return dict(name=name, length=length, loop=True, linear=True, stride=round(stride, 4),
                     keys=[dict(t=round(length * i / N, 4), pose="%s_%02d" % (prefix, i % N)) for i in range(N + 1)])
 
-    def breath(name, a, b, length):
-        return dict(name=name, length=length, loop=True, linear=False, keys=[dict(t=0, pose=a), dict(t=length / 2, pose=b), dict(t=length, pose=a)])
     keep = [c for c in old["clips"] if c["name"] in ("Hurt", "Stunned", "Death")]
     for c in keep:
         for k in c["keys"]:
             if k["pose"] in ("idle_a", "idle_b"): k["pose"] = "combat_" + k["pose"]
-    clips = [breath("Idle", "idle_a", "idle_b", 2.0), cycle("Walk", "city_walk", .96, 2 * CITY_A / CITY_T * K * B.UNIT * B.RIG_SCALE),
-             breath("CombatIdle", "combat_idle_a", "combat_idle_b", 1.28), cycle("CombatWalk", "combat_walk", .96)] + keep
+    clips = [cycle("Idle", "city_idle", 4.4), cycle("Walk", "city_walk", .96, 2 * CITY_A / CITY_T * K * B.UNIT * B.RIG_SCALE),
+             cycle("CombatIdle", "combat_idle", 1.5), cycle("CombatWalk", "combat_walk", .8)] + keep
+    side = GUARD_KEY["sideParts"]; neck = [p["name"] for p in rig.parts if p["bone"] == "neck"]
+    for c in clips:
+        if c["name"].startswith("Combat"):
+            c["swaps"] = [dict(t=0, view=GUARD_KEY["view"], only=[p["name"] for p in rig.parts if p["name"] not in side + neck]), dict(t=0, view=GUARD_KEY["headView"], only=neck + side)]
     for c in clips:
         if c["name"] in CLIP_FACES: c["faces"] = [dict(t=t, face=f) for t, f in CLIP_FACES[c["name"]]]
     for m in old["moves"]:
         for s in m.get("swaps") or []:
             s["view"] = {"back": "back34", "front": "side"}.get(s["view"], s["view"])
     return poses, dict(stances=old["stances"],
-                       poses=[dict(name=n, rx=round(p["rx"], 2), ry=round(p["ry"], 2), bones=[dict(b=b, a=round(p[b], 2)) for b in B.BONE_ORDER]) for n, p in poses.items()],
+                       guard=GUARD_KEY, poses=[pose_json(n, p) for n, p in poses.items()],
                        clips=clips, moves=old["moves"], moveFaces=[dict(phase=p, t=t, face=f) for p, t, f in MOVE_FACES])
 
 

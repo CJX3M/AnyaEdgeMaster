@@ -31,7 +31,7 @@
    "parent": "spine",
    "x": 64.302,
    "y": 3.656,
-   "angle": 2.0,
+   "angle": 2.277,
    "length": 47.0
   },
   {
@@ -39,7 +39,7 @@
    "parent": "spine",
    "x": 54.645,
    "y": 10.844,
-   "angle": 173.0,
+   "angle": 173.804,
    "length": 51.11
   },
   {
@@ -47,7 +47,7 @@
    "parent": "armN",
    "x": 51.11,
    "y": 0.0,
-   "angle": 19.0,
+   "angle": 20.307,
    "length": 28.15
   },
   {
@@ -55,7 +55,7 @@
    "parent": "foreN",
    "x": 42.743,
    "y": -3.639,
-   "angle": 20.0,
+   "angle": 17.889,
    "length": 14.1
   },
   {
@@ -63,7 +63,7 @@
    "parent": "spine",
    "x": 55.055,
    "y": -0.899,
-   "angle": 180.0,
+   "angle": 180.536,
    "length": 50.66
   },
   {
@@ -71,7 +71,7 @@
    "parent": "armF",
    "x": 50.661,
    "y": 0.0,
-   "angle": 18,
+   "angle": 19.153,
    "length": 27.17
   },
   {
@@ -79,7 +79,7 @@
    "parent": "foreF",
    "x": 27.175,
    "y": 0.0,
-   "angle": 356,
+   "angle": 357.258,
    "length": 14.1
   },
   {
@@ -95,7 +95,7 @@
    "parent": "hips",
    "x": 17.878,
    "y": -1.699,
-   "angle": 4.398,
+   "angle": 6.425,
    "length": 61.2
   },
   {
@@ -103,7 +103,7 @@
    "parent": "thighN",
    "x": 61.196,
    "y": 0.0,
-   "angle": 349.758,
+   "angle": 345.388,
    "length": 53.22
   },
   {
@@ -111,7 +111,7 @@
    "parent": "shinN",
    "x": 53.22,
    "y": 0.0,
-   "angle": 49.424,
+   "angle": 51.767,
    "length": 18.8
   },
   {
@@ -119,7 +119,7 @@
    "parent": "hips",
    "x": 17.821,
    "y": 3.941,
-   "angle": 5.876,
+   "angle": 7.892,
    "length": 61.2
   },
   {
@@ -127,7 +127,7 @@
    "parent": "thighF",
    "x": 61.196,
    "y": 0.0,
-   "angle": 349.628,
+   "angle": 345.296,
    "length": 53.22
   },
   {
@@ -135,7 +135,7 @@
    "parent": "shinF",
    "x": 53.22,
    "y": 0.0,
-   "angle": 83.076,
+   "angle": 85.393,
    "length": 18.8
   }
  ],
@@ -681,7 +681,10 @@
     1,
     1
    ],
-   "mode": "city"
+   "mode": "city",
+   "springK": 420,
+   "springC": 24,
+   "springMax": 14
   },
   {
    "name": "mano_agarre_cerca",

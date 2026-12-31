@@ -101,7 +101,7 @@ class Rig:
             a = pose.get(n, self.rest[n])
             if b["parent"]:
                 p = w[b["parent"]]
-                dx, dy = rot(b["x"], b["y"], p[2])
+                dx, dy = rot(b["x"] + pose.get(n + ".x", 0.0), b["y"] + pose.get(n + ".y", 0.0), p[2])
                 w[n] = (p[0] + dx, p[1] + dy, a)
             else:
                 w[n] = (b["x"] + pose.get("rx", 0.0), b["y"] + pose.get("ry", 0.0), a)

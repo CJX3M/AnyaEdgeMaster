@@ -47,7 +47,8 @@ public class RigFile
 }
 
 // Bone angles are ABSOLUTE degrees: 0 = forward, 90 = up, 180 = back, 270 = down. rx/ry shift the whole body (hips).
-[Serializable] public class PoseBoneData { public string b; public float a; }
+// x, y (optional) move the joint of a bone away from its place, in rig pixels along its parent bone: shoulders and hips that turn or breathe.
+[Serializable] public class PoseBoneData { public string b; public float a, x, y; }
 [Serializable] public class PoseData { public string name; public float rx, ry; public PoseBoneData[] bones; }
 [Serializable] public class KeyData { public float t; public string pose; }
 
@@ -107,4 +108,5 @@ public class AnimFile
     public ClipData[] clips;
     public MoveAnimData[] moves;
     public FaceKey[] moveFaces;   // expressions of every move that has none of its own
+    public MoveKeyData guard;     // drawing of the combat stance (view, headView, sideParts): moves made of keys start from it and end in it
 }

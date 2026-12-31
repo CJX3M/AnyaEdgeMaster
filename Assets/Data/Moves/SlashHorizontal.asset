@@ -16,9 +16,9 @@ MonoBehaviour:
   animTrigger: Attack2
   entry: 1
   exit: 1
-  startupFrames: 5
-  activeFrames: 4
-  recoveryFrames: 9
+  startupFrames: 8
+  activeFrames: 7
+  recoveryFrames: 22
   chainFrame: -1
   knockback: {x: 1, y: 1}
   hitboxOffset: {x: 1.2, y: 1}
@@ -38,7 +38,7 @@ MonoBehaviour:
   statusChance: 1
   statusSeconds: 10
   statusPower: 2
-  requiredLevel: 2
+  requiredLevel: 1
   goodFollowUps:
   - {fileID: 11400000, guid: 017c09fd9b3c2f94fbca802c5333d92f, type: 2}
   - {fileID: 11400000, guid: ea9c481a3319e6b4d9f7ce598fdf65f9, type: 2}

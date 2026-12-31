@@ -90,7 +90,7 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 
 **Combo:** `chainFrame` en el `MoveData` del ataque es el frame de la recuperación en que entra el siguiente golpe, si ya se pidió (en SlashDown, el 6: el final del golpe, vista `back34`). El siguiente ataque arranca con la pose, la vista y la espada de ese keyframe. Si no se pidió a tiempo, Anya termina la recuperación y el combo vuelve a empezar. Con -1 el siguiente golpe espera a que acabe la recuperación.
 
-Por ahora el combo de la escena Arena solo tiene SlashDown. Los demás ataques de espada siguen en `Assets/Data/Moves`; se vuelven a poner en `ComboLoadout` cuando tengan su animación.
+Por ahora el combo de la escena Arena tiene SlashDown y SlashHorizontal (`slash_horizontal.json`, que sale del final del primero; `after` en ese archivo solo sirve para dibujarlo así). Los demás ataques de espada siguen en `Assets/Data/Moves`; se vuelven a poner en `ComboLoadout` cuando tengan su animación.
 
 `python tools/anya/preview_attack.py tools/anya/ataques/ataque_sencillo.json salida` dibuja un ataque en PNG y GIF sin abrir Unity. Con `--install` en lugar de `salida` lo pone en el juego, y sobrescribe lo que se haya cambiado de ese ataque en Move Lab.
 

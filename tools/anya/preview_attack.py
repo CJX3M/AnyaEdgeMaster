@@ -3,7 +3,7 @@
    python tools/anya/preview_attack.py tools/anya/ataques/ataque_sencillo.json outdir
    python tools/anya/preview_attack.py tools/anya/ataques/ataque_sencillo.json --install      puts it in the game (anya_anim.json)
 The file holds {"move": name, "frames": [startup, active, recovery], "exit": pose, "poses": [...], "keys": [...]}, keys as in MoveKeyData
-(AnyaData.cs). Same maths as AnyaRig (EvalKeyed, Travel). --install overwrites what was changed in Move Lab for that attack."""
+(AnyaData.cs). "after": {"move": name, "key": n} = it is drawn coming out of key n of that move, as in the combo. Same maths as AnyaRig (EvalKeyed, Travel). --install overwrites what was changed in Move Lab for that attack."""
 import json
 import os
 import sys
@@ -26,7 +26,9 @@ class Attack:
             q["ry"] = ground - BP.sole(base, q) + p.get("lift", 0); self.poses[p["name"]] = q; self.own.append(p["name"])
         self.frames = src["frames"]
         ks = [dict(k, pos=PH[k["phase"]] + k["t"]) for k in src["keys"]]
-        guard = an.get("guard", {}); self.k = [dict(guard, pos=0, pose="combat_idle_a")] + ks
+        guard = an.get("guard", {}); first = dict(guard, pose="combat_idle_a"); after = src.get("after")
+        if after: first = next(m for m in an["moves"] if m["move"] == after["move"])["keys"][after["key"] - 1]      # comes out of that key of the hit before
+        self.k = [dict(first, pos=0)] + ks
         if ks[-1]["pos"] < 2.999: self.k.append(dict(guard, pos=3, pose=src["exit"], plant=ks[-1].get("plant")))
         self.setup = {b["name"]: (b["x"], b["y"]) for b in self.r["bones"]}
         self.table = [0.0]; last = None

@@ -1,0 +1,273 @@
+{
+ "move": "SlashHorizontal",
+ "after": {
+  "move": "SlashDown",
+  "key": 5
+ },
+ "frames": [
+  8,
+  7,
+  22
+ ],
+ "exit": "combat_idle_a",
+ "poses": [
+  {
+   "name": "horizontal_1",
+   "bones": {
+    "spine": 55,
+    "neck": 66,
+    "armN": 212,
+    "foreN": 182,
+    "handN": 178,
+    "armF": 236,
+    "foreF": 146,
+    "handF": 142,
+    "thighN": 331,
+    "shinN": 259,
+    "footN": 313,
+    "thighF": 240,
+    "shinF": 212,
+    "footF": 306
+   }
+  },
+  {
+   "name": "horizontal_giro",
+   "bones": {
+    "spine": 58,
+    "neck": 68,
+    "armN": 240,
+    "foreN": 335,
+    "handN": 275,
+    "armF": 222,
+    "foreF": 110,
+    "handF": 108,
+    "thighN": 327,
+    "shinN": 264,
+    "footN": 313,
+    "thighF": 237,
+    "shinF": 216,
+    "footF": 308
+   }
+  },
+  {
+   "name": "horizontal_paso",
+   "bones": {
+    "spine": 60,
+    "neck": 70,
+    "armN": 282,
+    "foreN": 385,
+    "handN": 362,
+    "armF": 205,
+    "foreF": 60,
+    "handF": 60,
+    "thighN": 327,
+    "shinN": 264,
+    "footN": 313,
+    "thighF": 237,
+    "shinF": 216,
+    "footF": 308
+   }
+  },
+  {
+   "name": "horizontal_2",
+   "bones": {
+    "spine": 64,
+    "neck": 74,
+    "armN": 358,
+    "foreN": 360,
+    "handN": 360,
+    "armF": 196,
+    "foreF": 338,
+    "handF": 342,
+    "thighN": 327,
+    "shinN": 264,
+    "footN": 313,
+    "thighF": 237,
+    "shinF": 216,
+    "footF": 308
+   }
+  },
+  {
+   "name": "horizontal_cruce",
+   "bones": {
+    "spine": 67,
+    "neck": 76,
+    "armN": 316,
+    "foreN": 318,
+    "handN": 352,
+    "armF": 250,
+    "foreF": 325,
+    "handF": 328,
+    "thighN": 296,
+    "shinN": 252,
+    "footN": 313,
+    "thighF": 290,
+    "shinF": 212,
+    "footF": 318
+   }
+  },
+  {
+   "name": "horizontal_3",
+   "bones": {
+    "spine": 69,
+    "neck": 77,
+    "armN": 232,
+    "foreN": 212,
+    "handN": 338,
+    "armF": 290,
+    "foreF": 302,
+    "handF": 304,
+    "thighN": 269.1,
+    "shinN": 214.0,
+    "footN": 313.0,
+    "thighF": 321.0,
+    "shinF": 259.8,
+    "footF": 348.0
+   }
+  },
+  {
+   "name": "horizontal_4",
+   "bones": {
+    "spine": 78,
+    "neck": 84,
+    "armN": 244,
+    "foreN": 262,
+    "handN": 370,
+    "armF": 298,
+    "foreF": 335,
+    "handF": 342,
+    "thighN": 262,
+    "shinN": 220,
+    "footN": 298,
+    "thighF": 312.1,
+    "shinF": 265.3,
+    "footF": 348.0
+   }
+  }
+ ],
+ "keys": [
+  {
+   "phase": "Startup",
+   "t": 0.7,
+   "pose": "horizontal_1",
+   "view": "back34",
+   "face": "esfuerzo",
+   "plant": "footN",
+   "blade": 0.8,
+   "tip": "lejos",
+   "armBehind": true
+  },
+  {
+   "phase": "Active",
+   "t": 0.1,
+   "pose": "horizontal_giro",
+   "view": "side",
+   "face": "grito",
+   "plant": "footN",
+   "ease": "in",
+   "blade": 0.15,
+   "tip": "lejos",
+   "raw": true
+  },
+  {
+   "phase": "Active",
+   "t": 0.26,
+   "pose": "horizontal_paso",
+   "view": "side",
+   "face": "grito",
+   "plant": "footN",
+   "ease": "linear",
+   "blade": 0.5,
+   "tip": "lejos",
+   "raw": true
+  },
+  {
+   "phase": "Active",
+   "t": 0.45,
+   "pose": "horizontal_2",
+   "view": "side",
+   "face": "grito",
+   "plant": "footN",
+   "ease": "linear",
+   "raw": true
+  },
+  {
+   "phase": "Active",
+   "t": 0.78,
+   "pose": "horizontal_cruce",
+   "view": "side",
+   "face": "grito",
+   "plant": "footN",
+   "ease": "linear",
+   "blade": 0.7,
+   "tip": "cerca",
+   "raw": true
+  },
+  {
+   "phase": "Recovery",
+   "t": 0.08,
+   "pose": "horizontal_3",
+   "view": "front34",
+   "headView": "side",
+   "sideParts": [
+    "muslo_lejos",
+    "rodillera_lejos",
+    "bota_lejos",
+    "pie_lejos"
+   ],
+   "face": "grito",
+   "plant": "footN",
+   "ease": "out",
+   "blade": 0.65,
+   "tip": "cerca",
+   "raw": true
+  },
+  {
+   "phase": "Recovery",
+   "t": 0.3,
+   "pose": "horizontal_3",
+   "view": "front34",
+   "headView": "side",
+   "sideParts": [
+    "muslo_lejos",
+    "rodillera_lejos",
+    "bota_lejos",
+    "pie_lejos"
+   ],
+   "face": "esfuerzo",
+   "plant": "footF",
+   "blade": 0.65,
+   "tip": "cerca"
+  },
+  {
+   "phase": "Recovery",
+   "t": 0.64,
+   "pose": "horizontal_4",
+   "view": "front34",
+   "headView": "side",
+   "sideParts": [
+    "muslo_lejos",
+    "rodillera_lejos",
+    "bota_lejos",
+    "pie_lejos"
+   ],
+   "face": "",
+   "plant": "footF"
+  },
+  {
+   "phase": "Recovery",
+   "t": 1.0,
+   "pose": "combat_idle_a",
+   "view": "front34",
+   "headView": "side",
+   "sideParts": [
+    "muslo_lejos",
+    "rodillera_lejos",
+    "bota_lejos",
+    "pie_lejos"
+   ],
+   "face": "",
+   "plant": "footF"
+  }
+ ]
+}

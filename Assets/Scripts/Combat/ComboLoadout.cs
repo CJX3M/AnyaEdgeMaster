@@ -20,6 +20,9 @@ public class ComboLoadout : MonoBehaviour
         return total;
     }
 
+    // Level at which combo slot i (from 0) opens; 0 = from the start.
+    public static int SlotLevel(int i) => Mathf.Max(0, 3 * (i + 1 - FirstSlots));
+
     public void LevelUp(int newLevel) =>
         unlockedSlots = Mathf.Clamp(FirstSlots + newLevel / 3, FirstSlots, MaxSlots);
 }

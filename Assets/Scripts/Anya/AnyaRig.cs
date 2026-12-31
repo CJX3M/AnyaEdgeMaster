@@ -286,10 +286,14 @@ public class AnyaRig : MonoBehaviour
         trail.emitting = false;
         trail.sortingOrder = sortingBase + p.order + 5;
         trail.material = new Material(Shader.Find("Sprites/Default"));
-        var curve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
-        trail.widthCurve = curve;
+        trail.widthCurve = SwingWidth;
         SetTrailColor(new Color(0.9f, 0.95f, 1f));
     }
+
+    static readonly AnimationCurve SwingWidth = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
+    // A thrust: pointed at the tip of the blade, widest just behind it and thinner and thinner towards the back.
+    static readonly AnimationCurve ThrustWidth = new AnimationCurve(new Keyframe(0f, 0f, 0f, 6f), new Keyframe(0.18f, 1f, 0f, 0f), new Keyframe(1f, 0f, -1.2f, 0f));
+    bool thrustTrail;
 
     void SetTrailColor(Color c)
     {
@@ -507,7 +511,8 @@ public class AnyaRig : MonoBehaviour
                 float width = ma != null ? ma.trail : 1f;
                 trail?.Clear();
                 ClearSmear();
-                if (trail != null) trail.widthMultiplier = 0.18f * width;
+                thrustTrail = ma != null && ma.line;
+                if (trail != null) { trail.widthCurve = thrustTrail ? ThrustWidth : SwingWidth; trail.widthMultiplier = (thrustTrail ? 0.085f : 0.18f) * width; }
                 smearColor = move.IsMagic ? move.vfxColor : new Color(0.9f, 0.95f, 1f);
                 SetTrailColor(smearColor);
                 SetBladeRoot(Mathf.Lerp(0.8f, 0.2f, Mathf.Clamp01(width / 1.4f)));
@@ -927,7 +932,7 @@ public class AnyaRig : MonoBehaviour
         if (swordRt != null && smearRenderer != null)
         {
             int o = armBehind ? Behind(swordRt.baseOrder) : swordRt.baseOrder + 4;
-            smearRenderer.sortingOrder = o; if (trail != null) trail.sortingOrder = armBehind ? o : o + 1;
+            smearRenderer.sortingOrder = o; if (trail != null) trail.sortingOrder = thrustTrail ? swordRt.baseOrder - 1 : armBehind ? o : o + 1;     // a thrust runs along the blade: under it
         }
         if (keyed) return;                                   // EvalKeyed already placed them
         var torso = partList.Find(q => q.name == "torso");

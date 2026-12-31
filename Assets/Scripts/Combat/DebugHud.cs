@@ -89,7 +89,7 @@ public class DebugHud : MonoBehaviour
             bool unlocked = i < loadout.unlockedSlots;
             var r = new Rect(x0 + i * 62f, y0, 56, 44);
             Fill(r, !unlocked ? new Color(0.15f, 0.15f, 0.15f, 0.7f) : (m != null && m == combat.current ? new Color(0.95f, 0.8f, 0.25f, 0.95f) : new Color(0.1f, 0.12f, 0.2f, 0.8f)));
-            if (!unlocked) { GUI.Label(new Rect(r.x + 14, r.y + 12, 40, 20), "Lv" + 3 * (i - 1), small); continue; }
+            if (!unlocked) { GUI.Label(new Rect(r.x + 14, r.y + 12, 40, 20), "Lv" + ComboLoadout.SlotLevel(i), small); continue; }
             if (m != null)
             {
                 var st = new GUIStyle(small) { wordWrap = true, alignment = TextAnchor.MiddleCenter };

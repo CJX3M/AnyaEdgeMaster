@@ -244,7 +244,7 @@ public class GameMenu : MonoBehaviour
             if (i >= loadout.unlockedSlots)
             {
                 Fill(r, new Color(0.15f, 0.15f, 0.18f, 0.9f));
-                GUI.Label(new Rect(r.x + 10f, r.y + 22f, 90f, 30f), "Level " + 3 * (i - 1), small);
+                GUI.Label(new Rect(r.x + 10f, r.y + 22f, 90f, 30f), "Level " + ComboLoadout.SlotLevel(i), small);
                 continue;
             }
             SlotButton(r, i);

@@ -19,6 +19,7 @@ MonoBehaviour:
   startupFrames: 10
   activeFrames: 2
   recoveryFrames: 16
+  chainFrame: -1
   knockback: {x: 2, y: 3}
   hitboxOffset: {x: 0.8, y: 1}
   hitboxSize: {x: 1, y: 1}

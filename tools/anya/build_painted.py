@@ -226,7 +226,7 @@ def combat_run(f):
         fold = math.sin(math.pi * u ** .72)
         return c - A + 2 * A * (m - back * .35), 26 * (1 - u) ** 3 + 92 * fold ** 1.3, 42 * (1 - u) ** 2 + 38 * fold * (1 - u) - 8 * u * u
     s, turn = S(f), S(f, 1, -.03); low = lambda late: math.cos(4 * math.pi * (f - .33 - late))
-    return dict(y=33 + 14 * low(0), torso=-71 + 3 * low(.03), head=-9 - 3 * low(.08), an=126 + 13 * s, fn=104 + 16 * S(f, 1, -.07), sw=-184 - 7 * low(.12) + 4 * S(f, 1, -.12),
+    return dict(y=33 + 14 * low(0), torso=-62.5 + 3 * low(.03), head=-3.9 - 3 * low(.08), an=134.5 + 13 * s, fn=112.5 + 16 * S(f, 1, -.07), sw=-175.5 - 7 * low(.12) + 4 * S(f, 1, -.12),
                 af=86 - 52 * s, ff=2 - 50 * S(f, 1, -.05), hf=-4 - 52 * S(f, 1, -.08), F=foot(.75), N=foot(.25),
                 off=dict(armN=(-6 * turn if turn < 0 else -3 * turn, -2 * low(.05)), armF=(11 * turn, -2 * low(.05)), neck=(1.5 * low(.06), -2 * low(.07)), thighN=(7 * turn, 0), thighF=(-7 * turn, 0)))
 

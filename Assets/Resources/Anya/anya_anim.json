@@ -9449,11 +9449,11 @@
     },
     {
      "b": "armN",
-     "a": 212
+     "a": 214
     },
     {
      "b": "foreN",
-     "a": 182
+     "a": 176
     },
     {
      "b": "handN",
@@ -9516,15 +9516,15 @@
     },
     {
      "b": "armN",
-     "a": 240
+     "a": 248
     },
     {
      "b": "foreN",
-     "a": 335
+     "a": 50
     },
     {
      "b": "handN",
-     "a": 275
+     "a": 30
     },
     {
      "b": "armF",
@@ -9532,11 +9532,11 @@
     },
     {
      "b": "foreF",
-     "a": 110
+     "a": 120
     },
     {
      "b": "handF",
-     "a": 108
+     "a": 118
     },
     {
      "b": "hips",
@@ -9583,15 +9583,15 @@
     },
     {
      "b": "armN",
-     "a": 282
+     "a": 290
     },
     {
      "b": "foreN",
-     "a": 385
+     "a": 22
     },
     {
      "b": "handN",
-     "a": 362
+     "a": 6
     },
     {
      "b": "armF",
@@ -9654,11 +9654,11 @@
     },
     {
      "b": "foreN",
-     "a": 360
+     "a": 0
     },
     {
      "b": "handN",
-     "a": 360
+     "a": 0
     },
     {
      "b": "armF",
@@ -9717,15 +9717,15 @@
     },
     {
      "b": "armN",
-     "a": 316
+     "a": 322
     },
     {
      "b": "foreN",
-     "a": 318
+     "a": -28
     },
     {
      "b": "handN",
-     "a": 352
+     "a": 2
     },
     {
      "b": "armF",
@@ -9770,6 +9770,73 @@
    ]
   },
   {
+   "name": "horizontal_frente",
+   "rx": 0,
+   "ry": -12.19,
+   "bones": [
+    {
+     "b": "spine",
+     "a": 68.0
+    },
+    {
+     "b": "neck",
+     "a": 76.5
+    },
+    {
+     "b": "armN",
+     "a": 276
+    },
+    {
+     "b": "foreN",
+     "a": -66
+    },
+    {
+     "b": "handN",
+     "a": 8
+    },
+    {
+     "b": "armF",
+     "a": 270.0
+    },
+    {
+     "b": "foreF",
+     "a": 313.5
+    },
+    {
+     "b": "handF",
+     "a": 316.0
+    },
+    {
+     "b": "hips",
+     "a": 269.42
+    },
+    {
+     "b": "thighN",
+     "a": 282.6
+    },
+    {
+     "b": "shinN",
+     "a": 233.0
+    },
+    {
+     "b": "footN",
+     "a": 313.0
+    },
+    {
+     "b": "thighF",
+     "a": 305.5
+    },
+    {
+     "b": "shinF",
+     "a": 235.9
+    },
+    {
+     "b": "footF",
+     "a": 333.0
+    }
+   ]
+  },
+  {
    "name": "horizontal_3",
    "rx": 0,
    "ry": -23.47,
@@ -9788,11 +9855,11 @@
     },
     {
      "b": "foreN",
-     "a": 212
+     "a": -148
     },
     {
      "b": "handN",
-     "a": 338
+     "a": -18
     },
     {
      "b": "armF",
@@ -10599,18 +10666,18 @@
    "keys": [
     {
      "phase": "Startup",
-     "t": 0.7,
+     "t": 0.55,
      "pose": "horizontal_1",
      "view": "back34",
      "face": "esfuerzo",
      "plant": "footN",
-     "blade": 0.8,
+     "blade": 0.55,
      "tip": "lejos",
      "armBehind": true
     },
     {
-     "phase": "Active",
-     "t": 0.1,
+     "phase": "Startup",
+     "t": 1.0,
      "pose": "horizontal_giro",
      "view": "side",
      "face": "grito",
@@ -10622,13 +10689,13 @@
     },
     {
      "phase": "Active",
-     "t": 0.26,
+     "t": 0.22,
      "pose": "horizontal_paso",
      "view": "side",
      "face": "grito",
      "plant": "footN",
      "ease": "linear",
-     "blade": 0.5,
+     "blade": 0.6,
      "tip": "lejos",
      "raw": true
     },
@@ -10651,6 +10718,25 @@
      "plant": "footN",
      "ease": "linear",
      "blade": 0.7,
+     "tip": "cerca",
+     "raw": true
+    },
+    {
+     "phase": "Active",
+     "t": 0.95,
+     "pose": "horizontal_frente",
+     "view": "front34",
+     "headView": "side",
+     "sideParts": [
+      "muslo_lejos",
+      "rodillera_lejos",
+      "bota_lejos",
+      "pie_lejos"
+     ],
+     "face": "grito",
+     "plant": "footN",
+     "ease": "linear",
+     "blade": 0.6,
      "tip": "cerca",
      "raw": true
     },

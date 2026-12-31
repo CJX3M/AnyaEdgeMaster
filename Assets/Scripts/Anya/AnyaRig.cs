@@ -92,7 +92,8 @@ public class AnyaRig : MonoBehaviour
     Transform swordTip, swordRoot;
     Mesh smearMesh; GameObject smearGo; MeshRenderer smearRenderer;
     Color smearColor = new Color(0.9f, 0.95f, 1f);
-    float smearLife = 0.2f, lastActiveP;
+    float smearLife = 0.2f, smearPos = 1f;      // smearPos: how far into the move (0..3) the smear has been sampled
+    Vector3 smearBody;                       // where her body was at that moment
     float bladeRootFrac = 0.45f;
     Vector3 bladePivot, bladeTipLocal;
 
@@ -512,34 +513,33 @@ public class AnyaRig : MonoBehaviour
                 SetBladeRoot(Mathf.Lerp(0.8f, 0.2f, Mathf.Clamp01(width / 1.4f)));
             }
             lastPhase = phase; lastMove = move;
-            lastActiveP = 0f;
+            if (phase == CombatController.Phase.Startup) smearPos = 1f;
         }
 
         GetMovePoses(move, out var windup, out var strike, out var exit);
         if (BackToGuard(ma)) exit = poses["combat_idle_a"];
         float p = combat.PhaseProgress;
 
-        // The sword smear is sampled finer than the frame rate, so a 3-frame swing still draws a smooth arc.
+        // The sword smear is sampled finer than the frame rate, so a 3-frame swing still draws a smooth arc. She also moves during the frame:
+        // each sample is taken from the point between her last position and this one, or the arc would break into one piece per frame.
         bool casts = ma != null && !string.IsNullOrEmpty(ma.castBone);
-        if (phase == CombatController.Phase.Active && swordTip != null && !casts)
+        float pos = PhaseStart(phase) + p;
+        if (phase != CombatController.Phase.Startup && smearPos < 2.3f && swordTip != null && !casts)
         {
-            int n = Mathf.Clamp(Mathf.CeilToInt((p - lastActiveP) * 40f), 1, 10);
+            float to = Mathf.Min(pos, 2.3f);
+            int n = Mathf.Clamp(Mathf.CeilToInt((to - smearPos) * 40f), 1, 16);
             slideShoulders = true;                                   // no step in the arc where the drawing changes
             for (int k = 1; k <= n; k++)
             {
-                float q = Mathf.Lerp(lastActiveP, p, k / (float)n);
-                EvalCombat(phase, q, windup, strike, exit, ma, scratch);
+                float f = k / (float)n, q = Mathf.Lerp(smearPos, to, f);
+                bool active = q < 2f;
+                EvalCombat(active ? CombatController.Phase.Active : CombatController.Phase.Recovery, active ? q - 1f : q - 2f, windup, strike, exit, ma, scratch);
                 Apply(scratch);
-                AddSmear(Time.time - dt * (1f - k / (float)n));
+                AddSmear(Time.time - dt * (1f - f), Vector3.Lerp(smearBody, transform.position, f) - transform.position);
             }
-            slideShoulders = false; lastActiveP = p;
+            slideShoulders = false; smearPos = Mathf.Max(smearPos, to);
         }
-        else if (phase == CombatController.Phase.Recovery && p < 0.3f && swordTip != null && !casts)
-        {
-            EvalCombat(phase, p, windup, strike, exit, ma, scratch);
-            Apply(scratch);
-            AddSmear(Time.time);
-        }
+        smearBody = transform.position;
 
         EvalCombat(phase, p, windup, strike, exit, ma, current);
         if (casts && phase == CombatController.Phase.Startup && Time.time >= nextGather)
@@ -1086,9 +1086,9 @@ public class AnyaRig : MonoBehaviour
 
     void ClearSmear() { smear.Clear(); if (smearMesh != null) smearMesh.Clear(); }
 
-    void AddSmear(float time)
+    void AddSmear(float time, Vector3 shift)
     {
-        var tip = swordTip.position; var root = swordRoot.position;
+        var tip = swordTip.position + shift; var root = swordRoot.position + shift;
         if (smear.Count > 0 && (smear[smear.Count - 1].tip - tip).sqrMagnitude < 1e-6f) return;
         smear.Add(new SmearSample { tip = tip, root = root, time = time });
     }

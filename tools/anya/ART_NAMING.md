@@ -88,7 +88,9 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 
 **Peso del cuerpo:** las caminatas y las esperas salen de `city_walk`, `city_idle`, `combat_walk` y `combat_idle` en `build_painted.py`. `off` mueve hombros, cuello y caderas de su sitio (en el JSON, `x` e `y` de cada hueso), para que el torso gire en contra de la cadera. Lo que cuelga de otra pieza llega un poco después.
 
-**Combo:** `chainFrame` en el `MoveData` del ataque es el frame de la recuperación en que entra el siguiente golpe, si ya se pidió (en SlashDown, el 6: el final del golpe, vista `back34`). El siguiente ataque arranca con la pose, la vista y la espada de ese keyframe. Si no se pidió a tiempo, Anya termina la recuperación y el combo vuelve a empezar. Con -1 el siguiente golpe espera a que acabe la recuperación.
+**Combo:** `chainFrame` en el `MoveData` del ataque es el frame de la recuperación en que entra el siguiente golpe, si ya se pidió (en SlashDown, el 6: el final del golpe, vista `back34`). El siguiente ataque arranca con la pose, la vista y la espada de ese keyframe. Si no se pidió a tiempo, Anya termina la recuperación y el combo vuelve a empezar. Con -1 el siguiente golpe espera a que acabe la recuperación. Un toque que llega tarde se guarda `lateAttackFrames` (20 frames) y empieza el combo de nuevo al volver a la guardia.
+
+**Impacto:** `hitFrame` en el `MoveData` es el frame activo en que el golpe pega. Tiene que coincidir con el momento en que la espada llega al enemigo; si se cambian los tiempos de los keyframes, hay que revisarlo.
 
 Por ahora el combo de la escena Arena tiene SlashDown y SlashHorizontal (`slash_horizontal.json`, que sale del final del primero; `after` en ese archivo solo sirve para dibujarlo así). Los demás ataques de espada siguen en `Assets/Data/Moves`; se vuelven a poner en `ComboLoadout` cuando tengan su animación.
 

@@ -36,6 +36,7 @@ public static class TestSceneBuilder
         // Affinity: smooth chains with no transition penalty.
         slashUp.goodFollowUps = new[] { slashDown, uppercut };
         slashDown.goodFollowUps = new[] { pierce, horizontal };
+        slashDown.hitFrame = horizontal.hitFrame = 3;   // when the blade gets there
         slashDown.chainFrame = 6;   // the next hit comes out of the end of the swing (see AnyaRig.ChainKey)
         pierce.goodFollowUps = new[] { horizontal, slashUp };
         horizontal.goodFollowUps = new[] { spin, slashUp };

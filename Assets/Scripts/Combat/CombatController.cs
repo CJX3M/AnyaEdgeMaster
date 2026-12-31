@@ -13,6 +13,7 @@ public class CombatController : MonoBehaviour
     public float mp = 20f, mpRegenPerSec = 2f;
     public int bufferFrames = 12;
     public int comboResetFrames = 30;
+    public int lateAttackFrames = 20; // an attack asked for too late to chain is kept this long and starts the combo again once she is on guard
     public Animator animator; // optional; fires move.animTrigger
 
     public Phase phase { get; private set; } = Phase.Idle;
@@ -34,7 +35,8 @@ public class CombatController : MonoBehaviour
     // One queued attack at most. It waits for the current move to finish (or to reach its chainFrame), and is only accepted
     // while the running move can be followed by another combo hit (chainOpen).
     bool queuedAttack, chainOpen;
-    Vector2 queuedDir, heldDir;
+    Vector2 queuedDir, heldDir, lateDir;
+    int lateAttack;                       // frames left of the attack asked for while no combo hit could follow
     bool hitDone;
     readonly HashSet<Health> comboLocked = new HashSet<Health>(); // targets already hit by this combo's first attack
 
@@ -47,7 +49,11 @@ public class CombatController : MonoBehaviour
 
     public void Tick(InputState input)
     {
-        if (input.attack && (phase == Phase.Idle || chainOpen)) { queuedAttack = true; queuedDir = input.move; }
+        if (input.attack)
+        {
+            if (phase == Phase.Idle || chainOpen) { queuedAttack = true; queuedDir = input.move; }
+            else { lateAttack = lateAttackFrames + 1; lateDir = input.move; }
+        }
         if (input.special) bufferedSpecial = bufferFrames;
         heldDir = input.move;
         mp = Mathf.Min(MaxMp, mp + mpRegenPerSec * Time.fixedDeltaTime);
@@ -55,16 +61,21 @@ public class CombatController : MonoBehaviour
         if (phase == Phase.Idle)
         {
             if (++idleFrames > comboResetFrames) ResetCombo();
-            if (!TryStartSpecial()) TryStartAttack(false);
+            if (!TryStartSpecial())
+            {
+                if (!queuedAttack && lateAttack > 0) { queuedAttack = true; queuedDir = lateDir; ResetCombo(); }
+                TryStartAttack(false);
+            }
         }
         else Advance();
 
         if (bufferedSpecial > 0) bufferedSpecial--;
+        if (lateAttack > 0) lateAttack--;
     }
 
     public void Interrupt()
     {
-        phase = Phase.Idle; current = null; bufferedSpecial = 0; ResetCombo(); DropQueue();
+        phase = Phase.Idle; current = null; bufferedSpecial = 0; lateAttack = 0; ResetCombo(); DropQueue();
     }
 
     // Back to the first combo slot. Does not touch the queued attack: while idle this runs every frame.
@@ -82,7 +93,7 @@ public class CombatController : MonoBehaviour
         }
         if (phase == Phase.Active)
         {
-            if (!hitDone) { DoHit(); hitDone = true; }
+            if (!hitDone && frame >= Mathf.Min(current.hitFrame, phaseLength - 1)) { DoHit(); hitDone = true; }
             if (frame >= phaseLength) SetPhase(Phase.Recovery, current.recoveryFrames);
         }
         else if (phase == Phase.Recovery)
@@ -156,7 +167,7 @@ public class CombatController : MonoBehaviour
 
     void Begin(MoveData m, int penalty)
     {
-        current = m; chainedFrom = null;
+        current = m; chainedFrom = null; lateAttack = 0;
         SetPhase(Phase.Startup, m.startupFrames + penalty);
         if (animator && !string.IsNullOrEmpty(m.animTrigger)) animator.SetTrigger(m.animTrigger);
         float stepSpeed = m.stepForward * 60f / Mathf.Max(1, m.TotalFrames);

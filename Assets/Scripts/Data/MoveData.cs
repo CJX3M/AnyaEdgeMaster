@@ -17,6 +17,8 @@ public class MoveData : ScriptableObject
     [Tooltip("Recovery frame at which the next hit of the combo takes over, if it was asked for by then; otherwise she recovers and the combo is over. -1 = the next hit waits for the whole recovery")]
     public int chainFrame = -1;
     [Header("Hit")]
+    [Tooltip("Active frame in which it hits: the one where the blade reaches the enemy (0 = as soon as the active frames start)")]
+    public int hitFrame = 0;
     public Vector2 knockback = new Vector2(3f, 0f);
     public Vector2 hitboxOffset = new Vector2(1f, 0.8f);
     public Vector2 hitboxSize = new Vector2(1.6f, 1.2f);

@@ -155,7 +155,8 @@ def city_walk(f):
             u = g / T; e = max(0, (u - .72) / .28)
             return c + A - 2 * A * u, 12 * e * e, -11 * max(0, 1 - u / .18) + 20 * e * e
         u = (g - T) / (1 - T); m = u * u * (3 - 2 * u)
-        return c - A + 2 * A * m, 12 * (1 - u) ** 2 + 20 * math.sin(math.pi * u), 20 * (1 - m) - 11 * m
+        back = .8 * (1 - T) / T * u * (1 - u) * (1 - 2 * u)       # it leaves and meets the ground already moving at the pace of the ground
+        return c - A + 2 * A * (m - back), 12 * (1 - u) ** 2 + 20 * math.sin(math.pi * u), 20 * (1 - m) - 11 * m
     s, turn = S(f), S(f, 1, -.03); low = lambda late: -math.cos(4 * math.pi * (f - .04 - late))      # low: 1 = weight down
     tilt = 2.5 * math.cos(2 * math.pi * (f - .53))                                                  # the hip over the standing leg is higher
     return dict(y=18 + 11 * low(0), torso=-85 + 2.6 * low(.03), head=-1 - 3 * low(.08),

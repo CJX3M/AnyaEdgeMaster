@@ -396,9 +396,17 @@ public class AnyaRig : MonoBehaviour
             lastPhase = CombatController.Phase.Idle; lastMove = null;
             SetTrail(false);
             float speed = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
-            if (speed > 0.3f)
+            string clip = ModeClip(speed > 0.3f ? "Walk" : "Idle");
+            bool back = clipFrame != Time.frameCount - 1; clipFrame = Time.frameCount;     // back from a move, a hit...
+            if (clip != shownClip || back)
             {
-                string walk = ModeClip("Walk");
+                if (speed > 0.3f && (!walking || back)) walkTime = 0f;     // the walks begin with a foot already lifting
+                shownClip = clip; clipAge = 0f; walking = speed > 0.3f;
+            }
+            clipAge += dt;
+            if (walking)
+            {
+                string walk = clip;
                 float stride = clips[walk].stride * Mathf.Abs(transform.lossyScale.x);
                 walkTime += dt * (stride > 0f ? speed * clips[walk].length / stride : Mathf.Clamp(speed / walkSpeedReference, 0.5f, 1.5f));
                 EvalClip(walk, walkTime, scratch);
@@ -406,9 +414,10 @@ public class AnyaRig : MonoBehaviour
             else
             {
                 idleTime += dt;
-                EvalClip(ModeClip("Idle"), idleTime, scratch);
+                EvalClip(clip, idleTime, scratch);
             }
-            Smoothly(scratch, dt, 14f);
+            // Blend from what she was doing, then follow the clip exactly: if the pose always ran late, the feet would slide on landing.
+            Smoothly(scratch, dt, 14f, Smooth(clipAge / 0.3f));
         }
 
         Apply(current);
@@ -434,11 +443,13 @@ public class AnyaRig : MonoBehaviour
         InCombat = Time.time < combatUntil;
     }
 
+    string shownClip; float clipAge; int clipFrame = -1; bool walking;            // the walk or idle on show, and for how long
+
     string ModeClip(string clip) => InCombat && clips.ContainsKey("Combat" + clip) ? "Combat" + clip : clip;
 
-    void Smoothly(PoseArr target, float dt, float rate)
+    void Smoothly(PoseArr target, float dt, float rate, float least = 0f)
     {
-        PoseArr.Lerp(current, target, 1f - Mathf.Exp(-rate * dt), scratch2);
+        PoseArr.Lerp(current, target, Mathf.Max(least, 1f - Mathf.Exp(-rate * dt)), scratch2);
         current.Set(scratch2);
     }
 
@@ -446,7 +457,7 @@ public class AnyaRig : MonoBehaviour
     {
         var move = combat.current;
         var phase = combat.phase;
-        idleTime = walkTime = 0f;                            // afterwards the guard starts from the pose in which the moves end
+        idleTime = 0f;                                       // afterwards the guard starts from the pose in which the moves end
         moves.TryGetValue(move.name, out var ma);
 
         // A new phase or move starts: remember the pose we are leaving, and set up the trail.
@@ -468,6 +479,7 @@ public class AnyaRig : MonoBehaviour
         }
 
         GetMovePoses(move, out var windup, out var strike, out var exit);
+        if (BackToGuard(ma)) exit = poses["combat_idle_a"];
         float p = combat.PhaseProgress;
 
         // The sword smear is sampled finer than the frame rate, so a 3-frame swing still draws a smooth arc.
@@ -501,12 +513,23 @@ public class AnyaRig : MonoBehaviour
 
     static int PhaseStart(CombatController.Phase phase) => phase == CombatController.Phase.Startup ? 0 : phase == CombatController.Phase.Active ? 1 : 2;
 
+    // Magic is drawn from the side: in its recovery she goes back to the guard, and turns to it once the arm is down.
+    const float GuardTurn = 0.6f;
+    SwapKey[] guardSwaps;
+    bool BackToGuard(MoveAnimData ma) => !LabMode && !IsKeyed(ma) && combat != null && combat.current != null && combat.current.IsMagic
+        && anim.guard != null && !string.IsNullOrEmpty(anim.guard.view) && poses.ContainsKey("combat_idle_a");
+
     // Views and faces of a move at 'pos' (0..3).
     void SetSwaps(MoveAnimData ma, float pos)
     {
         curSwapV = pos;
         curSwaps = ma != null ? ma.swaps : null;
         curFaces = ma != null && ma.faces != null && ma.faces.Length > 0 ? ma.faces : anim.moveFaces;
+        if (BackToGuard(ma) && (curSwaps == null || curSwaps.Length == 0))
+        {
+            if (guardSwaps == null) { var l = new List<SwapKey>(); AddViews(l, Guard(), 2f + GuardTurn); guardSwaps = l.ToArray(); }
+            curSwaps = guardSwaps;
+        }
         if (!IsKeyed(ma)) return;
         var km = Keyed(ma, LabMode ? null : ChainKey());
         if (curSwaps == null || curSwaps.Length == 0) curSwaps = km.swaps;

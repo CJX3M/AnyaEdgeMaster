@@ -91,7 +91,7 @@ def install(src, at):
     stale = {k["pose"] for k in move.get("keys", [])} - {k["pose"] for m in an["moves"] if m is not move for k in m.get("keys") or []} - {p["name"] for p in an["poses"] if p["name"].startswith(BP.REBUILT)}
     an["poses"] = [p for p in an["poses"] if p["name"] not in at.own and p["name"] not in stale] + [
         BP.pose_json(n, at.poses[n]) for n in at.own]
-    move["keys"] = src["keys"]; move.pop("swaps", None)
+    move["keys"] = src["keys"]; move.pop("swaps", None); move.update({k: src[k] for k in ("line", "trail") if k in src})
     with open(f, "w") as o: json.dump(an, o, indent=1)
     print("installed on", src["move"], "- its MoveData should use", src["frames"], "frames")
 

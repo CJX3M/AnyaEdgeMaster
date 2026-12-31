@@ -190,19 +190,19 @@ public class CombatController : MonoBehaviour
         Vector2 origin = center;
         if (move.IsMagic && rig != null && rig.CastPoint(out var palm)) { origin = palm; HitFx.Release(palm, move.vfxColor); }
 
+        var struck = new HashSet<Health>();          // shared by the blade and its projectile: each enemy takes the move once
         if (move.projectilePrefab)
         {
             var go = Instantiate(move.projectilePrefab, origin, Quaternion.identity);
             var proj = go.GetComponent<Projectile>();
-            if (proj) proj.Launch(dir, self.team, h => { ResolveAttack(h, move, dir, firstOfCombo); return true; });
+            if (proj) proj.Launch(dir, self.team, h => { if (!struck.Add(h)) return false; ResolveAttack(h, move, dir, firstOfCombo); return true; });
             if (!move.weaponBased) return; // imbued sword skills also swing the blade
         }
         var found = Physics2D.OverlapBoxAll(center, move.hitboxSize, 0f);
-        var seen = new HashSet<Health>();
         for (int i = 0; i < found.Length; i++)
         {
             var h = found[i].GetComponentInParent<Health>();
-            if (h == null || h.team == self.team || h.Dead || !seen.Add(h)) continue;
+            if (h == null || h.team == self.team || h.Dead || !struck.Add(h)) continue;
             ResolveAttack(h, move, dir, firstOfCombo);
         }
     }

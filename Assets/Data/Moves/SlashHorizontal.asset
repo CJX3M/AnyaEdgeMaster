@@ -19,7 +19,7 @@ MonoBehaviour:
   startupFrames: 8
   activeFrames: 7
   recoveryFrames: 22
-  chainFrame: -1
+  chainFrame: 6
   hitFrame: 3
   knockback: {x: 1, y: 1}
   hitboxOffset: {x: 1.2, y: 1}
@@ -41,5 +41,6 @@ MonoBehaviour:
   statusPower: 2
   requiredLevel: 1
   goodFollowUps:
+  - {fileID: 11400000, guid: 295921ba6683e184d9639fd950993704, type: 2}
   - {fileID: 11400000, guid: 017c09fd9b3c2f94fbca802c5333d92f, type: 2}
   - {fileID: 11400000, guid: ea9c481a3319e6b4d9f7ce598fdf65f9, type: 2}

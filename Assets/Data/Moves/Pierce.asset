@@ -16,10 +16,11 @@ MonoBehaviour:
   animTrigger: Attack
   entry: 2
   exit: 3
-  startupFrames: 6
-  activeFrames: 3
-  recoveryFrames: 11
+  startupFrames: 11
+  activeFrames: 6
+  recoveryFrames: 24
   chainFrame: -1
+  hitFrame: 2
   knockback: {x: 1.2, y: 1}
   hitboxOffset: {x: 1.3000001, y: 1}
   hitboxSize: {x: 2.2, y: 1.6}

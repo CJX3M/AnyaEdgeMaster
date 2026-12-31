@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class ComboLoadout : MonoBehaviour
 {
-    public const int MaxSlots = 6;
+    public const int MaxSlots = 6, FirstSlots = 3;       // she starts with a combo of three hits
     public MoveData[] combo = new MoveData[MaxSlots];
     public MoveData strongUp, strongDown, strongForward;
-    public int unlockedSlots = 2;
+    public int unlockedSlots = FirstSlots;
     public MoveData[] knownMoves; // every sword move the player can assign in the combo menu
 
     public int TotalFrames()
@@ -21,5 +21,5 @@ public class ComboLoadout : MonoBehaviour
     }
 
     public void LevelUp(int newLevel) =>
-        unlockedSlots = Mathf.Clamp(2 + newLevel / 3, 2, MaxSlots);
+        unlockedSlots = Mathf.Clamp(FirstSlots + newLevel / 3, FirstSlots, MaxSlots);
 }

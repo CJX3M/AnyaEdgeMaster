@@ -26,7 +26,7 @@ public static class TestSceneBuilder
         // name, entry, exit, startup, active, recovery, knockbackX, step, hitbox width
         var slashUp = Move("SlashUp", "Slash Up", Stance.Low, Stance.High, 5, 3, 9, 2f, 0.5f, 1.7f);
         var slashDown = Move("SlashDown", "Slash Down", Stance.High, Stance.Low, 16, 7, 22, 2f, 0.5f, 1.7f);
-        var pierce = Move("Pierce", "Pierce", Stance.Low, Stance.Forward, 6, 3, 11, 3f, 0.9f, 2.2f);
+        var pierce = Move("Pierce", "Pierce", Stance.Low, Stance.Forward, 11, 6, 24, 3f, 0.9f, 2.2f);
         var horizontal = Move("SlashHorizontal", "Horizontal Slash", Stance.Mid, Stance.Mid, 8, 7, 22, 2.5f, 0.5f, 2.0f);
         var spin = Move("Spin", "Spin Slash", Stance.Mid, Stance.Mid, 8, 6, 14, 3f, 0.2f, 2.6f);
         var overhead = Move("Overhead", "Overhead Smash", Stance.High, Stance.Low, 12, 4, 18, 5f, 0.4f, 1.8f);
@@ -37,9 +37,10 @@ public static class TestSceneBuilder
         slashUp.goodFollowUps = new[] { slashDown, uppercut };
         slashDown.goodFollowUps = new[] { pierce, horizontal };
         slashDown.hitFrame = horizontal.hitFrame = 3;   // when the blade gets there
-        slashDown.chainFrame = 6;   // the next hit comes out of the end of the swing (see AnyaRig.ChainKey)
+        pierce.hitFrame = 2;
+        slashDown.chainFrame = horizontal.chainFrame = 6;   // the next hit comes out of the end of the swing (see AnyaRig.ChainKey)
         pierce.goodFollowUps = new[] { horizontal, slashUp };
-        horizontal.goodFollowUps = new[] { spin, slashUp };
+        horizontal.goodFollowUps = new[] { pierce, spin, slashUp };
         spin.goodFollowUps = new[] { overhead, sweep };
         sweep.goodFollowUps = new[] { slashUp };
         uppercut.goodFollowUps = new[] { overhead };
@@ -109,15 +110,15 @@ public static class TestSceneBuilder
         var health = player.AddComponent<Health>();
         var stats = player.AddComponent<CharacterStats>();
         var loadout = player.AddComponent<ComboLoadout>();
-        // Only the moves that have their final animation. The rest come back here one by one: slashUp, pierce, spin, overhead in the
+        // Only the moves that have their final animation. The rest come back here one by one: slashUp, spin, overhead in the
         // combo; uppercut, sweep and overhead as strongUp, strongDown and strongForward; and all of them in knownMoves.
-        loadout.combo = new MoveData[ComboLoadout.MaxSlots]; loadout.combo[0] = slashDown; loadout.combo[1] = horizontal;
+        loadout.combo = new MoveData[ComboLoadout.MaxSlots]; loadout.combo[0] = slashDown; loadout.combo[1] = horizontal; loadout.combo[2] = pierce;
         // Moves can be assigned in the combo menu once the squire reaches their level.
         slashUp.requiredLevel = 1; slashDown.requiredLevel = 1; pierce.requiredLevel = 1;
         horizontal.requiredLevel = 1; uppercut.requiredLevel = 3; spin.requiredLevel = 4;
         overhead.requiredLevel = 5; sweep.requiredLevel = 6;
         foreach (var km in new[] { slashUp, slashDown, pierce, horizontal, uppercut, spin, overhead, sweep }) EditorUtility.SetDirty(km);
-        loadout.knownMoves = new[] { slashDown, horizontal };
+        loadout.knownMoves = new[] { slashDown, horizontal, pierce };
         var combat = player.AddComponent<CombatController>();
         player.AddComponent<PlayerController>();
         var kits = player.AddComponent<SpecialKits>();

@@ -523,8 +523,9 @@ public class AnyaRig : MonoBehaviour
         // The sword smear is sampled finer than the frame rate, so a 3-frame swing still draws a smooth arc. She also moves during the frame:
         // each sample is taken from the point between her last position and this one, or the arc would break into one piece per frame.
         bool casts = ma != null && !string.IsNullOrEmpty(ma.castBone);
+        bool thrust = ma != null && ma.line;
         float pos = PhaseStart(phase) + p;
-        if (phase != CombatController.Phase.Startup && smearPos < 2.3f && swordTip != null && !casts)
+        if (phase != CombatController.Phase.Startup && smearPos < 2.3f && swordTip != null && !casts && !thrust)
         {
             float to = Mathf.Min(pos, 2.3f);
             int n = Mathf.Clamp(Mathf.CeilToInt((to - smearPos) * 40f), 1, 16);
@@ -547,8 +548,8 @@ public class AnyaRig : MonoBehaviour
             nextGather = Time.time + 0.02f; Apply(current);
             HitFx.Gather(Palm(boneIndex[ma.castBone]), move.vfxColor, p);
         }
-        // The trail takes one point per frame, which draws corners in a fast swing: moves made of keys only leave the smear.
-        SetTrail(!IsKeyed(ma) && (phase == CombatController.Phase.Active || (phase == CombatController.Phase.Recovery && p < 0.3f)));
+        // The trail takes one point per frame, which draws corners in a fast swing: moves made of keys only leave the smear, except thrusts (a straight line).
+        SetTrail((!IsKeyed(ma) || ma.line) && (phase == CombatController.Phase.Active || (phase == CombatController.Phase.Recovery && p < 0.3f)));
 
         // Sprite swaps: position on the move's own timeline (Startup = 0..1, Active = 1..2, Recovery = 2..3).
         SetSwaps(ma, PhaseStart(phase) + p);

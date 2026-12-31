@@ -80,6 +80,7 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 - `blade`: largo con que se ve la espada (1 = entera, 0.3 = casi de punta). `tip`: `cerca` si la punta viene hacia la cámara, `lejos` si se aleja. Las imágenes `espada__z_cerca` y `espada__z_lejos` las hace `turn_sword.py`.
 - `armBehind`: el brazo de la espada pasa por detrás del cuerpo. `headFront`: la cabeza se dibuja delante de ese brazo.
 - `sideParts`: piezas que se quedan de perfil en ese keyframe aunque el cuerpo esté en 3/4 (por ejemplo, la pierna que apunta hacia adelante).
+- `line` (en el movimiento): estocada; la punta deja una línea recta en vez de un arco.
 - `raw`: los huesos giran según los números tal cual, para que la espada dé la vuelta por el lado correcto.
 - Un keyframe en `Recovery` 1.0 sustituye a la postura de salida.
 - `ease`: `in`, `out`, `linear` o vacío (suave).
@@ -92,7 +93,7 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 
 **Impacto:** `hitFrame` en el `MoveData` es el frame activo en que el golpe pega. Tiene que coincidir con el momento en que la espada llega al enemigo; si se cambian los tiempos de los keyframes, hay que revisarlo.
 
-Por ahora el combo de la escena Arena tiene SlashDown y SlashHorizontal (`slash_horizontal.json`, que sale del final del primero; `after` en ese archivo solo sirve para dibujarlo así). Los demás ataques de espada siguen en `Assets/Data/Moves`; se vuelven a poner en `ComboLoadout` cuando tengan su animación.
+Por ahora el combo de la escena Arena tiene SlashDown, SlashHorizontal (`slash_horizontal.json`) y Pierce (`estocada.json`), cada uno sale del final del anterior (`after` en ese archivo solo sirve para dibujarlo así). Los demás ataques de espada siguen en `Assets/Data/Moves`; se vuelven a poner en `ComboLoadout` cuando tengan su animación.
 
 `python tools/anya/preview_attack.py tools/anya/ataques/ataque_sencillo.json salida` dibuja un ataque en PNG y GIF sin abrir Unity. Con `--install` en lugar de `salida` lo pone en el juego, y sobrescribe lo que se haya cambiado de ese ataque en Move Lab.
 
@@ -119,7 +120,7 @@ Si se quita una pieza de `cloths`, vuelve a balancearse rígida como antes.
 
 ## Magias
 
-Las magias se lanzan con la mano izquierda; solo `BlazingSlash` y `FrozenSlash` (slash de fuego y de hielo) usan la espada, con los keyframes del ataque sencillo. Los gestos están en `MAGIC` y `MAGIC_MOVES` de `build_painted.py` (se regeneran con el script, no se guardan desde Move Lab): `empuje`, `alzar`, `barrer` y `suelo`, cada uno con una pose de carga y otra de soltar.
+Las magias se lanzan con la mano izquierda; solo los tres slashes (`BlazingSlash`, `FrozenSlash` y `ThunderSlash`) usan la espada, con los keyframes del ataque sencillo. La espada y su proyectil golpean una sola vez a cada enemigo. `ThunderSlash` tendrá su propia animación (ataque de los más fuertes, de los últimos en conseguirse): levanta la espada al cielo con las dos manos, le cae un rayo, y hace un slash frontal que golpea el piso y lanza el rayo, que pega varias veces. Los gestos están en `MAGIC` y `MAGIC_MOVES` de `build_painted.py` (se regeneran con el script, no se guardan desde Move Lab): `empuje`, `alzar`, `barrer` y `suelo`, cada uno con una pose de carga y otra de soltar.
 
 - `leftHand` en un keyframe cambia el dibujo de la mano izquierda (`"conjuro"` = `mano_puno_lejos__conjuro.png`, la mano abierta).
 - `castBone` en el movimiento (`"handF"`) es la mano de donde sale el efecto: ahí se junta la energía y de ahí nace el proyectil. Los pilares y las novas conservan su zona de golpe.

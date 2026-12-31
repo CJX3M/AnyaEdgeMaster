@@ -2527,17 +2527,18 @@ MonoBehaviour:
   combo:
   - {fileID: 11400000, guid: dd0512e3b2498b04ebe11056aac7a6ec, type: 2}
   - {fileID: 11400000, guid: bbf3e0971fcda6f44ad34a661a33e69a, type: 2}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 295921ba6683e184d9639fd950993704, type: 2}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   strongUp: {fileID: 0}
   strongDown: {fileID: 0}
   strongForward: {fileID: 0}
-  unlockedSlots: 2
+  unlockedSlots: 3
   knownMoves:
   - {fileID: 11400000, guid: dd0512e3b2498b04ebe11056aac7a6ec, type: 2}
   - {fileID: 11400000, guid: bbf3e0971fcda6f44ad34a661a33e69a, type: 2}
+  - {fileID: 11400000, guid: 295921ba6683e184d9639fd950993704, type: 2}
 --- !u!114 &899137186
 MonoBehaviour:
   m_ObjectHideFlags: 0

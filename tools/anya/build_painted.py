@@ -233,7 +233,7 @@ def combat_run(f):
                 off=dict(armN=(-6 * turn if turn < 0 else -3 * turn, -2 * low(.05)), armF=(11 * turn, -2 * low(.05)), neck=(1.5 * low(.06), -2 * low(.07)), thighN=(7 * turn, 0), thighF=(-7 * turn, 0)))
 
 
-# ---- magic: the LEFT hand casts it and the sword hand stays low. Only the fire and ice slashes are done with the sword (SWORD_MAGIC).
+# ---- magic: the LEFT hand casts it and the sword hand stays low. Only the fire, ice and lightning slashes are done with the sword (SWORD_MAGIC).
 # Two poses per gesture, as changes to the guard: gather (the hand closes on the power) and release (open hand, where the effect comes out).
 # The feet do not move, the body does: x = weight forward, y = crouch.
 LOW_SWORD = dict(an=122, fn=70, sw=28)
@@ -243,9 +243,9 @@ MAGIC = {
     "barrer": (dict(LOW_SWORD, x=-10, y=42, torso=-88, head=2, af=130, ff=62, hf=30), dict(LOW_SWORD, x=20, y=74, torso=-62, head=10, an=138, fn=95, af=60, ff=34, hf=-44)),
     "suelo": (dict(LOW_SWORD, x=-4, y=16, torso=-95, head=-4, af=-30, ff=-84, hf=-95), dict(LOW_SWORD, x=16, y=84, torso=-56, head=14, an=138, fn=100, af=62, ff=62, hf=8)),
 }
-MAGIC_MOVES = dict(FireBolt="empuje", IceShard="empuje", LightningBolt="empuje", ThunderSlash="empuje", FlamePillar="alzar", IceSpike="alzar", ThunderStrike="alzar",
+MAGIC_MOVES = dict(FireBolt="empuje", IceShard="empuje", LightningBolt="empuje", FlamePillar="alzar", IceSpike="alzar", ThunderStrike="alzar",
                    FireWave="barrer", FrostNova="suelo", StaticNova="suelo")
-SWORD_MAGIC = ("BlazingSlash", "FrozenSlash")       # the swing of the basic attack
+SWORD_MAGIC = ("BlazingSlash", "FrozenSlash", "ThunderSlash")       # the swing of the basic attack (ThunderSlash until it gets its own)
 
 
 def magic_pose(q): return to_pose({**GUARD, "F": (GUARD_F, 0, 0), "N": (GUARD_N, 0, 0), **q})

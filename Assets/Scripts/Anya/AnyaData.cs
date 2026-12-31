@@ -98,9 +98,10 @@ public class RigFile
 //  lean   - degrees the torso leans back in the windup and forward on the strike
 //  follow - how much the swing overshoots the strike pose before settling (0.1 = 10 % of the way to the exit stance)
 //  swaps  - sprite swaps during the move (see SwapKey)
+//  line   - a thrust: the tip leaves a straight line instead of the arc of a swing
 //  castBone - hand that casts (handF = left): the power gathers in it, its projectile leaves from it and the sword draws no arc; empty = none
 //  faces  - expressions during the move (see FaceKey); empty = AnimFile.moveFaces
-[Serializable] public class MoveAnimData { public string move, windup, strike, castBone; public float trail, lunge, lean, follow; public SwapKey[] swaps; public FaceKey[] faces; public MoveKeyData[] keys; }
+[Serializable] public class MoveAnimData { public string move, windup, strike, castBone; public float trail, lunge, lean, follow; public bool line; public SwapKey[] swaps; public FaceKey[] faces; public MoveKeyData[] keys; }
 
 [Serializable]
 public class AnimFile

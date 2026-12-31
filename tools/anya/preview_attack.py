@@ -49,7 +49,8 @@ class Attack:
         turn = (lambda d: d) if b.get("raw") else (lambda d: (d + 180) % 360 - 180)
         pose = {n: p[n] + (q[n] - p[n] if n in ("rx", "ry") else turn(q[n] - p[n])) * f for n in p}
         ja, jb = self.joints(a.get("view")), self.joints(b.get("view"))
-        bones = [dict(o, x=ja[o["name"]][0] + (jb[o["name"]][0] - ja[o["name"]][0]) * f, y=ja[o["name"]][1] + (jb[o["name"]][1] - ja[o["name"]][1]) * f) for o in self.r["bones"]]
+        half = pos < (a["pos"] + b["pos"]) / 2; slide = lambda o, k: (ja if half else jb)[o["name"]][k] if o["parent"] == "spine" and o["name"] != "hips" else ja[o["name"]][k] + (jb[o["name"]][k] - ja[o["name"]][k]) * f
+        bones = [dict(o, x=slide(o, 0), y=slide(o, 1)) for o in self.r["bones"]]     # shoulders and neck jump with the torso drawing
         return pose, bones, a, b, f
 
     def travel(self, pos):
@@ -59,7 +60,7 @@ class Attack:
         """pose, bones and parts to draw at one moment (0..3)"""
         pose, bones, a, b, f = self.mix(pos)
         near = a if pos < (a["pos"] + b["pos"]) / 2 else b            # drawings change halfway in time...
-        blend = a if f < .5 else b                                    # ...the sword drawing and arm order halfway in the movement
+        blend = a if f < .5 else b                                    # ...the sword drawing halfway in the movement
         view = near.get("view") or "side"; head = near.get("headView") or view
         face = (b if b is self.k[1] else near).get("face", "")
         own = {v: {p["name"]: p for p in (BP.in_view(self.r, v)[1] if v != "side" else [dict(p) for p in self.r["parts"]])} for v in {view, head, "side"}}
@@ -68,8 +69,8 @@ class Attack:
             v = head if q["bone"] == "neck" else "side" if q["name"] in near.get("sideParts", ()) else view; p = dict(own[v][q["name"]])
             if p["mode"] == "city": continue
             if p["name"] == "cabeza" and face and v != "back34": p["sprite"] += "__" + face
-            if blend.get("armBehind") and p["bone"] in ("armN", "foreN", "handN"): p["order"] = 31 + min(8, max(0, (p["order"] - 230) // 10))
-            if blend.get("headFront") and p["bone"] == "neck": p["order"] += 110
+            if near.get("armBehind") and p["bone"] in ("armN", "foreN", "handN"): p["order"] = 31 + min(8, max(0, (p["order"] - 230) // 10))
+            if near.get("headFront") and p["bone"] == "neck": p["order"] += 110
             if p["name"] == "sword":
                 p["sy"] *= blade
                 if blend.get("tip"): p["sprite"] = "espada__z_" + blend["tip"]

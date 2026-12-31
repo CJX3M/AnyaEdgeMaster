@@ -474,6 +474,7 @@ public class AnyaRig : MonoBehaviour
         if (phase == CombatController.Phase.Active && swordTip != null)
         {
             int n = Mathf.Clamp(Mathf.CeilToInt((p - lastActiveP) * 40f), 1, 10);
+            slideShoulders = true;                                   // no step in the arc where the drawing changes
             for (int k = 1; k <= n; k++)
             {
                 float q = Mathf.Lerp(lastActiveP, p, k / (float)n);
@@ -481,7 +482,7 @@ public class AnyaRig : MonoBehaviour
                 Apply(scratch);
                 AddSmear(Time.time - dt * (1f - k / (float)n));
             }
-            lastActiveP = p;
+            slideShoulders = false; lastActiveP = p;
         }
         else if (phase == CombatController.Phase.Recovery && p < 0.3f && swordTip != null)
         {
@@ -491,7 +492,8 @@ public class AnyaRig : MonoBehaviour
         }
 
         EvalCombat(phase, p, windup, strike, exit, ma, current);
-        SetTrail(phase == CombatController.Phase.Active || (phase == CombatController.Phase.Recovery && p < 0.3f));
+        // The trail takes one point per frame, which draws corners in a fast swing: moves made of keys only leave the smear.
+        SetTrail(!IsKeyed(ma) && (phase == CombatController.Phase.Active || (phase == CombatController.Phase.Recovery && p < 0.3f)));
 
         // Sprite swaps: position on the move's own timeline (Startup = 0..1, Active = 1..2, Recovery = 2..3).
         SetSwaps(ma, PhaseStart(phase) + p);
@@ -566,7 +568,7 @@ public class AnyaRig : MonoBehaviour
     PartRt swordRt;
     bool keyed, keyedShown;                                  // the pose of this frame comes from a keyed move / it changed joints or sword
     float bladeLen = 1f; string bladeTip = ""; bool armBehind, headFront;
-    Vector3[] mixJoints, mixTravel;
+    Vector3[] mixJoints, mixTravel; bool slideShoulders;
     const int TravelSteps = 90;
 
     static bool IsKeyed(MoveAnimData ma) => ma != null && ma.keys != null && ma.keys.Length > 0;
@@ -632,7 +634,7 @@ public class AnyaRig : MonoBehaviour
         if (entry != null) AddViews(swaps, entry, 0f);
         for (int i = 1; i < n; i++)
         {
-            float half = (km.pos[i - 1] + km.pos[i]) * 0.5f;
+            float half = Half(km, i - 1);
             AddViews(swaps, km.keys[i], half);
             faces[i - 1] = new FaceKey { t = i == 1 ? 0f : half, face = km.keys[i].face };
         }
@@ -660,12 +662,16 @@ public class AnyaRig : MonoBehaviour
         return i;
     }
 
+    static float Half(KeyedMove km, int i) => (km.pos[i] + km.pos[i + 1]) * 0.5f;     // when the drawing changes on the way from key i to the next
+
     void MixKeyed(KeyedMove km, float pos, PoseArr start, PoseArr exit, PoseArr o, ref Vector3[] joints, out int i, out float f)
     {
         i = Segment(km, pos, out f);
         PoseArr.Lerp(i == 0 ? start : km.pose[i], km.pose[i + 1] ?? exit, f, o, km.keys[i + 1].raw);
         if (joints == null) joints = new Vector3[bones.Length];
-        for (int b = 0; b < joints.Length; b++) joints[b] = Vector3.Lerp(km.joints[i][b], km.joints[i + 1][b], f);
+        // Hips and legs slide from one view to the next; shoulders and neck jump together with the drawing of the torso, or the arm would leave its socket.
+        var drawn = km.joints[pos < Half(km, i) ? i : i + 1]; int hips = boneIndex["hips"];
+        for (int b = 0; b < joints.Length; b++) joints[b] = !slideShoulders && parent[b] == 0 && b != hips ? drawn[b] : Vector3.Lerp(km.joints[i][b], km.joints[i + 1][b], f);
     }
 
     void EvalKeyed(KeyedMove km, float pos, PoseArr start, PoseArr exit, PoseArr o)
@@ -673,9 +679,10 @@ public class AnyaRig : MonoBehaviour
         MixKeyed(km, pos, start, exit, o, ref mixJoints, out int i, out float f);
         var a = km.keys[i]; var b = km.keys[i + 1]; var near = f < 0.5f ? a : b;
         keyed = true;
-        for (int q = 1; q < bones.Length; q++) bones[q].localPosition = mixJoints[q];    // the joints slide from one view to the next
-        ShowBlade(Mathf.Lerp(Blade(a), Blade(b), f), near.tip, near.armBehind);
-        headFront = near.headFront;
+        for (int q = 1; q < bones.Length; q++) bones[q].localPosition = mixJoints[q];
+        var drawn = pos < Half(km, i) ? a : b;                    // what goes in front changes together with the drawing
+        ShowBlade(Mathf.Lerp(Blade(a), Blade(b), f), near.tip, drawn.armBehind);
+        headFront = drawn.headFront;
     }
 
     void ShowBlade(float len, string tip, bool behind)

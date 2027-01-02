@@ -176,11 +176,19 @@ public class CombatController : MonoBehaviour
 
     void SetPhase(Phase p, int len) { phase = p; phaseLength = Mathf.Max(1, len); frame = 0; }
 
+    // Where a move hits. With the sword, the front edge goes as far as the equipped weapon reaches.
+    void HitBox(MoveData move, int dir, out Vector2 center, out Vector2 size)
+    {
+        float reach = stats != null && (!move.IsMagic || move.weaponBased) ? Gear.Weapons[stats.weaponIndex].reach : 0f;
+        center = (Vector2)transform.position + new Vector2(dir * (move.hitboxOffset.x + reach * 0.5f), move.hitboxOffset.y);
+        size = move.hitboxSize + new Vector2(reach, 0f);
+    }
+
     void DoHit()
     {
         var move = current;
         int dir = facing;
-        Vector2 center = (Vector2)transform.position + new Vector2(dir * move.hitboxOffset.x, move.hitboxOffset.y);
+        HitBox(move, dir, out var center, out var size);
         bool firstOfCombo = comboIndex <= 1;
 
         if (move.vfx == SpecialVfx.Pillar) HitFx.Pillar(new Vector3(center.x, transform.position.y, 0f), move.vfxColor, move.hitboxSize.y);
@@ -198,7 +206,7 @@ public class CombatController : MonoBehaviour
             if (proj) proj.Launch(dir, self.team, h => { if (!struck.Add(h)) return false; ResolveAttack(h, move, dir, firstOfCombo); return true; });
             if (!move.weaponBased) return; // imbued sword skills also swing the blade
         }
-        var found = Physics2D.OverlapBoxAll(center, move.hitboxSize, 0f);
+        var found = Physics2D.OverlapBoxAll(center, size, 0f);
         for (int i = 0; i < found.Length; i++)
         {
             var h = found[i].GetComponentInParent<Health>();
@@ -283,6 +291,7 @@ public class CombatController : MonoBehaviour
     {
         if (current == null) return;
         Gizmos.color = Color.red;
-        Gizmos.DrawWireCube((Vector2)transform.position + new Vector2(facing * current.hitboxOffset.x, current.hitboxOffset.y), current.hitboxSize);
+        HitBox(current, facing, out var center, out var size);
+        Gizmos.DrawWireCube(center, size);
     }
 }

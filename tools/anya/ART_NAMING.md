@@ -126,7 +126,7 @@ Anya lleva en la mano y en la funda el arma equipada (`CharacterStats.weaponInde
 
 Una hoja curva (el sable) lleva además `curve`, los puntos del centro de la hoja: en las estocadas la línea del golpe sigue esa curva en vez de ir recta desde la punta.
 
-El alcance de los golpes no depende de la espada: sale de cada `MoveData`.
+El alcance de cada golpe sale de su `MoveData` más el `reach` del arma en `Gear.Weapons`, que crece con el rango. El script escribe cuánto mide cada espada de la mano a la punta: la diferencia con la Recruit Sword (0.71) debe coincidir con `reach`. Si se cambia `length`, hay que cambiar los dos.
 
 ## Magias
 

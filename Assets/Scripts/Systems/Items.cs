@@ -45,20 +45,21 @@ public static class ItemDatabase
 // Guild armory: better gear is issued as the squire ranks up.
 public static class Gear
 {
-    public struct Weapon { public string name; public int dice; public int minLevel; }
+    public struct Weapon { public string name; public int dice; public int minLevel; public float reach; }
     public struct Armor { public string name; public int ac; public int minLevel; }
 
     // Weapon damage is N d6 + STR modifier, capped at 8 dice.
+    // reach: how much further than the Recruit Sword it hits, in world units; the same as the drawn blade is longer (see build_swords.py).
     public static readonly Weapon[] Weapons =
     {
         new Weapon { name = "Recruit Sword", dice = 1, minLevel = 1 },
-        new Weapon { name = "Guard Sword", dice = 2, minLevel = 3 },
-        new Weapon { name = "Sergeant's Blade", dice = 3, minLevel = 6 },
-        new Weapon { name = "Lieutenant's Saber", dice = 4, minLevel = 9 },
-        new Weapon { name = "Captain's Claymore", dice = 5, minLevel = 12 },
-        new Weapon { name = "Commander's Edge", dice = 6, minLevel = 16 },
-        new Weapon { name = "Marshal's Blade", dice = 7, minLevel = 20 },
-        new Weapon { name = "Royal Guard Greatsword", dice = 8, minLevel = 25 },
+        new Weapon { name = "Guard Sword", dice = 2, minLevel = 3, reach = 0.03f },
+        new Weapon { name = "Sergeant's Blade", dice = 3, minLevel = 6, reach = 0.06f },
+        new Weapon { name = "Lieutenant's Saber", dice = 4, minLevel = 9, reach = 0.09f },
+        new Weapon { name = "Captain's Claymore", dice = 5, minLevel = 12, reach = 0.13f },
+        new Weapon { name = "Commander's Edge", dice = 6, minLevel = 16, reach = 0.16f },
+        new Weapon { name = "Marshal's Blade", dice = 7, minLevel = 20, reach = 0.19f },
+        new Weapon { name = "Royal Guard Greatsword", dice = 8, minLevel = 25, reach = 0.23f },
     };
 
     // AC = 10 + DEX modifier + armor bonus.

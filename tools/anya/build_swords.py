@@ -15,6 +15,7 @@ from scipy import ndimage as nd
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Assets/Resources/Anya/")
 REF = .62            # the rig draws every sword image at this scale (IMG["espada"] in build_painted.py)
 PAD = 3
+WORLD = .47 * .006   # world units of a reference px
 # weapon: name in Gear.Weapons. length: whole sword, in reference px (Anya is about 600 tall; the old sword was 298).
 # blade: y where the blade ends and the tang begins. seat: y of the hilt where that line lands. grip: y of the hand.
 # mouth: y of the hilt that rests on the mouth of the scabbard. holes: openings through which the parchment shows.
@@ -22,14 +23,14 @@ PAD = 3
 # neck=False (no blade between hilt and scabbard), hide (rows of the hilt above this one are inside the scabbard), erase (boxes x0, y0, x1, y1 of the scabbard to drop, for straps that are cut short or stick out).
 SWORDS = {
     "recruit": dict(weapon="Recruit Sword", length=300, blade=847, seat=682, grip=872, mouth=690, holes=[(739, 462), (737, 362), (734, 557)]),
-    "guard": dict(weapon="Guard Sword", length=318, blade=886, seat=480, grip=738, mouth=478, over=True, hide=446, neck=False, holes=[(774, 311), (595, 311)], erase=[(798, 280, 864, 306)]),
-    "sergeant": dict(weapon="Sergeant's Blade", length=326, blade=921, seat=572, grip=812, mouth=580, holes=[(787, 487), (772, 395), (771, 578)],
+    "guard": dict(weapon="Guard Sword", length=324, blade=886, seat=480, grip=738, mouth=478, over=True, hide=446, neck=False, holes=[(774, 311), (595, 311)], erase=[(798, 280, 864, 306)]),
+    "sergeant": dict(weapon="Sergeant's Blade", length=340, blade=921, seat=572, grip=812, mouth=580, holes=[(787, 487), (772, 395), (771, 578)],
                      erase=[(767, 0, 864, 1152), (750, 340, 767, 377), (750, 415, 767, 560), (750, 598, 767, 660)]),
-    "lieutenant": dict(weapon="Lieutenant's Saber", length=316, blade=872, seat=420, grip=626, mouth=424, turn=(5, 4.2), flip=True,
+    "lieutenant": dict(weapon="Lieutenant's Saber", length=340, blade=872, seat=420, grip=626, mouth=424, turn=(5, 4.2), flip=True,
                        holes=[(485, 616), (762, 445), (739, 551), (762, 683), (723, 315), (380, 486), (477, 492), (488, 515), (506, 491), (489, 485), (457, 475), (466, 495)]),
-    "captain": dict(weapon="Captain's Claymore", length=345, blade=855, seat=620, grip=850, mouth=632, holes=[(616, 378), (549, 428), (625, 778), (563, 829)], erase=[(0, 0, 632, 1152)]),
-    "marshal": dict(weapon="Marshal's Blade", length=358, blade=898, seat=499, grip=768, mouth=508, holes=[(631, 294), (634, 481)], erase=[(0, 0, 637, 1152), (637, 255, 650, 276), (637, 315, 651, 332), (637, 443, 652, 461), (637, 499, 653, 517)]),
-    "royal_guard": dict(weapon="Royal Guard Greatsword", length=385, blade=947, seat=392, grip=640, mouth=400, holes=[(785, 333), (775, 511), (616, 737), (622, 800)]),
+    "captain": dict(weapon="Captain's Claymore", length=358, blade=855, seat=620, grip=850, mouth=632, holes=[(616, 378), (549, 428), (625, 778), (563, 829)], erase=[(0, 0, 632, 1152)]),
+    "marshal": dict(weapon="Marshal's Blade", length=408, blade=898, seat=499, grip=768, mouth=508, holes=[(631, 294), (634, 481)], erase=[(0, 0, 637, 1152), (637, 255, 650, 276), (637, 315, 651, 332), (637, 443, 652, 461), (637, 499, 653, 517)]),
+    "royal_guard": dict(weapon="Royal Guard Greatsword", length=430, blade=947, seat=392, grip=640, mouth=400, holes=[(785, 333), (775, 511), (616, 737), (622, 800)]),
 }
 
 
@@ -145,7 +146,7 @@ def build(sheets, name):
     out = ROOT + ("Parts/" if base else "Swords/%s/" % name); os.makedirs(out, exist_ok=True)
     for f, i in zip(("espada", "espada__z_cerca", "espada__z_lejos", "vaina_con_espada", "vaina_vacia"), views + [full, S]): save(out + f + ".png", i); meta(out + f + ".png")
     print("  tip", end.round(1), "hand", p, "canvas", views[0].shape[1::-1], "scabbard", full.shape[1::-1], m)
-    h, w = views[0].shape[:2]
+    h, w = views[0].shape[:2]; print("  from hand to tip: %.3f world units (see reach in Gear.Weapons)" % (np.hypot(*(end - np.array(p))) * REF * WORLD))
     e = dict(weapon=q["weapon"], folder=name, tipX=round(end[0] / w, 5), tipY=round(1 - end[1] / h, 5))
     if tb:                                                        # curved blade: its middle line, from the tip to the guard
         rows = np.linspace(end[1] - 12, a + (p[1] - P[1]) + 18, 9); e["curve"] = [e["tipX"], e["tipY"]]

@@ -124,6 +124,8 @@ Anya lleva en la mano y en la funda el arma equipada (`CharacterStats.weaponInde
 
 `python tools/anya/build_swords.py <carpeta de láminas> [id]` recorta la hoja, el puño y la funda de una lámina y arma las cinco imágenes. Para agregar una: guardar la lámina como `<id>.jpg` (hoja, puño y funda de izquierda a derecha, con el puño abajo), añadir su línea en `SWORDS` y ejecutarlo con ese id. Las láminas están en los archivos del proyecto, en `arte/anya/espadas/laminas`.
 
+Una hoja curva (el sable) lleva además `curve`, los puntos del centro de la hoja: en las estocadas la línea del golpe sigue esa curva en vez de ir recta desde la punta.
+
 El alcance de los golpes no depende de la espada: sale de cada `MoveData`.
 
 ## Magias

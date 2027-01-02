@@ -146,7 +146,11 @@ def build(sheets, name):
     for f, i in zip(("espada", "espada__z_cerca", "espada__z_lejos", "vaina_con_espada", "vaina_vacia"), views + [full, S]): save(out + f + ".png", i); meta(out + f + ".png")
     print("  tip", end.round(1), "hand", p, "canvas", views[0].shape[1::-1], "scabbard", full.shape[1::-1], m)
     h, w = views[0].shape[:2]
-    return None if base else dict(weapon=q["weapon"], folder=name, tipX=round(end[0] / w, 5), tipY=round(1 - end[1] / h, 5), held=box(p, views[0]), sheath=box(m, full))
+    e = dict(weapon=q["weapon"], folder=name, tipX=round(end[0] / w, 5), tipY=round(1 - end[1] / h, 5))
+    if tb:                                                        # curved blade: its middle line, from the tip to the guard
+        rows = np.linspace(end[1] - 12, a + (p[1] - P[1]) + 18, 9); e["curve"] = [e["tipX"], e["tipY"]]
+        for y in rows: xs = np.where(views[0][int(y), :, 3] > 128)[0]; e["curve"] += [round((xs.min() + xs.max()) / 2 / w, 5), round(1 - y / h, 5)]
+    return None if base else dict(e, held=box(p, views[0]), sheath=box(m, full))
 
 
 if __name__ == "__main__":

@@ -305,6 +305,12 @@ public class AnyaRig : MonoBehaviour
             bladeTipLocal = new Vector3(((data != null ? data.tipX : rig.swordTipX) - 0.5f) * part.home.sw, ((data != null ? data.tipY : rig.swordTipY) - 0.5f) * part.home.sh, 0f);
             swordTip.localPosition = bladeTipLocal;
             SetBladeRoot(bladeRootFrac);
+            bladeCurve = null; stab.Clear();
+            if (data != null && data.curve != null && data.curve.Length >= 4)
+            {
+                bladeCurve = new Vector3[data.curve.Length / 2];
+                for (int i = 0; i < bladeCurve.Length; i++) bladeCurve[i] = new Vector3((data.curve[i * 2] - 0.5f) * part.home.sw, (data.curve[i * 2 + 1] - 0.5f) * part.home.sh, 0f);
+            }
             ClearSmear();
             if (trail != null) trail.Clear();
         }
@@ -568,7 +574,7 @@ public class AnyaRig : MonoBehaviour
             if (move != lastMove)
             {
                 float width = ma != null ? ma.trail : 1f;
-                trail?.Clear();
+                trail?.Clear(); stab.Clear();
                 ClearSmear();
                 thrustTrail = ma != null && ma.line;
                 if (trail != null) { trail.widthCurve = thrustTrail ? ThrustWidth : SwingWidth; trail.widthMultiplier = (thrustTrail ? 0.085f : 0.18f) * width; }
@@ -903,7 +909,11 @@ public class AnyaRig : MonoBehaviour
         return true;
     }
 
-    void SetTrail(bool on) { if (trail != null) trail.emitting = on; }
+    void SetTrail(bool on)
+    {
+        stabbing = on && thrustTrail && bladeCurve != null;
+        if (trail != null) trail.emitting = on && !stabbing;
+    }
 
     // ------------------------------------------------------------------ sprite swaps (views)
 
@@ -1184,6 +1194,50 @@ public class AnyaRig : MonoBehaviour
         smearMesh.RecalculateBounds();
     }
 
+    // ---- thrust with a curved blade: a straight line from the tip would show beside the blade like a second one,
+    // so the line follows the curve down to the guard and goes on from there along the path of the guard.
+
+    Vector3[] bladeCurve;                     // tip to guard, in the sword image; null = straight blade, which uses the trail
+    struct StabSample { public Vector3 tip, guard; public float time; }
+    readonly List<StabSample> stab = new List<StabSample>();
+    readonly List<Vector3> stabPath = new List<Vector3>();
+    bool stabbing;
+    LineRenderer stabLine;
+
+    void UpdateStab()
+    {
+        if (bladeCurve == null || trail == null) { if (stabLine != null) stabLine.enabled = false; return; }
+        var img = swordRt.img; float now = Time.time;
+        if (stabbing) stab.Add(new StabSample { tip = img.TransformPoint(bladeCurve[0]), guard = img.TransformPoint(bladeCurve[bladeCurve.Length - 1]), time = now });
+        stab.RemoveAll(q => now - q.time > trail.time);
+        float left = 0f;                                         // as long as the way the tip has made, like the trail of a straight blade
+        for (int i = 1; i < stab.Count; i++) left += (stab[i].tip - stab[i - 1].tip).magnitude;
+        if (left < 0.02f) { if (stabLine != null) stabLine.enabled = false; return; }
+
+        if (stabLine == null)
+        {
+            stabLine = new GameObject("swordStab").AddComponent<LineRenderer>();
+            stabLine.transform.SetParent(transform, false);
+            stabLine.useWorldSpace = true; stabLine.sharedMaterial = trail.sharedMaterial;
+        }
+        stabPath.Clear(); stabPath.Add(img.TransformPoint(bladeCurve[0]));
+        for (int i = 1; i < bladeCurve.Length && left > 0f; i++) left = StabPoint(img.TransformPoint(bladeCurve[i]), left);
+        for (int i = stab.Count - 1; i >= 0 && left > 0f; i--) left = StabPoint(stab[i].guard, left);
+        stabLine.enabled = true;
+        stabLine.widthCurve = ThrustWidth; stabLine.widthMultiplier = trail.widthMultiplier; stabLine.colorGradient = trail.colorGradient;
+        stabLine.sortingOrder = trail.sortingOrder;
+        stabLine.positionCount = stabPath.Count;
+        for (int i = 0; i < stabPath.Count; i++) stabLine.SetPosition(i, stabPath[i]);
+    }
+
+    float StabPoint(Vector3 to, float left)
+    {
+        var at = stabPath[stabPath.Count - 1]; float d = (to - at).magnitude;
+        if (d < 1e-3f) return left;
+        stabPath.Add(d > left ? Vector3.Lerp(at, to, left / d) : to);
+        return left - d;
+    }
+
     // Everything that sits on top of the animated pose runs after Update.
     void LateUpdate()
     {
@@ -1198,6 +1252,7 @@ public class AnyaRig : MonoBehaviour
         UpdateSecondary(Time.deltaTime);
         UpdateCloth(Time.deltaTime);
         UpdateSmearMesh();
+        UpdateStab();
     }
 
     // ------------------------------------------------------------------ Move Lab API (used by MoveLab; the game does not call these)

@@ -31,8 +31,9 @@ public class RigPartData
 
 // Resources/Anya/anya_swords.json (tools/anya/build_swords.py): the swords that have their own drawings in Resources/Anya/Swords/<folder>.
 // The Recruit Sword is not here: it is the one the rig itself draws. held = the sword in her hand, sheath = both scabbard images.
+// curve = only for a curved blade: points along its middle (x, y, x, y..., 0..1 of the image from the bottom left), from the tip to the guard.
 [Serializable] public class ImageBoxData { public float w, h, px, py; }
-[Serializable] public class SwordData { public string weapon, folder; public float tipX, tipY; public ImageBoxData held, sheath; }
+[Serializable] public class SwordData { public string weapon, folder; public float tipX, tipY; public float[] curve; public ImageBoxData held, sheath; }
 [Serializable] public class SwordFile { public SwordData[] swords; }
 
 [Serializable]

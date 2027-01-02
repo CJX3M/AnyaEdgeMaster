@@ -77,7 +77,7 @@ Un ataque puede tener los keyframes que haga falta en lugar de `windup` y `strik
 - `headView`: vista de la cabeza cuando no es la del cuerpo (por ejemplo, cabeza de perfil con torso 3/4).
 - `view` y `face`: dibujo del cuerpo y expresión en ese keyframe (vista vacía = perfil). Cambian a mitad del camino.
 - `plant`: pie que no se mueve del suelo hasta llegar a ese keyframe (`footN` derecho, `footF` izquierdo). El personaje avanza lo que marque ese pie y **se queda donde termina**. Sustituye a `stepForward`.
-- `blade`: largo con que se ve la espada (1 = entera, 0.3 = casi de punta). `tip`: `cerca` si la punta viene hacia la cámara, `lejos` si se aleja. Las imágenes `espada__z_cerca` y `espada__z_lejos` las hace `turn_sword.py`.
+- `blade`: largo con que se ve la espada (1 = entera, 0.3 = casi de punta). `tip`: `cerca` si la punta viene hacia la cámara, `lejos` si se aleja. Las imágenes `espada__z_cerca` y `espada__z_lejos` las hace `build_swords.py`.
 - `armBehind`: el brazo de la espada pasa por detrás del cuerpo. `headFront`: la cabeza se dibuja delante de ese brazo.
 - `sideParts`: piezas que se quedan de perfil en ese keyframe aunque el cuerpo esté en 3/4 (por ejemplo, la pierna que apunta hacia adelante).
 - `line` (en el movimiento): estocada; la punta deja una línea recta en vez de un arco.
@@ -117,6 +117,14 @@ Si se quita una pieza de `cloths`, vuelve a balancearse rígida como antes.
 ## Regenerar
 
 `python tools/anya/build_painted.py` rehace el esqueleto y los clips de ciudad y combate, y conserva las poses de ataque editadas en Move Lab. No ejecutar `build_anya.py`: es el del boceto anterior y sobrescribiría estos datos.
+
+## Espadas por rango
+
+Anya lleva en la mano y en la funda el arma equipada (`CharacterStats.weaponIndex`, tabla `Gear.Weapons`). La Recruit Sword es la espada base y está en `Parts/`; las demás están en `Assets/Resources/Anya/Swords/<id>/`, y `anya_swords.json` dice por dónde se agarran y dónde está la punta. Solo la espada en uso se queda en memoria. Un arma sin dibujo (por ahora, Commander's Edge) se ve como la del rango anterior.
+
+`python tools/anya/build_swords.py <carpeta de láminas> [id]` recorta la hoja, el puño y la funda de una lámina y arma las cinco imágenes. Para agregar una: guardar la lámina como `<id>.jpg` (hoja, puño y funda de izquierda a derecha, con el puño abajo), añadir su línea en `SWORDS` y ejecutarlo con ese id. Las láminas están en los archivos del proyecto, en `arte/anya/espadas/laminas`.
+
+El alcance de los golpes no depende de la espada: sale de cada `MoveData`.
 
 ## Magias
 

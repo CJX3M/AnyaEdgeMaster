@@ -128,6 +128,8 @@ public class AnyaRig : MonoBehaviour
 
         BuildBones();
         BuildParts();
+        stats = GetComponent<CharacterStats>();
+        if (stats != null) { stats.Changed += ShowWeapon; ShowWeapon(); }
         BuildPoses();
 
         foreach (var c in anim.clips) clips[c.name] = c;
@@ -254,6 +256,62 @@ public class AnyaRig : MonoBehaviour
         };
     }
 
+    // ---- the sword she has equipped, in her hand and in its scabbard
+
+    CharacterStats stats;
+    SwordFile swordFile;
+    string shownSword = "";                   // folder in Resources/Anya/Swords; empty = the sword of the rig file (Recruit Sword)
+    static readonly string[] SwordSides = { "", "cerca", "lejos" };
+
+    void ShowWeapon()
+    {
+        if (swordFile == null)
+        {
+            var json = Resources.Load<TextAsset>("Anya/anya_swords");
+            swordFile = json != null ? JsonUtility.FromJson<SwordFile>(json.text) : new SwordFile();
+            if (swordFile.swords == null) swordFile.swords = new SwordData[0];
+        }
+        // a weapon without drawings yet (Commander's Edge) looks like the one of the rank before
+        SwordData data = null;
+        for (int i = Mathf.Min(stats.weaponIndex, Gear.Weapons.Length - 1); i > 0 && data == null; i--)
+            data = Array.Find(swordFile.swords, q => q.weapon == Gear.Weapons[i].name);
+        WearSword(data);
+    }
+
+    void WearSword(SwordData data)
+    {
+        string folder = data != null ? data.folder : "";
+        if (folder == shownSword || swordRt == null) return;
+        string path = data != null ? "Anya/Swords/" + folder + "/" : "Anya/Parts/";
+        foreach (var part in partList)
+        {
+            bool held = part == swordRt;
+            if (!held && !part.sprite.StartsWith("vaina_")) continue;
+            var p = Array.Find(rig.parts, q => q.name == part.name);
+            var box = data == null ? new ImageBoxData { w = p.w, h = p.h, px = p.px, py = p.py } : held ? data.held : data.sheath;
+            foreach (var side in held ? SwordSides : new[] { "" })
+            {
+                var sprite = Resources.Load<Sprite>(path + part.sprite + (side == "" ? "" : "__z_" + side));
+                if (sprite == null) { Debug.LogWarning("AnyaRig: missing " + path + part.sprite + " " + side); continue; }
+                var set = side == "" ? part.views : part.faces; string key = side == "" ? baseView : side;
+                set[key] = sprite;
+            }
+            part.home = Place(p.x, p.y, p.angle, p.sx, p.sy, box.px, box.py, box.w, box.h);
+            part.img.localPosition = part.home.img;
+            part.sr.sprite = part.views[baseView];
+            if (part.secondary) { part.fp = part.home.freeEnd; part.simInit = false; }
+            if (!held) continue;
+            bladePivot = new Vector3((box.px - 0.5f) * part.home.sw, (box.py - 0.5f) * part.home.sh, 0f);
+            bladeTipLocal = new Vector3(((data != null ? data.tipX : rig.swordTipX) - 0.5f) * part.home.sw, ((data != null ? data.tipY : rig.swordTipY) - 0.5f) * part.home.sh, 0f);
+            swordTip.localPosition = bladeTipLocal;
+            SetBladeRoot(bladeRootFrac);
+            ClearSmear();
+            if (trail != null) trail.Clear();
+        }
+        shownSword = folder;
+        Resources.UnloadUnusedAssets();      // only the sword in use stays in memory
+    }
+
     void BuildTrail(Transform img, float sw, float sh, RigPartData p)
     {
         var tip = new GameObject("swordTip").transform;
@@ -317,6 +375,7 @@ public class AnyaRig : MonoBehaviour
 
     void OnDestroy()
     {
+        if (stats != null) stats.Changed -= ShowWeapon;
         if (smearGo != null) Destroy(smearGo);
         foreach (var part in partList) if (part.cloth != null) Destroy(part.cloth.mesh);
     }

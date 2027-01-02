@@ -46,8 +46,8 @@ IMG = {
     "sobrefalda_cerca": (0.73, (123, 7), None),
     "sobrefalda_lejos": (0.73, (35, 15), None),
     "cinturon": (0.7, (86, 36), None),
-    "espada": (0.62, (56, 78), (56, 443)),
-    "vaina_con_espada": (.62, (53, 117), (53, 465)), "vaina_vacia": (.62, (53, 117), (53, 465)),
+    "espada": (0.62, (72, 88), (72, 453)),
+    "vaina_con_espada": (.62, (72, 160), (72, 508)), "vaina_vacia": (.62, (72, 160), (72, 508)),
     "hombrera": (1, (4, 4), None),      # shoulder plate: an empty image, except in the views that draw it apart from the torso or the arm
 }
 HAIR_PIVOT = (85, 50)

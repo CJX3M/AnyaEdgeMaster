@@ -1,0 +1,112 @@
+{
+ "swords": [
+  {
+   "weapon": "Guard Sword",
+   "folder": "guard",
+   "tipX": 0.49507,
+   "tipY": 0.0078,
+   "held": {
+    "w": 141,
+    "h": 521,
+    "px": 0.49645,
+    "py": 0.8119
+   },
+   "sheath": {
+    "w": 141,
+    "h": 563,
+    "px": 0.49645,
+    "py": 0.64476
+   }
+  },
+  {
+   "weapon": "Sergeant's Blade",
+   "folder": "sergeant",
+   "tipX": 0.5,
+   "tipY": 0.00759,
+   "held": {
+    "w": 142,
+    "h": 533,
+    "px": 0.5,
+    "py": 0.80675
+   },
+   "sheath": {
+    "w": 142,
+    "h": 546,
+    "px": 0.5,
+    "py": 0.64286
+   }
+  },
+  {
+   "weapon": "Lieutenant's Saber",
+   "folder": "lieutenant",
+   "tipX": 0.71184,
+   "tipY": 0.00359,
+   "held": {
+    "w": 172,
+    "h": 511,
+    "px": 0.37791,
+    "py": 0.83757
+   },
+   "sheath": {
+    "w": 136,
+    "h": 551,
+    "px": 0.48529,
+    "py": 0.68966
+   }
+  },
+  {
+   "weapon": "Captain's Claymore",
+   "folder": "captain",
+   "tipX": 0.49841,
+   "tipY": 0.00532,
+   "held": {
+    "w": 167,
+    "h": 563,
+    "px": 0.49701,
+    "py": 0.82771
+   },
+   "sheath": {
+    "w": 163,
+    "h": 594,
+    "px": 0.49693,
+    "py": 0.66498
+   }
+  },
+  {
+   "weapon": "Marshal's Blade",
+   "folder": "marshal",
+   "tipX": 0.49686,
+   "tipY": 0.00763,
+   "held": {
+    "w": 159,
+    "h": 585,
+    "px": 0.49686,
+    "py": 0.77949
+   },
+   "sheath": {
+    "w": 159,
+    "h": 622,
+    "px": 0.49686,
+    "py": 0.62058
+   }
+  },
+  {
+   "weapon": "Royal Guard Greatsword",
+   "folder": "royal_guard",
+   "tipX": 0.49546,
+   "tipY": 0.00669,
+   "held": {
+    "w": 157,
+    "h": 629,
+    "px": 0.49682,
+    "py": 0.77266
+   },
+   "sheath": {
+    "w": 154,
+    "h": 634,
+    "px": 0.5,
+    "py": 0.61356
+   }
+  }
+ ]
+}

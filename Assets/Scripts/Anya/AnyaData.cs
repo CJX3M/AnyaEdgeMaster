@@ -29,6 +29,12 @@ public class RigPartData
 // the side. Without an entry the joint stays where the rig puts it. Optional.
 [Serializable] public class ViewBoneData { public string bone, view; public float x, y; }
 
+// Resources/Anya/anya_swords.json (tools/anya/build_swords.py): the swords that have their own drawings in Resources/Anya/Swords/<folder>.
+// The Recruit Sword is not here: it is the one the rig itself draws. held = the sword in her hand, sheath = both scabbard images.
+[Serializable] public class ImageBoxData { public float w, h, px, py; }
+[Serializable] public class SwordData { public string weapon, folder; public float tipX, tipY; public ImageBoxData held, sheath; }
+[Serializable] public class SwordFile { public SwordData[] swords; }
+
 [Serializable]
 public class RigFile
 {

@@ -10,7 +10,7 @@ Orin [neutral]: Five, if you count the baker's daughter. The guild wants answers
 - "Give me a moment to prepare." -> prepare
 
 :brave
-Anya [angry]: I'll find whoever is behind this. I swear it.
+Anya [determined]: I'll find whoever is behind this. I swear it.
 Orin [happy]: That is the spirit of the Realm Guard.
 -> reward
 
